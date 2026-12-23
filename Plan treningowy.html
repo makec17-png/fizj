@@ -1,0 +1,1023 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Plan treningowy</title>
+<meta name="claude:search" content="Dziennik treningowy podopiecznego: wpisy z treningów, maksy i kod wyników dla trenera">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Układ: sticky nagłówek z zakładkami, pod spodem karty ćwiczeń jedna pod drugą, jedna kolumna do 760px */
+:root{
+  --bg:#f0f2f3; --surface:#ffffff; --surface2:#e6eaec; --fg:#14181b; --muted:#59646b; --line:#d3d9dd;
+  --accent:#1c4ed8; --accent-fg:#ffffff; --accent-soft:#e3eafc;
+  --plyo:#b93c0b; --plyo-soft:#fcece1;
+  --good:#15803d; --good-soft:#def3e5; --warn:#a15c07; --warn-soft:#fbefd5; --bad:#b4232a; --bad-soft:#fbe4e4;
+  --input:#ffffff;
+  --font-head:'Barlow Condensed','Arial Narrow',Arial,sans-serif;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1215; --surface:#161b1f; --surface2:#1e252a; --fg:#e9eef1; --muted:#9aa6ad; --line:#2a343a;
+    --accent:#7ea0ff; --accent-fg:#0a1020; --accent-soft:#1a2750;
+    --plyo:#ff9a5c; --plyo-soft:#2e1c10;
+    --good:#4ade80; --good-soft:#12301d; --warn:#fbbf24; --warn-soft:#33270c; --bad:#f87171; --bad-soft:#3a1517;
+    --input:#0e1215; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1215; --surface:#161b1f; --surface2:#1e252a; --fg:#e9eef1; --muted:#9aa6ad; --line:#2a343a;
+  --accent:#7ea0ff; --accent-fg:#0a1020; --accent-soft:#1a2750;
+  --plyo:#ff9a5c; --plyo-soft:#2e1c10;
+  --good:#4ade80; --good-soft:#12301d; --warn:#fbbf24; --warn-soft:#33270c; --bad:#f87171; --bad-soft:#3a1517;
+  --input:#0e1215; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15px;line-height:1.45;padding-block:0 64px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:30}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--font-head);font-weight:600;margin:0;letter-spacing:.01em;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:10px;padding-top:12px;flex-wrap:wrap}
+.brand b{font-family:var(--font-head);font-size:26px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}
+.brand span{color:var(--muted);font-size:13px;min-width:0;overflow-wrap:anywhere}
+#modes{display:flex;gap:6px;margin-top:8px}
+#modes button{flex:1 1 0;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-weight:600;cursor:pointer;color:var(--muted)}
+#modes button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+#tabs{display:flex;gap:2px;margin-top:6px;overflow-x:auto}
+#tabs button{flex:1 1 0;min-width:max-content;background:none;border:0;border-bottom:3px solid transparent;padding:10px 8px 9px;color:var(--muted);font-weight:500;cursor:pointer}
+#tabs button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent);font-weight:600}
+main{padding-top:18px;display:flex;flex-direction:column;gap:16px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.weeks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.weeks button{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:0}
+.weeks button b{font-family:var(--font-head);font-size:22px;line-height:1.1;font-weight:600}
+.weeks button small{color:var(--muted);font-size:11px}
+.weeks button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.weeks button[aria-pressed="true"] small{color:inherit;opacity:.85}
+.method{margin:0;color:var(--muted);font-size:13.5px;max-width:65ch}
+.method b{color:var(--fg)}
+.days{display:flex;gap:6px;overflow-x:auto}
+.days button{flex:1 0 auto;background:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;white-space:nowrap}
+.days button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.dayhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
+.dayhead h2{font-size:30px;text-transform:uppercase}
+.dayhead h2 small{font-family:var(--font-body);font-size:13px;text-transform:none;color:var(--muted);font-weight:400;margin-left:8px}
+.plyosum{font-size:13px;color:var(--plyo);font-weight:600}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card.plyo{background:var(--plyo-soft);border-color:transparent;flex-direction:row;align-items:flex-start;gap:12px}
+.card h3{font-size:21px;line-height:1.2;overflow-wrap:anywhere}
+.card.plyo h3{color:var(--plyo)}
+.card .tag{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:2px 7px;border-radius:4px;vertical-align:middle;margin-left:6px;font-family:var(--font-body)}
+.target{margin:0;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.note{margin:0;font-size:13px;color:var(--muted)}
+.sugg{margin:0;font-size:13.5px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.sugg b{font-variant-numeric:tabular-nums}
+.fields{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
+.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.f input,.dset input,.ed input,.ed select,.ed textarea,.share textarea,.mx input{background:var(--input);border:1px solid var(--line);border-radius:6px;padding:8px 9px;font-size:16px;color:var(--fg);min-width:0;width:100%}
+.f.kg{width:104px}.f.sm{width:56px}.f.rir{width:96px}
+.setsrow{display:flex;gap:8px;flex-wrap:wrap}
+input{font-variant-numeric:tabular-nums}
+.dsets{display:flex;flex-direction:column;gap:8px}
+.dset{display:grid;grid-template-columns:34px 78px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+.dset.cap{font-size:12px;color:var(--muted)}
+.dset .sn{font-family:var(--font-head);font-size:20px;font-weight:600}
+.dset .goal{font-size:13px;color:var(--muted)}
+.result{border-top:1px solid var(--line);padding-top:10px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;min-height:2.2em}
+.pill{display:inline-block;font-weight:600;font-size:13px;padding:3px 10px;border-radius:999px}
+.pill.up{background:var(--good-soft);color:var(--good)}
+.pill.down{background:var(--bad-soft);color:var(--bad)}
+.pill.hold{background:var(--warn-soft);color:var(--warn)}
+.muted{color:var(--muted)}
+.btn{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 13px;cursor:pointer;font-weight:500}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.sm{padding:4px 10px;font-size:13px}
+.plyo input[type=checkbox]{width:22px;height:22px;margin-top:2px;accent-color:var(--plyo);flex:none}
+.plyo .pbody{display:flex;flex-direction:column;gap:2px;min-width:0}
+.plyo .vol{font-family:var(--font-head);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.plyo .vol small{font-family:var(--font-body);font-size:13px;font-weight:400;color:var(--muted);margin-left:6px}
+.plyo.done .pbody{opacity:.55}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.panel h2{font-size:26px}
+.panel p{margin:0;max-width:65ch}
+.mx{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.tablewrap{overflow-x:auto}
+.ss{border:2px solid var(--accent);background:var(--accent-soft);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:10px}
+.sshead{font-size:13.5px;color:var(--fg)}
+.sshead b{font-family:var(--font-head);font-size:21px;text-transform:uppercase;letter-spacing:.02em;margin-right:6px}
+.ss .ssw{color:var(--warn)}
+.tag.ss{margin:0 8px 0 0;background:var(--fg);color:var(--bg);border:0;padding:2px 7px;background-clip:padding-box}
+.thead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.thead .btn{flex:none}
+.demo{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.gallery{display:flex;flex-direction:column;gap:10px}
+.fig{margin:0;display:flex;flex-direction:column;gap:4px}
+.fig img,.fig video{width:100%;max-height:60vh;object-fit:contain;border-radius:6px;background:var(--surface2)}
+.fig figcaption{font-size:12px;color:var(--muted)}
+.demo-link{display:inline-block;color:var(--accent);font-weight:500;overflow-wrap:anywhere}
+.cues{margin:0;white-space:pre-line;font-size:14px;max-width:65ch}
+.libbar{display:flex;gap:8px;flex-wrap:wrap}
+.libbar input{flex:1 1 180px;min-width:0;background:var(--input);border:1px solid var(--line);border-radius:6px;padding:8px 9px;font-size:16px;color:var(--fg)}
+.sel{background:var(--input);border:1px solid var(--line);border-radius:6px;padding:8px 9px;font-size:16px;color:var(--fg);min-width:0}
+.liblist{display:flex;flex-direction:column;gap:6px}
+.libitem{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px;cursor:pointer;width:100%}
+.libitem .ln{font-weight:600}
+.libitem .lm{font-size:12px;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+label.btn{position:relative;display:inline-block}
+.nextsets{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--surface2);border-radius:6px;padding:4px 9px;font-size:13px;font-variant-numeric:tabular-nums}
+.result .hint{flex-basis:100%}
+.mxlist{display:flex;flex-direction:column;gap:10px}
+.mxrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.mxrow .f:first-child{grid-column:1/-1}
+.mxrow .est{display:flex;flex-direction:column;font-size:12px}
+.mxrow .est b{font-family:var(--font-head);font-size:24px;line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums;color:var(--fg)}
+.mxrow .btn{justify-self:end}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;color:var(--muted);font-weight:500}
+.ed{display:flex;flex-direction:column;gap:10px}
+.edrow{border:1px solid var(--line);border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.edrow.pl{border-left:4px solid var(--plyo)}
+.edgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px}
+.edgrid label,.ed label.l{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.edtools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chk{flex-direction:row!important;align-items:center;gap:6px!important;font-size:13px!important}
+.chk input{width:auto}
+.share textarea{min-height:96px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;resize:vertical}
+.share .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.msg{font-size:13.5px;margin:0}
+.msg.err{color:var(--bad)}.msg.ok{color:var(--good)}
+@media (max-width:420px){.dset{grid-template-columns:28px 64px minmax(0,1fr) minmax(0,1fr)}}
+@media (prefers-reduced-motion:no-preference){.card{transition:border-color .15s}}
+</style>
+
+<div class="top"><div class="wrap">
+  <div class="brand"><b>Plan siłowy</b><span id="pn"></span></div>
+  <nav id="modes" aria-label="Tryb"></nav>
+  <nav id="tabs" role="tablist" aria-label="Sekcje"></nav>
+</div></div>
+<div class="wrap"><main id="view"></main></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='plan-silowy-v1';
+var CLIENT=true,CLIENT_URL='https://claude.ai/artifact/1qe7E339fQNfhzQNpUeSVV';
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fmt(n){return n==null?'':String(Math.round(n*100)/100).replace('.',',');}
+function num(v){if(v===''||v==null)return null;var x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:null;}
+function roundTo(x,s){return Math.round(x/s)*s;}
+function plural(n,a,b,c){var m10=n%10,m100=n%100;if(n===1)return a;if(m10>=2&&m10<=4&&!(m100>=12&&m100<=14))return b;return c;}
+var UNITS={skok:['skok','skoki','skoków'],rzut:['rzut','rzuty','rzutów'],wyrzut:['wyrzut','wyrzuty','wyrzutów'],powt:['powt.','powt.','powt.']};
+var uidn=0;function uid(){uidn++;return 'x'+Date.now().toString(36)+uidn;}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+
+/* ---------- plan domyślny ---------- */
+function P(id,n,sets,reps,unit,o){o=o||{};return {type:'plyo',id:id,n:n,nB:o.nB||'',sets:sets,setsB:o.setsB||0,reps:reps,repsB:o.repsB||0,side:!!o.side,unit:unit,lib:o.lib||'',note:o.note||''};}
+function L(id,n,sets,lo,hi,step,o){o=o||{};return {type:'lift',id:id,n:n,sets:sets,lo:lo,hi:hi,step:step,main:!!o.main,heavy:!!o.heavy,lift:o.lift||'',pct1:o.p1==null?null:o.p1,pct3:o.p3==null?null:o.p3,lib:o.lib||'',note:o.note||''};}
+var DEFAULT_PLAN={name:'Mój plan',days:[
+ {name:'Góra A',sub:'klatka priorytet',items:[
+  P('p1','Pompki plyometryczne',3,5,'powt',{nB:'Pompki plyometryczne z klaśnięciem',setsB:4,note:'Maksymalna dynamika, ciche lądowanie. Bez klaśnięcia, jeśli technika siada.'}),
+  P('p2','Rzut piłką lekarską sprzed klatki',3,5,'rzut',{note:'Piłka 3–5 kg, każde powtórzenie na maksa.'}),
+  L('bench','Bench press (ławka płaska)',4,5,8,2.5,{main:1,lift:'bn',p1:.75,p3:.70,note:'Główne ćwiczenie bloku. Przerwa 3 min.'}),
+  L('lat','Lat pulldown',3,8,12,2.5),
+  L('bicp','Biceps curl na modlitewniku',3,8,12,1),
+  L('pushup','Pompki z dodatkowym obciążeniem',3,8,12,2.5,{note:'Po plecach i bicepsie, żeby klatka i triceps odpoczęły. Przerwa 2 min. Ciężar = dołożone kg.'}),
+  L('tri','Triceps pushdown oburącz (wyciąg)',3,10,15,2.5),
+  L('allah','Allahy na wyciągu',3,10,15,2.5)]},
+ {name:'Dół A',sub:'',items:[
+  P('p3','Pogo jumps',3,15,'skok',{nB:'Depth jump (skrzynia 30 cm)',setsB:3,repsB:5,note:'Krótki kontakt z podłożem, natychmiastowe wybicie.'}),
+  P('p4','Box jump',4,4,'skok',{note:'Zejście ze skrzyni, nie zeskok.'}),
+  L('squat','Przysiad ze sztangą',4,5,8,5,{main:1,heavy:1,lift:'sq',p1:.70,p3:.675}),
+  L('hyper','Ławka rzymska',3,10,15,2.5),
+  L('legext','Leg extension',3,10,15,2.5),
+  L('add1','Przywodziciele na wyciągu (na stronę)',3,12,15,2.5),
+  L('calfS','Łydki na podwyższeniu, maszyna Smitha',4,10,15,5),
+  L('sbS','Side bend, maszyna Smitha (na stronę)',3,10,15,2.5)]},
+ {name:'Góra B',sub:'',items:[
+  P('p5','Slam piłką lekarską znad głowy',3,6,'powt',{setsB:4,note:'Pełny wyprost i mocny zamach.'}),
+  P('p6','Rotacyjny rzut piłką o ścianę (na stronę)',3,5,'rzut',{side:1,note:'Ruch z bioder.'}),
+  L('benchp','Bench press z pauzą 1–2 s',3,5,8,2.5,{main:1,lift:'bn',p1:.675,p3:.65,note:'Dodane pod priorytet ławki, lżej niż w dniu 1.'}),
+  L('row','Row na wyciągu (poziomo)',3,8,12,2.5),
+  L('ohp','Over head press',3,6,10,2.5,{main:1}),
+  L('bicc','Biceps curl na wyciągu',3,10,15,2.5),
+  L('fly','Rozpiętki',3,10,15,1),
+  L('fr','Wyciskanie francuskie',3,8,12,2.5),
+  L('abs','Brzuszki na skosie ujemnym',3,10,15,2.5,{note:'Ciężar = talerz.'})]},
+ {name:'Dół B',sub:'',items:[
+  P('p7','Broad jump (skok w dal z miejsca)',4,3,'skok',{note:'Stabilne lądowanie przez 2 s.'}),
+  P('p8','Skater jumps (na stronę)',3,5,'skok',{setsB:4,side:1,note:'Kontrola kolana przy lądowaniu.'}),
+  P('p9','Przysiad landmine z wyrzutem nad głowę',3,5,'wyrzut',{setsB:4,note:'Umiarkowany ciężar, szybkość ważniejsza niż kilogramy.'}),
+  L('dl','Martwy ciąg',4,4,6,5,{main:1,heavy:1,lift:'dl',p1:.73,p3:.675,note:'Bez upadku mięśniowego.'}),
+  L('add2','Przywodziciele na wyciągu (na stronę)',3,12,15,2.5,{lib:'add1'}),
+  L('curl','Leg curl',3,8,12,2.5),
+  L('calfT','Łydki na maszynie siedząc',4,10,15,5),
+  L('sb2','Side bend z wolnym ciężarem (na stronę)',3,10,15,2)]}
+]};
+
+/* ---------- biblioteka domyślna ---------- */
+function E(id,name,group,cues){return {id:id,name:name,group:group,cues:cues,media:[]};}
+var DEFAULT_LIB=[
+ E('p1','Pompki plyometryczne','Plyometria','Dłonie nieco szerzej niż barki, ciało w jednej linii. Opuść się pod kontrolą i wypchnij tak, by dłonie oderwały się od podłoża. Lądowanie na lekko ugiętych łokciach.'),
+ E('p2','Rzut piłką lekarską sprzed klatki','Plyometria','Piłka przy klatce, lekki rozkrok. Wypchnij ją dynamicznie przed siebie, łącząc wyprost łokci z napędem z nóg. Maksymalna prędkość w każdym powtórzeniu.'),
+ E('p3','Pogo jumps','Plyometria','Skacz na prawie wyprostowanych nogach, praca głównie w stawie skokowym. Jak najkrótszy kontakt z podłożem, pięty nie dotykają ziemi.'),
+ E('p4','Box jump','Plyometria','Wyskok na skrzynię z zamachem ramion, miękkie lądowanie na całych stopach. Zejdź krokiem, nie zeskakuj.'),
+ E('p5','Slam piłką lekarską znad głowy','Plyometria','Piłka nad głową, pełny wyprost ciała na palcach. Uderz piłką mocno o podłoże, napędzając ruch brzuchem i ramionami.'),
+ E('p6','Rotacyjny rzut piłką o ścianę','Plyometria','Stań bokiem do ściany. Obrót tułowia i bioder, rzut z mocą z rotacji, nie samymi ramionami. Powtórz na drugą stronę.'),
+ E('p7','Broad jump (skok w dal z miejsca)','Plyometria','Zamach ramion i wyskok w dal z obu nóg. Lądowanie stabilne, utrzymaj pozycję przez 2 s.'),
+ E('p8','Skater jumps','Plyometria','Skok boczny z nogi na nogę, lądowanie na jednej nodze. Kolano w osi stopy, miękkie zamortyzowanie.'),
+ E('p9','Przysiad landmine z wyrzutem nad głowę','Plyometria','Koniec sztangi przy klatce, głęboki przysiad, potem dynamiczny wyprost i wyrzut sztangi nad głowę. Szybkość ważniejsza niż ciężar.'),
+ E('bench','Bench press (ławka płaska)','Klatka','Łopatki ściągnięte i opuszczone, stopy stabilnie na podłodze. Sztanga schodzi do dolnej części klatki, łokcie ok. 45–60° od tułowia. Wyciskaj po lekkim łuku do pełnego wyprostu.'),
+ E('benchp','Bench press z pauzą 1–2 s','Klatka','Jak w klasycznym wyciskaniu, ale sztanga zatrzymuje się na klatce na 1–2 s, bez odbicia i bez rozluźnienia napięcia. Potem dynamiczne wyciśnięcie.'),
+ E('pushup','Pompki z dodatkowym obciążeniem','Klatka','Obciążenie (talerz lub plecak) stabilnie na plecach. Ciało w linii, łokcie ok. 45° od tułowia, klatka prawie do podłoża, pełny wyprost.'),
+ E('fly','Rozpiętki','Klatka','Łokcie lekko ugięte i nieruchome, ruch po łuku. Rozciągnij klatkę bez wysuwania barków do przodu i zwiąż ramiona nad klatką.'),
+ E('lat','Lat pulldown','Plecy','Chwyt nieco szerszy niż barki, klatka do przodu. Ściągaj drążek do górnej części klatki, prowadząc łokcie w dół. Bez bujania tułowiem.'),
+ E('row','Row na wyciągu (poziomo)','Plecy','Klatka wysunięta, plecy proste. Ściągnij łopatki i przyciągnij uchwyt do brzucha, łokcie blisko tułowia. Wracaj powoli, bez bujania.'),
+ E('allah','Allahy na wyciągu','Plecy','Stań przodem do wyciągu, ramiona proste, tułów lekko pochylony. Ściągaj linkę łukiem do bioder, pracując mięśniami najszerszymi, bez zginania łokci.'),
+ E('ohp','Over head press','Barki','Brzuch i pośladki napięte, żebra opuszczone. Sztanga idzie po linii prostej nad głowę, głowa lekko ustępuje i wraca pod sztangę. Bez wygięcia w lędźwiach.'),
+ E('bicp','Biceps curl na modlitewniku','Biceps','Ramiona oparte na całej długości, łokcie nieruchome. Pełny zakres ruchu, opuszczaj ciężar powoli, bez odbicia na dole.'),
+ E('bicc','Biceps curl na wyciągu','Biceps','Łokcie przy tułowiu, nadgarstki w neutralnej pozycji. Zginaj do pełnego skurczu, opuszczaj powoli, bez bujania tułowiem.'),
+ E('tri','Triceps pushdown oburącz (wyciąg)','Triceps','Łokcie przy tułowiu i nieruchome. Prostuj ramiona do pełnego wyprostu, bez pomagania barkami. Wracaj powoli do kąta ok. 90°.'),
+ E('fr','Wyciskanie francuskie','Triceps','Łokcie wskazują w sufit i nie rozjeżdżają się na boki. Opuszczaj ciężar za głowę lub do czoła, prostuj ramiona bez ruchu barków.'),
+ E('squat','Przysiad ze sztangą','Nogi','Sztanga stabilnie na plecach, stopy na szerokość barków lub nieco szerzej. Napnij brzuch, kolana prowadź w kierunku palców stóp. Zejdź co najmniej do równoległości ud i wstań z napędem z nóg.'),
+ E('hyper','Ławka rzymska','Plecy','Biodra na poduszce, plecy w linii neutralnej. Zginaj w stawach biodrowych, nie w lędźwiach, i wracaj do linii ciała bez przeprostu.'),
+ E('legext','Leg extension','Nogi','Oparcie ustawione tak, by kolana były w osi maszyny. Prostuj kolana do pełnego wyprostu z krótką pauzą, opuszczaj powoli.'),
+ E('add1','Przywodziciele na wyciągu','Nogi','Mankiet na kostce nogi bliżej wyciągu. Przyciągaj nogę przed drugą nogą, tułów stabilny, bez bujania. Wracaj powoli. Powtórz na drugą stronę.'),
+ E('calfS','Łydki na podwyższeniu, maszyna Smitha','Nogi','Przedstopie na podwyższeniu, pięty nisko. Pełny zakres: głębokie rozciągnięcie na dole i wspięcie na palce z krótką pauzą na górze.'),
+ E('sbS','Side bend, maszyna Smitha','Brzuch','Boczne zgięcie tułowia w płaszczyźnie czołowej, bez skrętu i bez przodopochylenia. Ruch kontrolowany, zakres bez bólu. Powtórz na drugą stronę.'),
+ E('dl','Martwy ciąg','Nogi','Sztanga nad śródstopiem, plecy neutralne, łopatki nad sztangą. Wypchnij podłogę nogami, sztanga blisko ciała, wyprost bioder i kolan jednocześnie. Bez upadku mięśniowego.'),
+ E('curl','Leg curl','Nogi','Biodra dociśnięte do ławki i nieoderwane w trakcie ruchu. Zginaj kolana do końca zakresu, opuszczaj powoli.'),
+ E('calfT','Łydki na maszynie siedząc','Nogi','Pełny zakres ruchu, pauza na górze i rozciągnięcie na dole. Ruch tylko w stawie skokowym.'),
+ E('sb2','Side bend z wolnym ciężarem','Brzuch','Ciężar po jednej stronie, boczne zgięcie tułowia bez skrętu. Wracaj do pionu, nie przeprostowuj. Powtórz na drugą stronę.'),
+ E('abs','Brzuszki na skosie ujemnym','Brzuch','Zwijaj tułów od klatki ku miednicy, ruch z mięśni brzucha, nie z bioder. Ciężar trzymaj przy klatce, opuszczaj powoli.')
+];
+function defLib(){return clone(DEFAULT_LIB);}
+
+/* ---------- stan ---------- */
+function defMaxes(r){r=r||{};return [{id:'sq',name:'Przysiad',w:r.sq==null?100:r.sq,r:1},{id:'dl',name:'Martwy ciąg',w:r.dl==null?150:r.dl,r:1},{id:'bn',name:'Ławka płaska',w:r.bw==null?70:r.bw,r:r.br==null?2:r.br}];}
+function cloneDay(d){var c=clone(d);c.items=(c.items||[]).map(function(it){it.id=uid();return it;});return c;}
+function defPlans(){return DEFAULT_PLAN.days.map(function(d){var c=cloneDay(d);c.id=uid();return c;});}
+function fresh(){return {plan:clone(DEFAULT_PLAN),maxes:defMaxes(),lib:defLib(),plans:defPlans(),others:[],joined:false,cl:null,logs:{},done:{},ui:{tab:'train',week:1,day:0}};}
+function load(){try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.plan&&o.plan.days){if(!Array.isArray(o.maxes))o.maxes=defMaxes(o.rm);if(!Array.isArray(o.lib))o.lib=defLib();if(!Array.isArray(o.plans))o.plans=defPlans();if(!Array.isArray(o.others))o.others=[];if(o.joined===undefined)o.joined=!CLIENT;if(o.plan.name==='Blok 4 tygodnie: siła i plyometria')o.plan.name='Mój plan';o.logs=o.logs||{};o.done=o.done||{};o.ui=o.ui||{tab:'train',week:1,day:0};o.ui.ctx='me';return o;}}}catch(e){}return fresh();}
+var S=load();
+function ctxEntry(){var c=S.ui&&S.ui.ctx;if(!c||c==='me')return null;return S.others.filter(function(x){return x.id===c;})[0]||null;}
+function setCtx(id){
+  var e=ctxEntry();
+  if(e&&S.mine){e.plan=S.plan;e.maxes=S.maxes;S.plan=S.mine.plan;S.maxes=S.mine.maxes;S.mine=null;}
+  var t=id==='me'?null:S.others.filter(function(x){return x.id===id;})[0];
+  if(t){S.mine={plan:S.plan,maxes:S.maxes};S.plan=t.plan;S.maxes=t.maxes;S.ui.ctx=id;}else S.ui.ctx='me';
+}
+function setDayUi(i){if(!ctxEntry())S.ui.day=i;}
+function emptyMaxes(){return [{id:'sq',name:'Przysiad',w:null,r:1},{id:'dl',name:'Martwy ciąg',w:null,r:1},{id:'bn',name:'Ławka płaska',w:null,r:1}];}
+function save(){try{var out={},k;for(k in S)out[k]=S[k];var e=ctxEntry();if(e&&S.mine){e.plan=S.plan;e.maxes=S.maxes;out.plan=S.mine.plan;out.maxes=S.mine.maxes;}delete out.mine;out.ui=JSON.parse(JSON.stringify(S.ui));out.ui.ctx='me';localStorage.setItem(KEY,JSON.stringify(out));}catch(ce){}}
+
+/* ---------- logika treningowa ---------- */
+function maxById(id){for(var i=0;i<S.maxes.length;i++)if(S.maxes[i].id===id)return S.maxes[i];return null;}
+function est1rm(w,r){w=num(w);r=num(r);if(w==null||r==null||r<1)return null;if(r===1)return w;return Math.round(w*(1+r/30)*10)/10;}
+function rmOf(k){var m=k?maxById(k):null;return m?est1rm(m.w,m.r):null;}
+function rirTarget(it,w){return [2,1,2,1][w-1]+((w===1&&it.heavy)?1:0);}
+function scheme(it,w){if(w<=2)return null;if(it.main)return w===3?[10,8,6]:[8,6,4];return w===3?[12,10,8]:[10,8,6];}
+function stepR(it){return it.step>=2.5?2.5:it.step;}
+function findItem(id){for(var d=0;d<S.plan.days.length;d++){var its=S.plan.days[d].items;for(var i=0;i<its.length;i++)if(its[i].id===id)return its[i];}return null;}
+function startWeight(it,w){
+  var rm=it.lift?rmOf(it.lift):null;
+  var p=w===1?it.pct1:(w===3?it.pct3:null);
+  if(rm!=null&&p!=null)return roundTo(rm*p,2.5);
+  if(w>1){var n=nextKg(it,w-1);if(n!=null)return n;}
+  return null;
+}
+function loadUp(kg,gap,step){
+  var ideal=kg*(1+0.025*Math.max(gap,0));
+  return {kg:Math.max(roundTo(ideal,step),kg+step),ideal:ideal};
+}
+function stepHint(kg,gap,up){
+  if(gap<1||(up.kg-up.ideal)/kg<=0.05)return '';
+  return 'Najmniejszy skok jest większy niż potrzeba (wystarczyłoby ok. '+fmt(roundTo(up.ideal,0.5))+' kg). Jeśli masz mniejsze talerzyki, dołóż tylko tyle. Inaczej spodziewaj się mniej powtórzeń w S2 i S3.';
+}
+function decision(it,w,lg){
+  var t=rirTarget(it,w),rir=num(lg.rir),sc=scheme(it,w);
+  if(rir==null)return null;
+  var gap=rir-t;
+  if(!sc){
+    var kg=num(lg.kg),reps=[],i;
+    for(i=0;i<it.sets;i++)reps.push(num(lg.reps&&lg.reps[i]));
+    if(kg==null||reps.some(function(r){return r==null;}))return null;
+    var mn=Math.min.apply(null,reps),mx=Math.max.apply(null,reps);
+    if(mn<it.lo||rir<t-1)return {key:'down',text:'Zmniejsz ciężar',next:Math.max(0,kg-it.step),lines:[]};
+    var up=loadUp(kg,gap,it.step);
+    if(mn>=it.hi&&rir>=t)return {key:'up',text:'Dodaj ciężar',next:up.kg,lines:[],hint:stepHint(kg,gap,up)};
+    if(gap>=2&&mx>=it.hi)return {key:'up',text:'Ciężar za mały: dodaj ciężar',next:up.kg,lines:[],hint:stepHint(kg,gap,up)};
+    var add=Math.max(1,gap);
+    return {key:'hold',text:'Dokładaj powtórzenia',next:kg,lines:reps.map(function(r,j){return {s:'S'+(j+1),from:r,to:Math.min(it.hi,r+add)};})};
+  }
+  var k0=num(lg.kg&&lg.kg[0]);
+  if(k0==null)return null;
+  var nx=k0,key='hold',text='Zostaw ciężar',hint='';
+  if(gap>=0){var u=loadUp(k0,gap,it.step);nx=u.kg;key='up';text='Dodaj '+fmt(nx-k0)+' kg do S1';hint=stepHint(k0,gap,u);}
+  var lines=sc.map(function(rp,j){return {s:'S'+(j+1),kg:j===0?nx:roundTo(nx*(1+0.05*j),stepR(it)),reps:rp};});
+  return {key:key,text:text,next:nx,lines:lines,hint:hint};
+}
+function nextKg(it,w){var lg=S.logs[w+'|'+it.id];if(!lg)return null;var d=decision(it,w,lg);return d?d.next:null;}
+function calc(it,w){
+  var lg=S.logs[w+'|'+it.id]||{},sc=scheme(it,w),n=sc?sc.length:it.sets,t=rirTarget(it,w),start=startWeight(it,w),ph=[start];
+  if(sc){var s1=num(lg.kg&&lg.kg[0]);if(s1==null)s1=start;for(var i=1;i<n;i++)ph.push(s1==null?null:roundTo(s1*(1+0.05*i),stepR(it)));}
+  return {lg:lg,sc:sc,n:n,t:t,start:start,ph:ph,dec:decision(it,w,lg)};
+}
+function plyoAt(it,w){var b=w>2;return {n:(b&&it.nB)||it.n,sets:(b&&it.setsB)||it.sets,reps:(b&&it.repsB)||it.reps};}
+function plyoTotals(day,w){
+  var tot={},order=[];
+  day.items.forEach(function(it){if(it.type!=='plyo')return;var p=plyoAt(it,w),v=p.sets*p.reps*(it.side?2:1);if(!(it.unit in tot)){tot[it.unit]=0;order.push(it.unit);}tot[it.unit]+=v;});
+  return order.map(function(u){var f=UNITS[u]||UNITS.powt;return tot[u]+' '+plural(tot[u],f[0],f[1],f[2]);}).join(' + ');
+}
+
+/* ---------- widok: trening ---------- */
+function resultHtml(it,w,dec){
+  if(!dec)return '<span class="muted">Wpisz ciężar, powtórzenia i RIR ostatniej serii. Pojawi się decyzja i ciężar na kolejny raz.</span>';
+  var h='<span class="pill '+dec.key+'">'+esc(dec.text)+'</span><span>'+(w<4?'Na tydzień '+(w+1):'Na kolejny blok')+': <b>'+fmt(dec.next)+' kg</b></span>';
+  if(dec.lines&&dec.lines.length)h+='<div class="nextsets">'+dec.lines.map(function(l){
+    return l.kg!=null?'<span class="chip">'+l.s+': <b>'+fmt(l.kg)+' kg</b> × '+l.reps+'</span>'
+      :'<span class="chip">'+l.s+': '+l.from+' → <b>'+l.to+'</b> powt.'+(l.to>l.from?' (+'+(l.to-l.from)+')':'')+'</span>';}).join('')+'</div>';
+  if(dec.hint)h+='<p class="note hint">'+esc(dec.hint)+'</p>';
+  return h;
+}
+function suggHtml(c){
+  if(c.start==null)return '<span class="muted">Dobierz ciężar na wyczucie, tak by trafić w docelowy RIR.</span>';
+  return 'Propozycja: <b>'+fmt(c.start)+' kg</b> <button class="btn sm" data-act="fill">Wpisz propozycję</button>';
+}
+function liftCard(it,w,sst){
+  var c=calc(it,w),lg=c.lg,rpe=10-c.t,h='';
+  var tgt=c.sc
+    ? c.n+' '+plural(c.n,'seria','serie','serii')+': '+c.sc.join(' – ')+' powt. · RIR '+c.t+' (RPE '+rpe+') · skok '+fmt(it.step)+' kg'
+    : it.sets+' × '+it.lo+'–'+it.hi+' powt. · RIR '+c.t+' (RPE '+rpe+') · skok '+fmt(it.step)+' kg';
+  h+='<article class="card" data-id="'+esc(it.id)+'" data-w="'+w+'"><div class="thead"><h3>'+(sst?'<span class="tag ss">'+esc(sst)+'</span>':'')+esc(it.n)+(it.main?'<span class="tag">główne</span>':'')+'</h3>'+demoBtn(it)+'</div><div class="demo" hidden></div>';
+  h+='<p class="target">'+esc(tgt)+'</p>';
+  if(it.note)h+='<p class="note">'+esc(it.note)+'</p>';
+  h+='<p class="sugg">'+suggHtml(c)+'</p>';
+  if(!c.sc){
+    h+='<div class="fields"><label class="f kg"><span>Ciężar, kg</span><input data-f="kg" inputmode="decimal" autocomplete="off" value="'+esc(lg.kg==null?'':lg.kg)+'" placeholder="'+esc(fmt(c.start))+'"></label>';
+    h+='<div class="setsrow">';
+    for(var i=0;i<c.n;i++)h+='<label class="f sm"><span>S'+(i+1)+'</span><input data-f="reps" data-i="'+i+'" inputmode="numeric" autocomplete="off" value="'+esc(lg.reps&&lg.reps[i]!=null?lg.reps[i]:'')+'" placeholder="'+it.hi+'"></label>';
+    h+='</div><label class="f rir"><span>RIR ost. serii</span><input data-f="rir" inputmode="numeric" autocomplete="off" value="'+esc(lg.rir==null?'':lg.rir)+'" placeholder="'+c.t+'"></label></div>';
+  }else{
+    h+='<div class="dsets"><div class="dset cap"><span></span><span>cel</span><span>ciężar, kg</span><span>wykonane</span></div>';
+    for(var j=0;j<c.n;j++)h+='<div class="dset"><span class="sn">S'+(j+1)+'</span><span class="goal">'+c.sc[j]+' powt.</span>'
+      +'<input data-f="kg" data-i="'+j+'" inputmode="decimal" autocomplete="off" aria-label="Ciężar serii '+(j+1)+'" value="'+esc(lg.kg&&lg.kg[j]!=null?lg.kg[j]:'')+'" placeholder="'+esc(fmt(c.ph[j]))+'">'
+      +'<input data-f="reps" data-i="'+j+'" inputmode="numeric" autocomplete="off" aria-label="Powtórzenia serii '+(j+1)+'" value="'+esc(lg.reps&&lg.reps[j]!=null?lg.reps[j]:'')+'" placeholder="'+c.sc[j]+'"></div>';
+    h+='</div><div class="fields"><label class="f rir"><span>RIR ost. serii</span><input data-f="rir" inputmode="numeric" autocomplete="off" value="'+esc(lg.rir==null?'':lg.rir)+'" placeholder="'+c.t+'"></label></div>';
+  }
+  h+='<div class="result">'+resultHtml(it,w,c.dec)+'</div></article>';
+  return h;
+}
+function plyoCard(it,w){
+  var p=plyoAt(it,w),v=p.sets*p.reps*(it.side?2:1),f=UNITS[it.unit]||UNITS.powt,done=!!S.done[w+'|'+it.id];
+  return '<article class="card plyo'+(done?' done':'')+'" data-pid="'+esc(it.id)+'" data-w="'+w+'"><input type="checkbox" data-pchk="1" aria-label="Zrobione"'+(done?' checked':'')+'>'
+    +'<div class="pbody"><div class="thead"><h3>Plyo: '+esc(p.n)+'</h3>'+demoBtn(it)+'</div><div class="demo" hidden></div><div class="vol">'+p.sets+' × '+p.reps+(it.side?' na stronę':'')+'<small>razem '+v+' '+plural(v,f[0],f[1],f[2])+'</small></div>'
+    +(it.note?'<p class="note">'+esc(it.note)+'</p>':'')+'</div></article>';
+}
+function ssBlock(mem,letter,w){
+  var gs=mem.map(function(x){var e=libOf(x);return e?e.group:'';}).filter(Boolean);
+  var same=gs.length===mem.length&&gs.every(function(g){return g===gs[0];});
+  var heavy=mem.some(function(x){return x.main;});
+  var h='<div class="ss"><div class="sshead"><b>Superseria '+letter+'</b> <span>Naprzemiennie: seria 1 każdego ćwiczenia z przerwą 0–30 s, potem 90–120 s odpoczynku. Tak do końca serii.</span></div>';
+  if(same)h+='<p class="note ssw">Te ćwiczenia obciążają tę samą partię ('+esc(gs[0])+'). Zmęczenie może zaniżyć wynik drugiego, więc lepiej łączyć partie przeciwstawne.</p>';
+  if(heavy)h+='<p class="note ssw">W parze jest ćwiczenie główne. Przy ciężkich seriach lepiej zachować pełną przerwę 2–3 min.</p>';
+  mem.forEach(function(x,i){h+=liftCard(x,w,letter+(i+1));});
+  return h+'</div>';
+}
+function viewTrain(){
+  var w=S.ui.week,di=Math.min(S.ui.day,S.plan.days.length-1),day=S.plan.days[di],h='';
+  h+='<div class="weeks" role="group" aria-label="Tydzień bloku">';
+  for(var i=1;i<=4;i++)h+='<button data-act="week" data-v="'+i+'" aria-pressed="'+(i===w)+'"><b>Tydz. '+i+'</b><small>'+(i<=2?'progresja':'malejące')+'</small></button>';
+  h+='</div>';
+  h+='<p class="method">'+(w<=2
+    ?'<b>Podwójna progresja.</b> Trzymaj ten sam ciężar i dokładaj powtórzenia. Gdy RIR wyjdzie wyższy od docelowego, strona pokaże, ile dołożyć w każdej serii: tyle powtórzeń, ile wynosi luka RIR (do górnej granicy zakresu). Jeśli jesteś już na górze zakresu, dołoży ok. 2,5% ciężaru na każdy punkt luki.'
+    :'<b>Malejące powtórzenia.</b> W każdej kolejnej serii mniej powtórzeń i więcej kilogramów (ok. +5% na serię). Po treningu ciężar pierwszej serii rośnie o ok. 2,5% na każdy punkt RIR ponad cel (nie mniej niż jeden skok), a strona wypisze ciężary wszystkich serii.')+'</p>';
+  h+='<div class="days" role="group" aria-label="Dzień treningowy">';
+  S.plan.days.forEach(function(d,i){h+='<button data-act="day" data-v="'+i+'" aria-pressed="'+(i===di)+'">'+esc(d.name)+'</button>';});
+  h+='</div>';
+  var pt=plyoTotals(day,w);
+  h+='<div class="dayhead"><h2>'+esc(day.name)+(day.sub?'<small>'+esc(day.sub)+'</small>':'')+'</h2>'+(pt?'<span class="plyosum">Plyometria dziś: '+esc(pt)+'</span>':'')+'</div>';
+  var shown={};
+  day.items.forEach(function(it){
+    if(shown[it.id])return;
+    if(it.type==='lift'&&it.ss){
+      var mem=day.items.filter(function(x){return x.type==='lift'&&x.ss===it.ss;});
+      if(mem.length>1){mem.forEach(function(x){shown[x.id]=1;});h+=ssBlock(mem,it.ss,w);return;}
+    }
+    h+=it.type==='plyo'?plyoCard(it,w):liftCard(it,w);
+  });
+  if(!day.items.length)h+='<p class="muted">Ten dzień nie ma jeszcze ćwiczeń. Dodaj je w Planowanie → Edycja.</p>';
+  h+='<p class="note">Przerwy: plyometria 60–120 s, ćwiczenie główne 2–3 min, akcesoria 60–90 s, superseria 90–120 s po parze. Kończ serię plyometryczną, gdy spada wysokość lub szybkość.</p>';
+  return h;
+}
+function refreshCard(card){
+  var it=findItem(card.dataset.id),w=+card.dataset.w;if(!it)return;
+  var c=calc(it,w);
+  card.querySelector('.result').innerHTML=resultHtml(it,w,c.dec);
+  var inputs=card.querySelectorAll('input[data-f="kg"]');
+  for(var i=0;i<inputs.length;i++){var idx=inputs[i].dataset.i===undefined?0:+inputs[i].dataset.i;inputs[i].placeholder=fmt(c.ph[idx]);}
+}
+
+/* ---------- widok: maksy ---------- */
+function startRowsHtml(){
+  var rows='';
+  S.plan.days.forEach(function(d){d.items.forEach(function(it){
+    if(it.type!=='lift'||!it.lift)return;
+    var rm=rmOf(it.lift),m=maxById(it.lift);
+    var a=(rm!=null&&it.pct1!=null)?roundTo(rm*it.pct1,2.5):null,b=(rm!=null&&it.pct3!=null)?roundTo(rm*it.pct3,2.5):null;
+    rows+='<tr><td>'+esc(it.n)+'</td><td>'+esc(m?m.name:'')+'</td><td>'+(a?fmt(a)+' kg':'–')+'</td><td>'+(b?fmt(b)+' kg':'–')+'</td></tr>';
+  });});
+  return rows||'<tr><td colspan="4" class="muted">Żadne ćwiczenie nie ma przypisanego maksa. Przypiszesz go w zakładce Edycja.</td></tr>';
+}
+function maxRow(m){
+  var est=est1rm(m.w,m.r);
+  return '<div class="mxrow" data-mid="'+esc(m.id)+'"><div class="f"><span>Ćwiczenie</span><b>'+esc(m.name)+'</b></div>'
+  +'<label class="f"><span>Ciężar, kg</span><input data-mx="w" inputmode="decimal" autocomplete="off" value="'+esc(m.w==null?'':m.w)+'"></label>'
+  +'<label class="f"><span>Powtórzenia</span><input data-mx="r" inputmode="numeric" autocomplete="off" value="'+esc(m.r==null?'':m.r)+'"></label>'
+  +'<div class="est"><span class="muted">Szacowany 1RM</span><b data-est="1">'+(est==null?'–':fmt(est)+' kg')+'</b></div>'
+  +(CLIENT?'':'<button class="btn sm danger" data-act="delmax" data-id="'+esc(m.id)+'">'+(confirmKey==='delmax'+m.id?'Na pewno?':'Usuń')+'</button>')+'</div>';
+}
+function maxAddHtml(){
+  var used=S.maxes.map(function(m){return m.name.trim().toLowerCase();});
+  var av=S.lib.filter(function(e){return used.indexOf(String(e.name).trim().toLowerCase())<0;});
+  if(!av.length)return '<p class="note">Wszystkie ćwiczenia z biblioteki mają już maks. Nowe dodasz w zakładce Ćwiczenia.</p>';
+  return '<div class="row"><select class="sel" id="maxLibSel" aria-label="Ćwiczenie z biblioteki">'+av.map(function(e){return '<option value="'+esc(e.id)+'">'+esc(e.name)+'</option>';}).join('')+'</select><button class="btn" data-act="addmax">+ Dodaj maks</button></div><p class="note">Maks możesz dodać tylko do ćwiczenia z biblioteki. Brakuje ćwiczenia? Dodaj je najpierw w zakładce Ćwiczenia.</p>';
+}
+function viewMax(){
+  var h='<section class="panel"><h2>'+(ctxEntry()?'Maksy: '+esc(S.plan.name):'Twoje maksy')+'</h2><p class="muted">Wpisz najlepszy ciężar i liczbę powtórzeń, tak jak przy ławce (70 kg × 2). Przy 1 powtórzeniu to prawdziwy 1RM, przy większej liczbie strona szacuje go wzorem Epleya: ciężar × (1 + powt./30). '+(CLIENT?'Na tej podstawie liczą się ciężary startowe w Twoim planie. Po zmianie maksów wyślij trenerowi nowy kod wyników.':'Maks przypiszesz do dowolnego ćwiczenia w zakładce Edycja.')+'</p><div class="mxlist">';
+  S.maxes.forEach(function(m){h+=maxRow(m);});
+  h+='</div>'+(CLIENT?'':maxAddHtml())+'</section>';
+  h+='<section class="panel"><h2>Ciężary startowe</h2><div class="tablewrap"><table><thead><tr><th>Ćwiczenie</th><th>Maks</th><th>Tydz. 1 (S1)</th><th>Tydz. 3 (S1)</th></tr></thead><tbody id="startBody">'+startRowsHtml()+'</tbody></table></div>'
+  +'<p class="muted">W tygodniu 2 i 4 ciężar wynika z decyzji po poprzednim tygodniu. RIR to powtórzenia w zapasie, RPE = 10 − RIR. Ćwiczenia bez maksa dobierz na wyczucie w pierwszym tygodniu.</p></section>';
+  if(!ctxEntry()&&!CLIENT)h+='<section class="panel"><h2>Dane</h2><p class="muted">Wpisy z treningów są zapisane w tej przeglądarce, na tym urządzeniu.</p><div><button class="btn danger" data-act="clearlogs">'+(confirmKey==='clearlogs'?'Na pewno? Usuń wszystkie wpisy':'Wyczyść wpisy z treningów')+'</button></div></section>';
+  return h;
+}
+
+/* ---------- widok: edycja ---------- */
+function liftOptions(cur){return '<option value="">brak maksa</option>'+S.maxes.map(function(m){return '<option value="'+esc(m.id)+'"'+(cur===m.id?' selected':'')+'>'+esc(m.name)+'</option>';}).join('');}
+function pctVal(v){return v==null?'':Math.round(v*1000)/10;}
+function hasNextIn(cont,ii){var its=cont.items;for(var q=ii+1;q<its.length;q++)if(its[q].type==='lift')return true;return false;}
+function dayOf(el){return el.dataset.p!==undefined?(S.plans.filter(function(x){return x.id===el.dataset.p;})[0]):S.plan.days[+el.dataset.d];}
+function edItem(it,di,ii,len,pid){
+  var isPl=pid!==undefined,cont=isPl?S.plans.filter(function(x){return x.id===pid;})[0]:S.plan.days[di],da=isPl?' data-p="'+esc(pid)+'"':' data-d="'+di+'"';
+  var tools='<div class="edtools"><button class="btn sm" data-act="up"'+da+' data-k="'+ii+'"'+(ii===0?' disabled':'')+' aria-label="W górę">↑</button><button class="btn sm" data-act="down"'+da+' data-k="'+ii+'"'+(ii===len-1?' disabled':'')+' aria-label="W dół">↓</button><button class="btn sm danger" data-act="del"'+da+' data-k="'+ii+'">Usuń</button></div>';
+  var a=da+' data-k="'+ii+'"';
+  if(it.type==='plyo'){
+    return '<div class="edrow pl"><label class="l"><span>Plyometria: nazwa</span><input data-e="n"'+a+' value="'+esc(it.n)+'"></label>'+'<label class="l"><span>Pokaz z biblioteki</span><select data-e="lib"'+a+'>'+libOptions(it)+'</select></label>'
+    +'<label class="l"><span>Nazwa w tyg. 3–4 (puste = ta sama)</span><input data-e="nB"'+a+' value="'+esc(it.nB)+'"></label>'
+    +'<div class="edgrid"><label><span>Serie 1–2</span><input data-e="sets"'+a+' inputmode="numeric" value="'+it.sets+'"></label>'
+    +'<label><span>Serie 3–4 (0 = jak 1–2)</span><input data-e="setsB"'+a+' inputmode="numeric" value="'+(it.setsB||0)+'"></label>'
+    +'<label><span>Powt. 1–2</span><input data-e="reps"'+a+' inputmode="numeric" value="'+it.reps+'"></label>'
+    +'<label><span>Powt. 3–4 (0 = jak 1–2)</span><input data-e="repsB"'+a+' inputmode="numeric" value="'+(it.repsB||0)+'"></label>'
+    +'<label><span>Jednostka</span><select data-e="unit"'+a+'>'+Object.keys(UNITS).map(function(u){return '<option value="'+u+'"'+(it.unit===u?' selected':'')+'>'+UNITS[u][2]+'</option>';}).join('')+'</select></label></div>'
+    +'<label class="l chk"><input type="checkbox" data-e="side"'+a+(it.side?' checked':'')+'>Liczone na każdą stronę</label>'
+    +'<label class="l"><span>Uwaga</span><input data-e="note"'+a+' value="'+esc(it.note)+'"></label>'+tools+'</div>';
+  }
+  return '<div class="edrow"><label class="l"><span>Ćwiczenie siłowe: nazwa</span><input data-e="n"'+a+' value="'+esc(it.n)+'"></label>'+'<label class="l"><span>Pokaz z biblioteki</span><select data-e="lib"'+a+'>'+libOptions(it)+'</select></label>'
+  +'<div class="edgrid"><label><span>Serie (tyg. 1–2)</span><input data-e="sets"'+a+' inputmode="numeric" value="'+it.sets+'"></label>'
+  +'<label><span>Powt. od</span><input data-e="lo"'+a+' inputmode="numeric" value="'+it.lo+'"></label>'
+  +'<label><span>Powt. do</span><input data-e="hi"'+a+' inputmode="numeric" value="'+it.hi+'"></label>'
+  +'<label><span>Skok, kg</span><input data-e="step"'+a+' inputmode="decimal" value="'+fmt(it.step)+'"></label>'
+  +'<label><span>Maks</span><select data-e="lift"'+a+'>'+liftOptions(it.lift)+'</select></label>'
+  +'<label><span>% 1RM tyg. 1</span><input data-e="pct1"'+a+' inputmode="decimal" value="'+fmt(pctVal(it.pct1))+'"></label>'
+  +'<label><span>% 1RM tyg. 3</span><input data-e="pct3"'+a+' inputmode="decimal" value="'+fmt(pctVal(it.pct3))+'"></label></div>'
+  +'<div class="edtools"><label class="l chk"><input type="checkbox" data-e="main"'+a+(it.main?' checked':'')+'>Ćwiczenie główne (niższe powtórzenia w tyg. 3–4)</label>'
+  +'<label class="l chk"><input type="checkbox" data-e="heavy"'+a+(it.heavy?' checked':'')+'>Ciężkie (w tyg. 1 RIR +1)</label></div>'
+  +'<div class="edtools"><button class="btn sm" data-act="ssl"'+a+(!it.ss&&!hasNextIn(cont,ii)?' disabled':'')+'>'+(it.ss?'Rozłącz superserię '+it.ss:'Superseria z następnym')+'</button>'+(it.ss?'<span class="muted">grupa '+it.ss+'</span>':'')+'</div>'
+  +'<label class="l"><span>Uwaga</span><input data-e="note"'+a+' value="'+esc(it.note)+'"></label>'+tools+'</div>';
+}
+function viewEdit(){
+  var h='<section class="panel ed"><h2>Edycja planu</h2><p class="muted">Zmiany zapisują się od razu i dotyczą wszystkich czterech tygodni. Superserię ustawisz przyciskiem przy ćwiczeniu: łączy je z następnym ćwiczeniem siłowym. '+(ctxEntry()?'':'Wpisy z treningów zostają przypisane do ćwiczeń, więc usunięcie ćwiczenia usuwa jego historię z widoku.')+'</p>'
+  +'<label class="l"><span>Nazwa planu</span><input data-e="planname" value="'+esc(S.plan.name)+'"></label></section>';
+  S.plan.days.forEach(function(d,di){
+    h+='<section class="panel ed"><label class="l"><span>Dzień '+(di+1)+': nazwa</span><input data-e="dayname" data-d="'+di+'" value="'+esc(d.name)+'"></label>'
+    +'<label class="l"><span>Podtytuł</span><input data-e="daysub" data-d="'+di+'" value="'+esc(d.sub)+'"></label>';
+    d.items.forEach(function(it,ii){h+=edItem(it,di,ii,d.items.length);});
+    h+='<div class="edtools"><button class="btn sm" data-act="addlift" data-d="'+di+'">+ ćwiczenie siłowe</button><button class="btn sm" data-act="addplyo" data-d="'+di+'">+ plyometria</button><button class="btn sm" data-act="saveday" data-d="'+di+'">Zapisz w bibliotece planów</button>'+(S.plan.days.length>1?'<button class="btn sm danger" data-act="delday" data-d="'+di+'">'+(confirmKey==='delday'+di?'Na pewno? Usuń dzień':'Usuń dzień')+'</button>':'')+'</div></section>';
+  });
+  if(S.plan.days.length<7)h+='<div><button class="btn" data-act="addday">+ Dodaj dzień</button></div>';
+  if(!ctxEntry())h+='<section class="panel"><h2>Przywróć plan</h2><p class="muted">Wraca plan domyślny z maksami i wpisami z treningów usuniętymi. Biblioteka ćwiczeń zostaje.</p><div><button class="btn danger" data-act="reset">'+(confirmKey==='reset'?'Na pewno? Przywróć plan domyślny':'Przywróć plan domyślny')+'</button></div></section>';
+  return h;
+}
+
+/* ---------- widok: udostępnianie ---------- */
+function b64enc(obj,pre){var bytes=new TextEncoder().encode(JSON.stringify(obj)),bin='';bytes.forEach(function(b){bin+=String.fromCharCode(b);});return (pre||'PLAN1:')+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function b64dec(str,pre){pre=pre||'PLAN1:';str=String(str).trim();if(str.indexOf(pre)!==0)throw new Error('format');var b=str.slice(pre.length).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';var bin=atob(b),bytes=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return JSON.parse(new TextDecoder().decode(bytes));}
+function clamp(v,a,b,d){v=num(v);if(v==null)v=d;return Math.min(b,Math.max(a,v));}
+function str(v,n){return String(v==null?'':v).slice(0,n);}
+function normItem(it,seen){
+  if(!it||typeof it!=='object')return null;
+  seen=seen||{};var nid=(/^[A-Za-z0-9_-]{1,24}$/.test(String(it.id))&&!seen[it.id])?String(it.id):uid();seen[nid]=1;
+  if(it.type==='plyo'){var u=UNITS[it.unit]?it.unit:'powt';return {type:'plyo',id:nid,n:str(it.n,80)||'Plyometria',nB:str(it.nB,80),sets:Math.round(clamp(it.sets,1,10,3)),setsB:Math.round(clamp(it.setsB,0,10,0)),reps:Math.round(clamp(it.reps,1,60,5)),repsB:Math.round(clamp(it.repsB,0,60,0)),side:!!it.side,unit:u,lib:libId(it.lib),note:str(it.note,160)};}
+  if(it.type==='lift'){var lo=Math.round(clamp(it.lo,1,100,8)),hi=Math.max(lo,Math.round(clamp(it.hi,1,100,12)));var lf=ALLOWED.indexOf(it.lift)>=0?it.lift:'';
+    var p1=it.pct1==null?null:clamp(it.pct1,0.1,1.2,.7),p3=it.pct3==null?null:clamp(it.pct3,0.1,1.2,.7);
+    return {type:'lift',id:nid,n:str(it.n,80)||'Ćwiczenie',sets:Math.round(clamp(it.sets,1,10,3)),lo:lo,hi:hi,step:clamp(it.step,0.25,25,2.5),main:!!it.main,heavy:!!it.heavy,lift:lf,pct1:lf?p1:null,pct3:lf?p3:null,lib:libId(it.lib),ss:(/^[A-D]$/.test(String(it.ss))?String(it.ss):''),note:str(it.note,160)};}
+  return null;
+}
+var ALLOWED=[];
+function normMaxes(a){
+  if(!Array.isArray(a))return [];
+  return a.slice(0,20).map(function(m){
+    if(!m||typeof m!=='object')return null;
+    var id=/^[A-Za-z0-9_-]{1,24}$/.test(String(m.id))?String(m.id):uid(),w=num(m.w),r=num(m.r);
+    return {id:id,name:str(m.name,50)||'Maks',w:w==null?null:clamp(w,0,1000,0),r:r==null?null:Math.round(clamp(r,1,30,1))};
+  }).filter(Boolean);
+}
+function normPlan(p,ids){
+  ALLOWED=ids||[];var seen={};
+  if(!p||typeof p!=='object'||!Array.isArray(p.days)||!p.days.length)throw new Error('plan');
+  return {name:str(p.name,70)||'Plan',days:p.days.slice(0,7).map(function(d,i){d=d||{};return {name:str(d.name,40)||('Dzień '+(i+1)),sub:str(d.sub,60),items:(Array.isArray(d.items)?d.items:[]).slice(0,25).map(function(x){return normItem(x,seen);}).filter(Boolean)};})};
+}
+var includeRm=false,pending=null,shareMsg={t:'',k:''},txtWeek=1;
+function planText(w){
+  var lines=[S.plan.name+' · tydzień '+w+' ('+(w<=2?'podwójna progresja':'malejące powtórzenia')+')',''];
+  S.plan.days.forEach(function(d){
+    lines.push(d.name.toUpperCase()+(d.sub?' ('+d.sub+')':''));
+    var tot={},lab={},cn={};
+    d.items.forEach(function(x){if(x.type==='lift'&&x.ss)tot[x.ss]=(tot[x.ss]||0)+1;});
+    d.items.forEach(function(x){if(x.type==='lift'&&x.ss&&tot[x.ss]>1){cn[x.ss]=(cn[x.ss]||0)+1;lab[x.id]=x.ss+cn[x.ss];}});
+    d.items.forEach(function(it){
+      if(it.type==='plyo'){var p=plyoAt(it,w);lines.push('• PLYO '+p.n+': '+p.sets+'×'+p.reps+(it.side?' na stronę':''));return;}
+      var c=calc(it,w),sc=c.sc;
+      lines.push('• '+(lab[it.id]?'['+lab[it.id]+'] ':'')+it.n+': '+(sc?sc.join('-')+' powt.':it.sets+'×'+it.lo+'–'+it.hi)+', RIR '+c.t+(c.start!=null?', start '+fmt(c.start)+' kg':''));
+    });
+    lines.push('');
+  });
+  return lines.join('\n').trim();
+}
+function viewShare(){
+  var code=b64enc({plan:S.plan,maxes:S.maxes.map(function(m){return includeRm?m:{id:m.id,name:m.name};}),cl:ctxEntry()?{id:ctxEntry().id}:undefined});
+  var h='<section class="panel share"><h2>Kod planu</h2><p>Skopiuj kod i wyślij go komuś wiadomością. Ta osoba otwiera tę samą stronę, wkleja kod w polu poniżej i ma Twój plan do edycji i prowadzenia własnych wpisów. Biblioteka ćwiczeń i przesłane pokazy nie są w kodzie.</p>'
+  +(ctxEntry()?'<p><b>Dla podopiecznego:</b> wyślij mu ten kod oraz link do strony treningowej'+(CLIENT_URL?': <a href="'+esc(CLIENT_URL)+'" target="_blank" rel="noopener">'+esc(CLIENT_URL)+'</a>':'')+'. Na tej stronie może tylko wpisywać wyniki i swoje maksy. Wyniki wróci do Ciebie kodem w zakładce Wyniki.</p>':'')
+  +'<textarea id="shareCode" readonly aria-label="Kod planu">'+esc(code)+'</textarea>'
+  +'<label class="l chk"><input type="checkbox" id="incRm"'+(includeRm?' checked':'')+'>Dołącz '+(ctxEntry()?'maksy tej osoby':'moje maksy')+' (domyślnie wysyłasz sam plan)</label>'
+  +'<div class="row"><button class="btn primary" data-act="copycode">Kopiuj kod</button></div></section>';
+  h+='<section class="panel share"><h2>Wczytaj plan od kogoś</h2><p>Wklej kod planu. Zanim cokolwiek zmienię, zobaczysz podsumowanie.</p>'
+  +'<textarea id="importCode" placeholder="PLAN1:…" aria-label="Wklej kod planu"></textarea>'
+  +'<div class="row"><button class="btn" data-act="import">Sprawdź kod</button></div>';
+  if(pending)h+='<p class="msg ok">Plan „'+esc(pending.plan.name)+'”: '+pending.plan.days.length+' dni, '+pending.plan.days.reduce(function(a,d){return a+d.items.length;},0)+' ćwiczeń'+(pending.maxes.some(function(m){return m.w!=null;})?', z maksami nadawcy':'')+'. '+(ctxEntry()?'Zastąpienie usuwa obecny plan tej osoby.':'Zastąpienie usuwa Twój obecny plan i wpisy z treningów.')+'</p><div class="row"><button class="btn primary" data-act="applyimport">'+(ctxEntry()?'Zastąp ten plan':'Zastąp mój plan')+'</button><button class="btn" data-act="cancelimport">Anuluj</button></div>';
+  if(shareMsg.t)h+='<p class="msg '+shareMsg.k+'">'+esc(shareMsg.t)+'</p>';
+  h+='</section>';
+  h+='<section class="panel share"><h2>Plan jako tekst</h2><p>Zwykły tekst do wklejenia w wiadomość lub notatkę.</p>'
+  +'<div class="row"><label class="l"><span>Tydzień</span><select id="txtWeek" style="width:auto;padding:8px 9px;border:1px solid var(--line);border-radius:6px;background:var(--input);font-size:16px">'+[1,2,3,4].map(function(i){return '<option value="'+i+'"'+(i===txtWeek?' selected':'')+'>'+i+'</option>';}).join('')+'</select></label></div>'
+  +'<textarea id="txtOut" readonly style="min-height:160px" aria-label="Plan jako tekst">'+esc(planText(txtWeek))+'</textarea>'
+  +'<div class="row"><button class="btn primary" data-act="copytxt">Kopiuj tekst</button></div></section>';
+  h+='<section class="panel"><h2>Udostępnianie samej strony</h2><p class="muted">Stronę udostępniasz przyciskiem Udostępnij w górnym menu claude.ai, ale tylko osobom z Twojej organizacji (biblioteka z pokazami tego wymaga). Każdy ma własny plan i własne wpisy, a wspólna jest biblioteka ćwiczeń. Osoby z prawem edycji mogą ją zmieniać.</p></section>';
+  return h;
+}
+
+/* ---------- biblioteka ćwiczeń ---------- */
+var assetsApi=null,dbRef=null,pushTimer=null,seeded=false,dirtyLib=false,libQ='',libG='',libOpen=null,libMsg={t:'',k:''};
+var KEEP={clearlogs:1,reset:1,delmax:1,delmedia:1,delentry:1,insplan:1,delplan:1,delother:1,delday:1};
+var GROUPS=['Klatka','Plecy','Barki','Biceps','Triceps','Nogi','Brzuch','Plyometria','Inne'];
+function libById(id){for(var i=0;i<S.lib.length;i++)if(S.lib[i].id===id)return S.lib[i];return null;}
+function libOf(it){return libById(it.lib||it.id);}
+function libId(v){v=String(v==null?'':v);return /^[A-Za-z0-9_-]{0,24}$/.test(v)?v:'';}
+function hostOf(u){try{return new URL(u).hostname.replace(/^www\./,'');}catch(e){return u;}}
+function normEntry(e){
+  if(!e||typeof e!=='object')return null;
+  var id=libId(e.id);if(!id)return null;
+  var media=(Array.isArray(e.media)?e.media:[]).slice(0,12).map(function(m){
+    if(!m||typeof m!=='object')return null;
+    var t=str(m.t,80);
+    if(m.k==='link'){var u=String(m.url||'');return /^https:\/\/[^\s]{3,500}$/.test(u)?{k:'link',url:u,t:t}:null;}
+    if((m.k==='img'||m.k==='vid')&&/^[0-9a-f]{32}$/.test(String(m.id)))return {k:m.k,id:String(m.id),t:t};
+    return null;
+  }).filter(Boolean);
+  return {id:id,name:str(e.name,80)||'Ćwiczenie',group:GROUPS.indexOf(e.group)>=0?e.group:'Inne',cues:str(e.cues,2000),media:media};
+}
+function busyEditing(){var a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));}
+function pushLib(){
+  if(!dbRef){dirtyLib=true;return;}
+  clearTimeout(pushTimer);
+  pushTimer=setTimeout(function(){pushTimer=null;try{dbRef.set({items:S.lib,at:Date.now()}).catch(function(){});}catch(e){}},700);
+}
+function initCloud(){
+  try{
+    if(!window.claude||!window.claude.use)return;
+    window.claude.use('assets').then(function(a){assetsApi=a;if(S.ui.tab==='lib'&&libOpen&&!busyEditing())render();}).catch(function(){});
+    window.claude.use('db').then(function(db){
+      if(!db)return;
+      dbRef=db.doc('library/main');
+      dbRef.onSnapshot(function(snap){
+        if(pushTimer)return;
+        if(dirtyLib){dirtyLib=false;seeded=true;pushLib();return;}
+        if(snap.exists){
+          var d=snap.data()||{};
+          if(Array.isArray(d.items)){
+            var items=d.items.map(normEntry).filter(Boolean);
+            if(JSON.stringify(items)!==JSON.stringify(S.lib)){S.lib=items;save();if(S.ui.tab==='lib'&&!busyEditing())render();}
+          }
+        }else if(!seeded){seeded=true;pushLib();}
+      },function(){});
+      if(S.ui.tab==='lib'&&!busyEditing())render();
+    }).catch(function(){});
+  }catch(e){}
+}
+function mediaHtml(m){
+  var cap=m.t?'<figcaption>'+esc(m.t)+'</figcaption>':'';
+  if(m.k==='img'&&m.id)return '<figure class="fig"><img src="/_blob/'+esc(m.id)+'" alt="'+esc(m.t||'Pokaz ćwiczenia')+'" loading="lazy">'+cap+'</figure>';
+  if(m.k==='vid'&&m.id)return '<figure class="fig"><video src="/_blob/'+esc(m.id)+'" controls playsinline preload="metadata"></video>'+cap+'</figure>';
+  if(m.k==='link'&&m.url)return '<a class="demo-link" href="'+esc(m.url)+'" target="_blank" rel="noopener noreferrer">Otwórz film: '+esc(m.t||hostOf(m.url))+'</a>';
+  return '';
+}
+function demoHtml(e){
+  var h=e.media.length?'<div class="gallery">'+e.media.map(mediaHtml).join('')+'</div>':'<p class="note">Brak materiałów pokazu. Dodaj zdjęcie, GIF, film lub link w bibliotece.</p>';
+  if(e.cues)h+='<p class="cues">'+esc(e.cues)+'</p>';
+  return h+(CLIENT?'':'<div><button class="btn sm" data-act="openlib" data-id="'+esc(e.id)+'">Otwórz w bibliotece</button></div>');
+}
+function demoBtn(it){return libOf(it)?'<button class="btn sm" data-act="demo">Pokaz ćwiczenia</button>':'';}
+function libOptions(it){return '<option value="">domyślny wg nazwy</option>'+S.lib.map(function(e){return '<option value="'+esc(e.id)+'"'+(it.lib===e.id?' selected':'')+'>'+esc(e.name)+'</option>';}).join('');}
+function libListHtml(){
+  var q=libQ.trim().toLowerCase();
+  var items=S.lib.filter(function(e){return (!libG||e.group===libG)&&(!q||e.name.toLowerCase().indexOf(q)>=0);});
+  if(!items.length)return '<p class="muted">Nic nie znaleziono.</p>';
+  return items.map(function(e){var n=e.media.length;
+    return '<button class="libitem" data-act="openlib" data-id="'+esc(e.id)+'"><span class="ln">'+esc(e.name)+'</span><span class="lm">'+esc(e.group)+' · '+(n?n+' '+plural(n,'materiał','materiały','materiałów'):'brak pokazu')+'</span></button>';}).join('');
+}
+function syncNote(){return dbRef?'Biblioteka synchronizuje się między Twoimi urządzeniami.':'Biblioteka zapisuje się tylko w tej przeglądarce.';}
+function groupOpts(cur){return GROUPS.map(function(g){return '<option value="'+g+'"'+(cur===g?' selected':'')+'>'+g+'</option>';}).join('');}
+function viewLib(){
+  var e=libOpen?libById(libOpen):null;
+  if(e)return viewLibDetail(e);
+  libOpen=null;
+  return '<section class="panel"><h2>Biblioteka ćwiczeń</h2><p class="muted">Tu trzymasz pokazy ćwiczeń: zdjęcia, GIF-y, krótkie filmy, linki i wskazówki techniczne. Przycisk „Pokaz ćwiczenia” w planie otwiera dokładnie ten materiał, więc zmiana tutaj jest od razu widoczna na treningu.</p>'
+  +'<div class="libbar"><input id="libq" data-lq="1" type="search" autocomplete="off" placeholder="Szukaj ćwiczenia" value="'+esc(libQ)+'" aria-label="Szukaj ćwiczenia"><select class="sel" data-lg="1" aria-label="Partia"><option value="">Wszystkie partie</option>'+GROUPS.map(function(g){return '<option value="'+g+'"'+(libG===g?' selected':'')+'>'+g+'</option>';}).join('')+'</select></div>'
+  +'<div class="liblist" id="liblist">'+libListHtml()+'</div>'
+  +'<div class="row"><button class="btn primary" data-act="addlib">+ Nowe ćwiczenie</button></div><p class="note">'+esc(syncNote())+'</p></section>';
+}
+function viewLibDetail(e){
+  var h='<div><button class="btn sm" data-act="libback">← Biblioteka</button></div>';
+  h+='<section class="panel"><h2>'+esc(e.name)+'</h2>'+(e.media.length?'<div class="gallery">'+e.media.map(mediaHtml).join('')+'</div>':'<p class="muted">Ten pokaz nie ma jeszcze materiałów. Dodaj zdjęcie, GIF, film lub link poniżej.</p>')+(e.cues?'<p class="cues">'+esc(e.cues)+'</p>':'')+'</section>';
+  h+='<section class="panel ed"><h2>Dane ćwiczenia</h2><label class="l"><span>Nazwa</span><input data-le="name" value="'+esc(e.name)+'"></label>'
+    +'<label class="l"><span>Partia</span><select data-le="group">'+groupOpts(e.group)+'</select></label>'
+    +'<label class="l"><span>Wskazówki techniczne</span><textarea data-le="cues" rows="5">'+esc(e.cues)+'</textarea></label></section>';
+  h+='<section class="panel ed"><h2>Pokaz</h2>';
+  h+=e.media.map(function(m,i){var nm=m.k==='link'?'Link':m.k==='vid'?'Film':'Zdjęcie lub GIF';return '<div class="mrow"><span><b>'+nm+'</b> · '+esc(m.t||(m.k==='link'?hostOf(m.url):''))+'</span><button class="btn sm danger" data-act="delmedia" data-i="'+i+'">'+(confirmKey==='delmedia'+i?'Na pewno?':'Usuń')+'</button></div>';}).join('');
+  if(assetsApi)h+='<div class="row"><label class="btn primary">Dodaj zdjęcie, GIF lub film<input type="file" id="libfile" class="vh" accept="image/png,image/jpeg,image/gif,image/webp,video/mp4,video/webm" multiple></label></div><p class="note">PNG, JPEG, GIF, WebP, MP4 lub WebM, do 20 MB na plik.</p>';
+  else h+='<p class="note">Przesyłanie plików jest dostępne po otwarciu strony przez jej właściciela. Linki działają zawsze.</p>';
+  h+='<label class="l"><span>Dodaj link do filmu (https://…)</span><input id="libUrl" inputmode="url" autocomplete="off" placeholder="https://"></label>'
+    +'<label class="l"><span>Opis linku</span><input id="libUrlT" autocomplete="off" placeholder="np. technika przysiadu"></label>'
+    +'<div class="row"><button class="btn" data-act="addlink">Dodaj link</button></div>';
+  if(libMsg.t)h+='<p class="msg '+libMsg.k+'">'+esc(libMsg.t)+'</p>';
+  h+='</section>';
+  h+='<section class="panel"><h2>Dodaj do planu</h2><div class="row"><select class="sel" id="libDay" aria-label="Dzień">'+S.plan.days.map(function(d,i){return '<option value="'+i+'">'+esc(d.name)+'</option>';}).join('')+'</select><button class="btn" data-act="addtoplan">Dodaj do dnia</button></div><p class="note">Ćwiczenie trafia na koniec dnia z ustawieniami 3 × 8–12 (plyometria 3 × 5). Resztę dopracujesz w zakładce Edycja, a pokaz będzie już podpięty.</p></section>';
+  h+='<section class="panel"><div><button class="btn danger" data-act="delentry">'+(confirmKey==='delentry'?'Na pewno? Usuń z biblioteki':'Usuń ćwiczenie z biblioteki')+'</button></div></section>';
+  return h;
+}
+function uploadFiles(files){
+  var e=libById(libOpen);if(!e||!assetsApi||!files.length)return;
+  var okT=['image/png','image/jpeg','image/gif','image/webp','video/mp4','video/webm'];
+  var list=Array.prototype.slice.call(files),chain=Promise.resolve();
+  libMsg={t:'Przesyłanie…',k:''};render();
+  list.forEach(function(f){chain=chain.then(function(){
+    if(okT.indexOf(f.type)<0){libMsg={t:'Pominięto „'+f.name+'”: obsługiwane są PNG, JPEG, GIF, WebP, MP4 i WebM.',k:'err'};return;}
+    if(f.size>20*1024*1024){libMsg={t:'Pominięto „'+f.name+'”: plik jest większy niż 20 MB.',k:'err'};return;}
+    return assetsApi.upload(f).then(function(r){
+      e.media.push({k:f.type.indexOf('video/')===0?'vid':'img',id:r.id,t:str(f.name.replace(/\.[^.]+$/,''),60)});
+      save();pushLib();libMsg={t:'Dodano „'+f.name+'”.',k:'ok'};
+    });
+  }).catch(function(err){
+    libMsg={t:'Nie udało się przesłać „'+f.name+'”'+(err&&err.code==='quota_or_state'?' (brak miejsca w pamięci strony)':err&&err.code==='too_large'?' (plik za duży)':'')+'.',k:'err'};
+  });});
+  chain.then(function(){render();});
+}
+
+/* ---------- kontekst: czyj plan edytuję ---------- */
+function mineName(){return (ctxEntry()&&S.mine?S.mine.plan:S.plan).name;}
+function ctxPanel(){
+  var cur=ctxEntry(),opts='<option value="me"'+(cur?'':' selected')+'>Mój plan: '+esc(mineName())+'</option>'+S.others.map(function(e){var nm=(cur&&cur.id===e.id?S.plan:e.plan).name;return '<option value="'+esc(e.id)+'"'+(cur&&cur.id===e.id?' selected':'')+'>'+esc(nm)+'</option>';}).join('');
+  return '<section class="panel"><h2>Pracujesz nad planem</h2><label class="l"><span>Wybierz plan</span><select class="sel" data-ctx="1">'+opts+'</select></label>'
+  +'<div class="row"><button class="btn" data-act="newother">+ Plan od zera dla innej osoby</button>'+(cur?'<button class="btn danger" data-act="delother">'+(confirmKey==='delother'?'Na pewno? Usuń ten plan':'Usuń ten plan')+'</button>':'')+'</div>'
+  +'<p class="note">'+(cur?'To plan innej osoby: ma własne maksy i nie wpływa na Twój trening ani wpisy. Wyślij go kodem lub tekstem w zakładce Udostępnij.':'To Twój plan z zakładki Trening. Tylko w nim prowadzisz wpisy z treningów.')+'</p></section>';
+}
+
+/* ---------- widok: biblioteka planów ---------- */
+var planOpen=null,planMsg={t:'',k:''},planTarget='0',planMode='append';
+function planById(id){return S.plans.filter(function(x){return x.id===id;})[0]||null;}
+function planCount(p){var l=p.items.filter(function(i){return i.type==='lift';}).length,y=p.items.length-l;return p.items.length+' '+plural(p.items.length,'ćwiczenie','ćwiczenia','ćwiczeń')+' ('+l+' siłowych, '+y+' plyo)';}
+function planMsgHtml(){return planMsg.t?'<p class="msg '+planMsg.k+'">'+esc(planMsg.t)+'</p>':'';}
+function viewPlans(){
+  var p=planOpen?planById(planOpen):null;
+  if(p)return viewPlanDetail(p);
+  planOpen=null;
+  var h='<section class="panel"><h2>Biblioteka planów</h2><p class="muted">Tu budujesz i nazywasz własne plany treningowe, a potem wstawiasz je do dowolnego dnia aktualnego planu. Plan działa we wszystkich czterech tygodniach: progresja sama przechodzi z podwójnej (tyg. 1–2) na malejące powtórzenia (tyg. 3–4).</p>'
+  +planMsgHtml();
+  h+='<div class="liblist">'+(S.plans.length?S.plans.map(function(x){return '<button class="libitem" data-act="openplan" data-id="'+esc(x.id)+'"><span class="ln">'+esc(x.name)+'</span><span class="lm">'+esc(planCount(x))+(x.sub?' · '+esc(x.sub):'')+'</span></button>';}).join(''):'<p class="muted">Biblioteka jest pusta.</p>')+'</div>';
+  h+='<div class="row"><button class="btn primary" data-act="newplan">+ Nowy plan</button></div></section>';
+  h+='<section class="panel"><h2>Zapisz dzień z planu „'+esc(S.plan.name)+'”</h2><div class="row"><select class="sel" id="psDay" aria-label="Dzień">'+S.plan.days.map(function(d,i){return '<option value="'+i+'">'+esc(d.name)+'</option>';}).join('')+'</select><button class="btn" data-act="saveday">Zapisz w bibliotece</button></div><p class="note">Zapisuje kopię dnia razem z seriami, zakresami, maksami i superseriami. Dalsze zmiany w planie jej nie ruszają.</p></section>';
+  return h;
+}
+function viewPlanDetail(p){
+  var h='<div><button class="btn sm" data-act="planback">← Biblioteka planów</button></div>';
+  h+='<section class="panel ed"><h2>'+esc(p.name)+'</h2>'+planMsgHtml()
+  +'<label class="l"><span>Nazwa planu</span><input data-e="dayname" data-p="'+esc(p.id)+'" value="'+esc(p.name)+'"></label>'
+  +'<label class="l"><span>Podtytuł</span><input data-e="daysub" data-p="'+esc(p.id)+'" value="'+esc(p.sub||'')+'"></label>';
+  if(!p.items.length)h+='<p class="muted">Plan jest pusty. Dodaj ćwiczenia poniżej.</p>';
+  p.items.forEach(function(it,ii){h+=edItem(it,0,ii,p.items.length,p.id);});
+  h+='<div class="edtools"><button class="btn sm" data-act="addlift" data-p="'+esc(p.id)+'">+ ćwiczenie siłowe</button><button class="btn sm" data-act="addplyo" data-p="'+esc(p.id)+'">+ plyometria</button></div>'
+  +'<div class="row"><select class="sel" id="plLibSel" aria-label="Ćwiczenie z biblioteki">'+S.lib.map(function(e){return '<option value="'+esc(e.id)+'">'+esc(e.name)+'</option>';}).join('')+'</select><button class="btn sm" data-act="addlibtoplanp" data-p="'+esc(p.id)+'">Dodaj z biblioteki ćwiczeń</button></div></section>';
+  var tg=S.plan.days.map(function(d,i){return '<option value="'+i+'"'+(planTarget===String(i)?' selected':'')+'>Dzień '+(i+1)+': '+esc(d.name)+'</option>';}).join('')+(S.plan.days.length<7?'<option value="new"'+(planTarget==='new'?' selected':'')+'>+ Nowy dzień w planie</option>':'');
+  if(planTarget!=='new'&&!S.plan.days[+planTarget])planTarget='0';
+  var rep=planTarget!=='new'&&planMode==='replace';
+  h+='<section class="panel"><h2>Wstaw do planu „'+esc(S.plan.name)+'”</h2><label class="l"><span>Dokąd</span><select class="sel" data-pt="1">'+tg+'</select></label>'
+  +'<label class="l"><span>Sposób</span><select class="sel" data-pm="1"'+(planTarget==='new'?' disabled':'')+'><option value="append"'+(planMode==='append'?' selected':'')+'>Dodaj na końcu dnia</option><option value="replace"'+(planMode==='replace'?' selected':'')+'>Zastąp ćwiczenia dnia</option></select></label>'
+  +'<div class="row"><button class="btn primary" data-act="insplan">'+(confirmKey==='insplan'?'Na pewno? Zastąp ćwiczenia dnia':'Wstaw plan')+'</button></div>'
+  +'<p class="note">Wstawione ćwiczenia są kopiami, więc możesz je potem dowolnie zmieniać w zakładce Edycja. Wpisy z treningów dotyczą ćwiczeń w planie, nie w bibliotece.</p></section>';
+  h+='<section class="panel"><div class="row"><button class="btn" data-act="dupplan" data-id="'+esc(p.id)+'">Duplikuj plan</button><button class="btn danger" data-act="delplan" data-id="'+esc(p.id)+'">'+(confirmKey==='delplan'?'Na pewno? Usuń plan z biblioteki':'Usuń plan z biblioteki')+'</button></div></section>';
+  return h;
+}
+
+/* ---------- tryb podopiecznego ---------- */
+function renderClient(){
+  var tabs=S.joined?[['train','Trening'],['max','Maksy'],['send','Wyślij wyniki']]:[];
+  if(!S.joined)S.ui.tab='join';else if(['train','max','send'].indexOf(S.ui.tab)<0)S.ui.tab='train';
+  $('#pn').textContent=S.joined?S.plan.name:'';
+  $('#modes').innerHTML='';
+  $('#tabs').style.display=tabs.length?'flex':'none';
+  $('#tabs').innerHTML=tabs.map(function(t){return '<button role="tab" data-act="tab" data-v="'+t[0]+'" aria-selected="'+(S.ui.tab===t[0])+'">'+t[1]+'</button>';}).join('');
+  var v={join:viewJoin,train:viewTrain,max:viewMax,send:viewSend}[S.ui.tab]||viewTrain;
+  $('#view').innerHTML=v();
+}
+function importPanelC(){
+  var h='<section class="panel share"><h2>'+(S.joined?'Wczytaj zaktualizowany plan':'Wczytaj swój plan')+'</h2><p>Wklej kod planu od trenera (zaczyna się od „PLAN1:”). Zanim cokolwiek zmienię, zobaczysz podsumowanie.</p>'
+  +'<textarea id="importCode" placeholder="PLAN1:…" aria-label="Wklej kod planu"></textarea><div class="row"><button class="btn" data-act="import">Sprawdź kod</button></div>';
+  if(pending)h+='<p class="msg ok">Plan „'+esc(pending.plan.name)+'”: '+pending.plan.days.length+' dni, '+pending.plan.days.reduce(function(a,d){return a+d.items.length;},0)+' ćwiczeń.'+(S.joined?' Twoje dotychczasowe wpisy zostają.':'')+'</p><div class="row"><button class="btn primary" data-act="applyimport">Wczytaj plan</button><button class="btn" data-act="cancelimport">Anuluj</button></div>';
+  if(shareMsg.t)h+='<p class="msg '+shareMsg.k+'">'+esc(shareMsg.t)+'</p>';
+  return h+'</section>';
+}
+function viewJoin(){
+  return '<section class="panel"><h2>Twój plan treningowy</h2><p class="muted">Tu wczytasz plan od trenera, wpisujesz ciężary, powtórzenia i RIR po każdej serii oraz swoje maksy. Strona sama podpowiada, ile dołożyć w kolejnym tygodniu. Wyniki wysyłasz trenerowi jednym kodem. Wszystko zapisuje się w tej przeglądarce.</p></section>'+importPanelC();
+}
+function hasv(v){if(Array.isArray(v))return v.some(function(x){return x!=null&&x!=='';});return v!=null&&v!=='';}
+function resRows(){
+  var rows=[];
+  S.plan.days.forEach(function(d){d.items.forEach(function(it){for(var w=1;w<=4;w++){var k=w+'|'+it.id;
+    if(it.type==='plyo'){if(S.done[k])rows.push({d:d.name,n:it.n,t:'p',w:w});}
+    else{var lg=S.logs[k];if(lg&&(hasv(lg.kg)||hasv(lg.reps)||hasv(lg.rir)))rows.push({d:d.name,n:it.n,t:'l',w:w,kg:lg.kg,reps:lg.reps,rir:lg.rir});}
+  }});});
+  return rows;
+}
+function encRes(){return b64enc({cl:S.cl?S.cl.id:'',p:S.plan.name,at:new Date().toISOString(),maxes:S.maxes.map(function(m){return {id:m.id,name:m.name,w:m.w,r:m.r};}),rows:resRows()},'WYN1:');}
+function viewSend(){
+  var n=resRows().length;
+  var h='<section class="panel share"><h2>Wyślij wyniki trenerowi</h2><p>Skopiuj kod i wyślij go trenerowi wiadomością. Kod zawiera wszystkie Twoje dotychczasowe wpisy i maksy, więc wystarczy wysłać najnowszy po treningu. Teraz: '+n+' '+plural(n,'wpis','wpisy','wpisów')+'.</p>'
+  +'<textarea id="shareCode" readonly aria-label="Kod wyników">'+esc(encRes())+'</textarea>'
+  +'<div class="row"><button class="btn primary" data-act="copycode">Kopiuj kod</button></div>'+(S.cl?'':'<p class="msg err">Ten plan nie ma identyfikatora od trenera. Poproś o nowy kod planu, żeby wyniki trafiły we właściwe miejsce.</p>')+'</section>';
+  return h+importPanelC();
+}
+
+/* ---------- widok: wyniki podopiecznych ---------- */
+var resMsg={t:'',k:''};
+function normRes(o){
+  function arr(v){if(Array.isArray(v))return v.slice(0,10).map(function(x){return str(x,8);});return v==null?'':str(v,8);}
+  return {at:str(o.at,30),p:str(o.p,70),maxes:normMaxes(o.maxes),rows:(Array.isArray(o.rows)?o.rows:[]).slice(0,600).map(function(r){
+    if(!r||typeof r!=='object')return null;
+    return {d:str(r.d,40),n:str(r.n,80),t:r.t==='p'?'p':'l',w:Math.round(clamp(r.w,1,4,1)),kg:arr(r.kg),reps:arr(r.reps),rir:str(r.rir,4)};
+  }).filter(Boolean)};
+}
+function fa(v){return Array.isArray(v)?v.map(function(x){return x===''?'–':x;}).join(' / '):(v===''||v==null?'–':v);}
+function fdate(iso){var d=new Date(iso);if(isNaN(d))return '';return d.toLocaleDateString('pl-PL')+' '+d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});}
+function viewRes(){
+  var e=ctxEntry(),h='<section class="panel share"><h2>Wczytaj wyniki od podopiecznego</h2><p>Wklej kod wyników (zaczyna się od „WYN1:”). Strona sama dopasuje go do planu, który tej osobie wysłałeś. Nowy kod zastępuje poprzednie wyniki, bo zawiera całą historię.</p>'
+  +'<textarea id="resCode" placeholder="WYN1:…" aria-label="Wklej kod wyników"></textarea><div class="row"><button class="btn primary" data-act="resimport">Wczytaj wyniki</button></div>'
+  +(resMsg.t?'<p class="msg '+resMsg.k+'">'+esc(resMsg.t)+'</p>':'')+'</section>';
+  if(!e)return h+'<section class="panel"><p class="muted">Wybierz u góry plan innej osoby, żeby zobaczyć jej wyniki.</p></section>';
+  var r=e.res;
+  if(!r)return h+'<section class="panel"><h2>Wyniki: '+esc(S.plan.name)+'</h2><p class="muted">Nie wczytano jeszcze żadnych wyników tej osoby.</p></section>';
+  h+='<section class="panel"><h2>Wyniki: '+esc(S.plan.name)+'</h2><p class="muted">Stan z '+esc(fdate(r.at)||'nieznanej daty')+' · '+r.rows.length+' '+plural(r.rows.length,'wpis','wpisy','wpisów')+'</p>';
+  if(!r.rows.length)h+='<p class="muted">Podopieczny nie wpisał jeszcze żadnej serii.</p>';
+  for(var w=1;w<=4;w++){
+    var rw=r.rows.filter(function(x){return x.w===w;});if(!rw.length)continue;
+    h+='<h3>Tydzień '+w+' · '+(w<=2?'podwójna progresja':'malejące powtórzenia')+'</h3>';
+    var days=[];rw.forEach(function(x){if(days.indexOf(x.d)<0)days.push(x.d);});
+    days.forEach(function(dn){
+      h+='<div class="resday"><b>'+esc(dn)+'</b>'+rw.filter(function(x){return x.d===dn;}).map(function(x){
+        return '<div class="resline"><span>'+esc(x.n)+'</span><span class="muted">'+(x.t==='p'?'zrobione ✓':'kg: '+esc(String(fa(x.kg)))+' · powt.: '+esc(String(fa(x.reps)))+' · RIR '+esc(String(fa(x.rir))))+'</span></div>';}).join('')+'</div>';
+    });
+  }
+  h+='</section>';
+  if(r.maxes.length){
+    h+='<section class="panel"><h2>Maksy podopiecznego</h2><div class="tablewrap"><table><thead><tr><th>Ćwiczenie</th><th>W planie</th><th>Od podopiecznego</th></tr></thead><tbody>'
+    +r.maxes.map(function(m){var cur=maxById(m.id);var cs=cur&&cur.w!=null?fmt(cur.w)+' × '+(cur.r==null?1:cur.r):'–';var ns=m.w!=null?fmt(m.w)+' × '+(m.r==null?1:m.r):'–';return '<tr><td>'+esc(m.name)+'</td><td>'+esc(cs)+'</td><td>'+esc(ns)+'</td></tr>';}).join('')
+    +'</tbody></table></div><div class="row"><button class="btn" data-act="takemax">Przejmij maksy do planu</button></div><p class="note">Po przejęciu ciężary startowe w planie tej osoby liczą się z nowych maksów. Wyślij jej potem nowy kod planu.</p></section>';
+  }
+  return h;
+}
+
+/* ---------- render główny ---------- */
+var confirmKey=null;
+var TABS=[['plans','Plany'],['lib','Ćwiczenia'],['max','Maksy'],['edit','Edycja'],['share','Udostępnij'],['res','Wyniki']];
+function setPn(){$('#pn').textContent=(S.ui.tab!=='train'?'Planowanie · ':'')+S.plan.name;}
+function render(){
+  if(CLIENT){renderClient();return;}
+  if(['train','lib','plans','max','edit','share','res'].indexOf(S.ui.tab)<0)S.ui.tab='train';
+  var studio=S.ui.tab!=='train';
+  if(!studio&&ctxEntry())setCtx('me');
+  if(studio)S.ui.stab=S.ui.tab;
+  setPn();
+  $('#modes').innerHTML=[['train','Trening'],['studio','Planowanie']].map(function(m){return '<button data-act="mode" data-v="'+m[0]+'" aria-pressed="'+((m[0]==='studio')===studio)+'">'+m[1]+'</button>';}).join('');
+  $('#tabs').style.display=studio?'flex':'none';
+  $('#tabs').innerHTML=studio?TABS.map(function(t){return '<button role="tab" data-act="tab" data-v="'+t[0]+'" aria-selected="'+(S.ui.tab===t[0])+'">'+t[1]+'</button>';}).join(''):'';
+  var v={train:viewTrain,lib:viewLib,plans:viewPlans,max:viewMax,edit:viewEdit,share:viewShare,res:viewRes}[S.ui.tab]||viewTrain;
+  $('#view').innerHTML=(studio&&S.ui.tab!=='lib'?ctxPanel():'')+v();
+}
+function $(s){return document.querySelector(s);}
+function flash(btn,t){if(!btn)return;var o=btn.dataset.o||btn.textContent;btn.dataset.o=o;btn.textContent=t;setTimeout(function(){btn.textContent=o;},1800);}
+function copyText(text,btn,ta){
+  var p;try{p=navigator.clipboard.writeText(text);}catch(e){p=Promise.reject(e);}
+  p.then(function(){flash(btn,'Skopiowano');},function(){if(ta){ta.focus();ta.select();}flash(btn,'Zaznacz i skopiuj ręcznie');});
+}
+
+/* ---------- zdarzenia ---------- */
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]');if(!b)return;
+  var a=b.dataset.act,d=+b.dataset.d,k=+b.dataset.k;
+  if(!KEEP[a])confirmKey=null;
+  if(a==='tab'){S.ui.tab=b.dataset.v;save();render();window.scrollTo(0,0);return;}
+  if(a==='week'){S.ui.week=+b.dataset.v;save();render();return;}
+  if(a==='day'){S.ui.day=+b.dataset.v;save();render();return;}
+  if(a==='fill'){
+    var card=b.closest('[data-id]'),ins=card.querySelectorAll('input[data-f="kg"]'),it=findItem(card.dataset.id),w=+card.dataset.w,c=calc(it,w);
+    var key=w+'|'+it.id,lg=S.logs[key]=S.logs[key]||{};
+    for(var i=0;i<ins.length;i++){var idx=ins[i].dataset.i===undefined?0:+ins[i].dataset.i;if(ins[i].value===''&&c.ph[idx]!=null){ins[i].value=fmt(c.ph[idx]);if(c.sc){lg.kg=lg.kg||[];lg.kg[idx]=ins[i].value;}else lg.kg=ins[i].value;}}
+    save();refreshCard(card);return;
+  }
+  if(a==='demo'){
+    var cd=b.closest('[data-id],[data-pid]'),dit=cd?findItem(cd.dataset.id||cd.dataset.pid):null,de=dit?libOf(dit):null,dv=cd?cd.querySelector('.demo'):null;
+    if(!dv||!de)return;
+    if(dv.hidden){dv.innerHTML=demoHtml(de);dv.hidden=false;b.textContent='Ukryj pokaz';}else{dv.hidden=true;b.textContent='Pokaz ćwiczenia';}
+    return;
+  }
+  if(a==='openlib'){S.ui.tab='lib';libOpen=b.dataset.id;libMsg={t:'',k:''};save();render();window.scrollTo(0,0);return;}
+  if(a==='libback'){libOpen=null;libMsg={t:'',k:''};render();return;}
+  if(a==='addlib'){var ne={id:uid(),name:'Nowe ćwiczenie',group:'Inne',cues:'',media:[]};S.lib.push(ne);libOpen=ne.id;libMsg={t:'',k:''};save();pushLib();render();window.scrollTo(0,0);return;}
+  if(a==='delentry'){
+    var dl=libById(libOpen);if(!dl)return;
+    if(confirmKey==='delentry'){dl.media.forEach(function(m){if(m.id&&assetsApi)assetsApi.delete(m.id).catch(function(){});});S.lib=S.lib.filter(function(x){return x.id!==dl.id;});libOpen=null;confirmKey=null;save();pushLib();}
+    else confirmKey='delentry';
+    render();return;
+  }
+  if(a==='delmedia'){
+    var dm=libById(libOpen);if(!dm)return;
+    var mi=+b.dataset.i;
+    if(confirmKey==='delmedia'+mi){var rmd=dm.media.splice(mi,1)[0];if(rmd&&rmd.id&&assetsApi)assetsApi.delete(rmd.id).catch(function(){});confirmKey=null;save();pushLib();}
+    else confirmKey='delmedia'+mi;
+    render();return;
+  }
+  if(a==='addlink'){
+    var le=libById(libOpen),lu=$('#libUrl').value.trim();if(!le)return;
+    if(!/^https:\/\/[^\s]{3,500}$/.test(lu)){libMsg={t:'Link musi zaczynać się od https:// i nie może zawierać spacji.',k:'err'};render();return;}
+    le.media.push({k:'link',url:lu,t:str($('#libUrlT').value.trim(),80)});libMsg={t:'Dodano link.',k:'ok'};save();pushLib();render();return;
+  }
+  if(a==='addtoplan'){
+    var pe=libById(libOpen),pd=+$('#libDay').value;if(!pe||!S.plan.days[pd])return;
+    S.plan.days[pd].items.push(pe.group==='Plyometria'?P(uid(),pe.name,3,5,'powt',{lib:pe.id}):L(uid(),pe.name,3,8,12,2.5,{lib:pe.id}));
+    libMsg={t:'Dodano do dnia „'+S.plan.days[pd].name+'”. Dopracuj serie i zakres w zakładce Edycja.',k:'ok'};save();render();return;
+  }
+  if(a==='ssl'){
+    var sd=dayOf(b);if(!sd)return;var si=sd.items[k];if(!si||si.type!=='lift')return;
+    if(si.ss){var g=si.ss;si.ss='';if(sd.items.filter(function(x){return x.type==='lift'&&x.ss===g;}).length<2)sd.items.forEach(function(x){if(x.ss===g)x.ss='';});}
+    else{
+      var nx=null;for(var q=k+1;q<sd.items.length;q++){if(sd.items[q].type==='lift'){nx=sd.items[q];break;}}
+      if(!nx)return;
+      var free=['A','B','C','D'].filter(function(l){return !sd.items.some(function(x){return x.ss===l;});})[0];
+      var lt=nx.ss||free||'D';si.ss=lt;nx.ss=lt;
+    }
+    save();render();return;
+  }
+  if(a==='mode'){
+    if(b.dataset.v==='train'){setCtx('me');S.ui.tab='train';}else S.ui.tab=S.ui.stab||'plans';
+    pending=null;save();render();window.scrollTo(0,0);return;
+  }
+  if(a==='newother'){
+    var no={id:uid(),plan:{name:'Nowy plan',days:[{name:'Dzień 1',sub:'',items:[]}]},maxes:emptyMaxes()};
+    S.others.push(no);setCtx(no.id);includeRm=true;S.ui.tab='edit';planTarget='0';planMode='append';pending=null;shareMsg={t:'',k:''};save();render();window.scrollTo(0,0);return;
+  }
+  if(a==='delother'){
+    var cu=ctxEntry();if(!cu)return;
+    if(confirmKey==='delother'){var did0=cu.id;setCtx('me');S.others=S.others.filter(function(x){return x.id!==did0;});confirmKey=null;planTarget='0';save();}else confirmKey='delother';
+    render();return;
+  }
+  if(a==='addday'){if(S.plan.days.length<7){S.plan.days.push({name:'Dzień '+(S.plan.days.length+1),sub:'',items:[]});save();}render();return;}
+  if(a==='delday'){
+    if(S.plan.days.length<2)return;
+    if(confirmKey==='delday'+d){S.plan.days.splice(d,1);if(S.ui.day>=S.plan.days.length)S.ui.day=Math.max(0,S.plan.days.length-1);confirmKey=null;save();}else confirmKey='delday'+d;
+    render();return;
+  }
+  if(a==='resimport'){
+    try{
+      var ro=b64dec(($('#resCode')||{}).value,'WYN1:'),rr=normRes(ro),rid=String(ro.cl||''),ent=S.others.filter(function(x){return x.id===rid;})[0]||ctxEntry();
+      if(!ent){resMsg={t:'Ten kod nie pasuje do żadnego z Twoich planów dla innych osób. Wybierz plan tej osoby u góry i wklej kod jeszcze raz.',k:'err'};}
+      else{ent.res=rr;if(!ctxEntry()||ctxEntry().id!==ent.id)setCtx(ent.id);resMsg={t:'Wczytano wyniki dla planu „'+(S.plan.name)+'”.',k:'ok'};save();}
+    }catch(err){resMsg={t:'Nie udało się odczytać kodu. Skopiuj go w całości, razem z początkiem „WYN1:”.',k:'err'};}
+    render();return;
+  }
+  if(a==='takemax'){
+    var te=ctxEntry();if(!te||!te.res)return;
+    te.res.maxes.forEach(function(m){var ex=maxById(m.id);if(ex){ex.w=m.w;ex.r=m.r;}else S.maxes.push({id:m.id,name:m.name,w:m.w,r:m.r});});
+    resMsg={t:'Maksy przejęte do planu.',k:'ok'};save();render();return;
+  }
+  if(a==='openplan'){planOpen=b.dataset.id;planMsg={t:'',k:''};render();window.scrollTo(0,0);return;}
+  if(a==='planback'){planOpen=null;planMsg={t:'',k:''};render();return;}
+  if(a==='newplan'){var np={id:uid(),name:'Nowy plan',sub:'',items:[]};S.plans.push(np);planOpen=np.id;planMsg={t:'',k:''};save();render();window.scrollTo(0,0);return;}
+  if(a==='saveday'){
+    var sdi=b.dataset.d!==undefined?+b.dataset.d:+($('#psDay')||{}).value,sdd=S.plan.days[sdi];if(!sdd)return;
+    var sp=cloneDay(sdd);sp.id=uid();S.plans.push(sp);S.ui.tab='plans';planOpen=sp.id;planMsg={t:'Zapisano dzień „'+sp.name+'” w bibliotece planów.',k:'ok'};save();render();window.scrollTo(0,0);return;
+  }
+  if(a==='dupplan'){var dp=planById(b.dataset.id);if(!dp)return;var dc=cloneDay(dp);dc.id=uid();dc.name=str(dp.name+' (kopia)',70);S.plans.push(dc);planOpen=dc.id;planMsg={t:'Utworzono kopię.',k:'ok'};save();render();window.scrollTo(0,0);return;}
+  if(a==='delplan'){if(confirmKey==='delplan'){S.plans=S.plans.filter(function(x){return x.id!==b.dataset.id;});planOpen=null;planMsg={t:'Usunięto plan z biblioteki.',k:'ok'};confirmKey=null;save();}else confirmKey='delplan';render();return;}
+  if(a==='addlibtoplanp'){
+    var ap=dayOf(b),ae=libById(($('#plLibSel')||{}).value);if(!ap||!ae)return;
+    ap.items.push(ae.group==='Plyometria'?P(uid(),ae.name,3,5,'powt',{lib:ae.id}):L(uid(),ae.name,3,8,12,2.5,{lib:ae.id}));
+    planMsg={t:'Dodano „'+ae.name+'”.',k:'ok'};save();render();return;
+  }
+  if(a==='insplan'||a==='insertplan'){
+    var src=planById(planOpen);if(!src)return;
+    if(!src.items.length){planMsg={t:'Ten plan jest pusty. Dodaj najpierw ćwiczenia.',k:'err'};render();return;}
+    var cp=cloneDay(src);
+    cp.items.forEach(function(x){if(x.lift&&!maxById(x.lift)){x.lift='';x.pct1=null;x.pct3=null;}});
+    delete cp.id;
+    if(planTarget==='new'){
+      if(S.plan.days.length>=7){planMsg={t:'Plan ma już 7 dni.',k:'err'};render();return;}
+      S.plan.days.push(cp);setDayUi(S.plan.days.length-1);planMsg={t:'Dodano nowy dzień „'+cp.name+'” do aktualnego planu.',k:'ok'};
+    }else{
+      var td=S.plan.days[+planTarget];if(!td){planMsg={t:'Nie ma takiego dnia.',k:'err'};render();return;}
+      if(planMode==='replace'){
+        if(td.items.length&&confirmKey!=='insplan'){confirmKey='insplan';render();return;}
+        td.items=cp.items;setDayUi(+planTarget);planMsg={t:'Ćwiczenia dnia „'+td.name+'” zastąpiono planem „'+src.name+'”.',k:'ok'};
+      }else{
+        if(td.items.length+cp.items.length>25){planMsg={t:'Dzień może mieć najwyżej 25 ćwiczeń.',k:'err'};render();return;}
+        var used=td.items.map(function(x){return x.ss;}).filter(Boolean),map={};
+        cp.items.forEach(function(x){if(!x.ss)return;if(!(x.ss in map)){var fr=['A','B','C','D'].filter(function(l){return used.indexOf(l)<0;})[0];map[x.ss]=fr||'';if(fr)used.push(fr);}x.ss=map[x.ss];});
+        td.items=td.items.concat(cp.items);setDayUi(+planTarget);planMsg={t:'Dodano „'+src.name+'” na koniec dnia „'+td.name+'”.',k:'ok'};
+      }
+    }
+    confirmKey=null;save();render();return;
+  }
+  if(a==='addmax'){var me=libById(($('#maxLibSel')||{}).value);if(!me||CLIENT)return;if(S.maxes.some(function(m){return m.name.trim().toLowerCase()===String(me.name).trim().toLowerCase();}))return;S.maxes.push({id:uid(),name:str(me.name,50),w:null,r:1});save();render();return;}
+  if(a==='delmax'){var mid=b.dataset.id;if(confirmKey==='delmax'+mid){S.maxes=S.maxes.filter(function(m){return m.id!==mid;});S.plan.days.concat(S.plans).forEach(function(dd){dd.items.forEach(function(x){if(x.lift===mid){x.lift='';x.pct1=null;x.pct3=null;}});});confirmKey=null;save();}else confirmKey='delmax'+mid;render();return;}
+  if(a==='clearlogs'){if(confirmKey==='clearlogs'){S.logs={};S.done={};confirmKey=null;save();}else confirmKey='clearlogs';render();return;}
+  if(a==='reset'){if(confirmKey==='reset'){var keepLib=S.lib,keepPl=S.plans;S=fresh();S.lib=keepLib;S.plans=keepPl;S.ui.tab='edit';confirmKey=null;save();}else confirmKey='reset';render();return;}
+  if(a==='del'){var dd0=dayOf(b);if(!dd0)return;dd0.items.splice(k,1);save();render();return;}
+  if(a==='up'||a==='down'){var dd1=dayOf(b);if(!dd1)return;var its=dd1.items,j=a==='up'?k-1:k+1;if(j>=0&&j<its.length){var t=its[k];its[k]=its[j];its[j]=t;save();render();}return;}
+  if(a==='addlift'){var dd2=dayOf(b);if(!dd2)return;dd2.items.push(L(uid(),'Nowe ćwiczenie',3,8,12,2.5));save();render();return;}
+  if(a==='addplyo'){var dd3=dayOf(b);if(!dd3)return;dd3.items.push(P(uid(),'Nowa plyometria',3,5,'powt'));save();render();return;}
+  if(a==='copycode'){copyText($('#shareCode').value,b,$('#shareCode'));return;}
+  if(a==='copytxt'){copyText($('#txtOut').value,b,$('#txtOut'));return;}
+  if(a==='import'){
+    try{var o=b64dec($('#importCode').value),im=normMaxes(o.maxes);if(!im.length&&o.rm&&typeof o.rm==='object')im=normMaxes([{id:'sq',name:'Przysiad',w:o.rm.sq,r:1},{id:'dl',name:'Martwy ciąg',w:o.rm.dl,r:1},{id:'bn',name:'Ławka płaska',w:o.rm.bw,r:o.rm.br}]);pending={cl:(o.cl&&/^[A-Za-z0-9_-]{1,24}$/.test(String(o.cl.id)))?{id:String(o.cl.id)}:null,plan:normPlan(o.plan,im.map(function(m){return m.id;}).concat(S.maxes.map(function(m){return m.id;}))),maxes:im};shareMsg={t:'',k:''};}
+    catch(err){pending=null;shareMsg={t:'Nie udało się odczytać kodu. Skopiuj go w całości, razem z początkiem „PLAN1:”.',k:'err'};}
+    render();return;
+  }
+  if(a==='applyimport'&&pending&&CLIENT){S.plan=pending.plan;if(pending.maxes.length)S.maxes=pending.maxes;S.cl=pending.cl;S.joined=true;S.ui.tab='train';S.ui.day=0;pending=null;shareMsg={t:'',k:''};save();render();window.scrollTo(0,0);return;}
+  if(a==='applyimport'&&pending){S.plan=pending.plan;pending.maxes.forEach(function(m){var ex=maxById(m.id);if(!ex)S.maxes.push(m);else if(m.w!=null){ex.w=m.w;ex.r=m.r;}});if(!ctxEntry()){S.logs={};S.done={};S.ui.day=0;S.ui.week=1;}pending=null;shareMsg={t:ctxEntry()?'Plan wczytany do planu tej osoby.':'Plan wczytany. Znajdziesz go w zakładce Trening.',k:'ok'};save();render();return;}
+  if(a==='cancelimport'){pending=null;shareMsg={t:'',k:''};render();return;}
+});
+document.addEventListener('input',function(e){
+  var t=e.target;
+  if(t.dataset.lq!==undefined){libQ=t.value;var ll=$('#liblist');if(ll)ll.innerHTML=libListHtml();return;}
+  if(t.dataset.lg!==undefined){libG=t.value;var ll2=$('#liblist');if(ll2)ll2.innerHTML=libListHtml();return;}
+  if(t.dataset.le){var le2=libById(libOpen);if(!le2)return;le2[t.dataset.le]=t.dataset.le==='group'?(GROUPS.indexOf(t.value)>=0?t.value:'Inne'):t.value;save();pushLib();return;}
+  if(t.dataset.ctx!==undefined){setCtx(t.value);includeRm=!!ctxEntry();planTarget='0';planMode='append';pending=null;shareMsg={t:'',k:''};confirmKey=null;save();render();return;}
+  if(t.dataset.pt!==undefined){planTarget=t.value;confirmKey=null;return;}
+  if(t.dataset.pm!==undefined){planMode=t.value==='replace'?'replace':'append';confirmKey=null;return;}
+  if(t.dataset.pchk){var c0=t.closest('[data-pid]');S.done[c0.dataset.w+'|'+c0.dataset.pid]=t.checked;c0.classList.toggle('done',t.checked);save();return;}
+  if(t.dataset.f){
+    var card=t.closest('[data-id]'),key=card.dataset.w+'|'+card.dataset.id,lg=S.logs[key]=S.logs[key]||{},f=t.dataset.f,i=t.dataset.i===undefined?-1:+t.dataset.i;
+    var desc=!!scheme(findItem(card.dataset.id),+card.dataset.w);
+    if(f==='kg'){if(desc){lg.kg=lg.kg||[];lg.kg[i]=t.value;}else lg.kg=t.value;}
+    else if(f==='reps'){lg.reps=lg.reps||[];lg.reps[i]=t.value;}
+    else lg.rir=t.value;
+    save();refreshCard(card);return;
+  }
+  if(t.dataset.mx){var mrow=t.closest('[data-mid]'),mx=maxById(mrow.dataset.mid);if(!mx)return;var mf=t.dataset.mx;if(mf==='name')mx.name=t.value;else if(mf==='r'){var rv=num(t.value);mx.r=rv==null?null:Math.round(rv);}else mx.w=num(t.value);save();var es=est1rm(mx.w,mx.r);mrow.querySelector('[data-est]').textContent=es==null?'–':fmt(es)+' kg';var sb=$('#startBody');if(sb)sb.innerHTML=startRowsHtml();return;}
+  if(t.id==='incRm'){includeRm=t.checked;render();return;}
+  if(t.id==='txtWeek'){txtWeek=+t.value;$('#txtOut').value=planText(txtWeek);return;}
+  if(t.dataset.e){
+    var e0=t.dataset.e;
+    if(e0==='planname'){S.plan.name=t.value;setPn();save();return;}
+    var day=dayOf(t);if(!day)return;
+    if(e0==='dayname'){day.name=t.value;save();return;}
+    if(e0==='daysub'){day.sub=t.value;save();return;}
+    var it=day.items[+t.dataset.k];if(!it)return;
+    if(e0==='side'||e0==='main'||e0==='heavy'){it[e0]=t.checked;}
+    else if(e0==='lift'){it.lift=t.value;if(it.lift){if(it.pct1==null)it.pct1=.7;if(it.pct3==null)it.pct3=.675;}else{it.pct1=null;it.pct3=null;}save();render();return;}
+    else if(e0==='n'||e0==='nB'||e0==='note'||e0==='unit'||e0==='lib'){it[e0]=t.value;}
+    else if(e0==='pct1'||e0==='pct3'){var pv=num(t.value);it[e0]=pv==null?null:pv/100;}
+    else{var nv=num(t.value);if(nv!=null)it[e0]=(e0==='step')?Math.max(0.25,nv):Math.max(0,Math.round(nv));}
+    save();
+  }
+});
+document.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='libfile'&&t.files&&t.files.length){uploadFiles(t.files);t.value='';}});
+render();
+initCloud();
+})();
+</script>
+
+</body></html>

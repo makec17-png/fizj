@@ -1,0 +1,12 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Otwórz terminal",
+			"type": "shell",
+			"command": "bash",
+			"isBackground": true,
+			"problemMatcher": []
+		}
+	]
+}

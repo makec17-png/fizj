@@ -445,6 +445,80 @@ function edItem(it,di,ii,len,pid){return '';}
 function viewEdit(){return '';}
 
 /* ---------- widok: udostępnianie ---------- */
+var FL=(()=>{var lr=Object.defineProperty;var Gr=Object.getOwnPropertyDescriptor;var Or=Object.getOwnPropertyNames;var qr=Object.prototype.hasOwnProperty;var Lr=(r,n)=>{for(var t in n)lr(r,t,{get:n[t],enumerable:!0})},Pr=(r,n,t,e)=>{if(n&&typeof n=="object"||typeof n=="function")for(let i of Or(n))!qr.call(r,i)&&i!==t&&lr(r,i,{get:()=>n[i],enumerable:!(e=Gr(n,i))||e.enumerable});return r};var $r=r=>Pr(lr({},"__esModule",{value:!0}),r);var dr={};Lr(dr,{d:()=>Br,i:()=>Er});var I=Uint8Array,H=Uint16Array,xr=Int32Array,fr=new I([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0,0,0,0]),hr=new I([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,0,0]),gr=new I([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),Ur=function(r,n){for(var t=new H(31),e=0;e<31;++e)t[e]=n+=1<<r[e-1];for(var i=new xr(t[30]),e=1;e<30;++e)for(var a=t[e];a<t[e+1];++a)i[a]=a-t[e]<<5|e;return{b:t,r:i}},Fr=Ur(fr,2),Dr=Fr.b,yr=Fr.r;Dr[28]=258,yr[258]=28;var Tr=Ur(hr,0),Hr=Tr.b,Ar=Tr.r,wr=new H(32768);for(l=0;l<32768;++l)J=(l&43690)>>1|(l&21845)<<1,J=(J&52428)>>2|(J&13107)<<2,J=(J&61680)>>4|(J&3855)<<4,wr[l]=((J&65280)>>8|(J&255)<<8)>>1;var J,l,Y=(function(r,n,t){for(var e=r.length,i=0,a=new H(n);i<e;++i)r[i]&&++a[r[i]-1];var h=new H(n);for(i=1;i<n;++i)h[i]=h[i-1]+a[i-1]<<1;var c;if(t){c=new H(1<<n);var p=15-n;for(i=0;i<e;++i)if(r[i])for(var x=i<<4|r[i],o=n-r[i],s=h[r[i]-1]++<<o,u=s|(1<<o)-1;s<=u;++s)c[wr[s]>>p]=x}else for(c=new H(e),i=0;i<e;++i)r[i]&&(c[i]=wr[h[r[i]-1]++]>>15-r[i]);return c}),X=new I(288);for(l=0;l<144;++l)X[l]=8;var l;for(l=144;l<256;++l)X[l]=9;var l;for(l=256;l<280;++l)X[l]=7;var l;for(l=280;l<288;++l)X[l]=8;var l,ar=new I(32);for(l=0;l<32;++l)ar[l]=5;var l,Nr=Y(X,9,0),Rr=Y(X,9,1),kr=Y(ar,5,0),Wr=Y(ar,5,1),vr=function(r){for(var n=r[0],t=1;t<r.length;++t)r[t]>n&&(n=r[t]);return n},k=function(r,n,t){var e=n/8|0;return(r[e]|r[e+1]<<8)>>(n&7)&t},cr=function(r,n){var t=n/8|0;return(r[t]|r[t+1]<<8|r[t+2]<<16)>>(n&7)},zr=function(r){return(r+7)/8|0},Cr=function(r,n,t){return(n==null||n<0)&&(n=0),(t==null||t>r.length)&&(t=r.length),new I(r.subarray(n,t))};var Yr=["unexpected EOF","invalid block type","invalid length/literal","invalid distance","stream finished","no stream handler",,"no callback","invalid UTF-8 data","extra field too long","date not in range 1980-2099","filename too long","stream finishing","invalid zip data"],Q=function(r,n,t){var e=new Error(n||Yr[r]);if(e.code=r,Error.captureStackTrace&&Error.captureStackTrace(e,Q),!t)throw e;return e},jr=function(r,n,t,e){var i=r.length,a=e?e.length:0;if(!i||n.f&&!n.l)return t||new I(0);var h=!t,c=h||n.i!=2,p=n.i;h&&(t=new I(i*3));var x=function(nr){var tr=t.length;if(nr>tr){var _=new I(Math.max(tr*2,nr));_.set(t),t=_}},o=n.f||0,s=n.p||0,u=n.b||0,g=n.l,D=n.d,y=n.m,E=n.n,R=i*8;do{if(!g){o=k(r,s,1);var q=k(r,s+1,3);if(s+=3,q)if(q==1)g=Rr,D=Wr,y=9,E=5;else if(q==2){var B=k(r,s,31)+257,M=k(r,s+10,15)+4,v=B+k(r,s+5,31)+1;s+=14;for(var f=new I(v),S=new I(19),z=0;z<M;++z)S[gr[z]]=k(r,s+z*3,7);s+=M*3;for(var C=vr(S),V=(1<<C)-1,L=Y(S,C,1),z=0;z<v;){var G=L[k(r,s,V)];s+=G&15;var A=G>>4;if(A<16)f[z++]=A;else{var U=0,w=0;for(A==16?(w=3+k(r,s,3),s+=2,U=f[z-1]):A==17?(w=3+k(r,s,7),s+=3):A==18&&(w=11+k(r,s,127),s+=7);w--;)f[z++]=U}}var O=f.subarray(0,B),F=f.subarray(B);y=vr(O),E=vr(F),g=Y(O,y,1),D=Y(F,E,1)}else Q(1);else{var A=zr(s)+4,Z=r[A-4]|r[A-3]<<8,T=A+Z;if(T>i){p&&Q(0);break}c&&x(u+Z),t.set(r.subarray(A,T),u),n.b=u+=Z,n.p=s=T*8,n.f=o;continue}if(s>R){p&&Q(0);break}}c&&x(u+131072);for(var rr=(1<<y)-1,N=(1<<E)-1,j=s;;j=s){var U=g[cr(r,s)&rr],P=U>>4;if(s+=U&15,s>R){p&&Q(0);break}if(U||Q(2),P<256)t[u++]=P;else if(P==256){j=s,g=null;break}else{var $=P-254;if(P>264){var z=P-257,m=fr[z];$=k(r,s,(1<<m)-1)+Dr[z],s+=m}var W=D[cr(r,s)&N],d=W>>4;W||Q(3),s+=W&15;var F=Hr[d];if(d>3){var m=hr[d];F+=cr(r,s)&(1<<m)-1,s+=m}if(s>R){p&&Q(0);break}c&&x(u+131072);var b=u+$;if(u<F){var or=a-F,sr=Math.min(F,b);for(or+u<0&&Q(3);u<sr;++u)t[u]=e[or+u]}for(;u<b;++u)t[u]=t[u-F]}}n.l=g,n.p=j,n.b=u,n.f=o,g&&(o=1,n.m=y,n.d=D,n.n=E)}while(!o);return u!=t.length&&h?Cr(t,0,u):t.subarray(0,u)},K=function(r,n,t){t<<=n&7;var e=n/8|0;r[e]|=t,r[e+1]|=t>>8},er=function(r,n,t){t<<=n&7;var e=n/8|0;r[e]|=t,r[e+1]|=t>>8,r[e+2]|=t>>16},pr=function(r,n){for(var t=[],e=0;e<r.length;++e)r[e]&&t.push({s:e,f:r[e]});var i=t.length,a=t.slice();if(!i)return{t:Zr,l:0};if(i==1){var h=new I(t[0].s+1);return h[t[0].s]=1,{t:h,l:1}}t.sort(function(T,B){return T.f-B.f}),t.push({s:-1,f:25001});var c=t[0],p=t[1],x=0,o=1,s=2;for(t[0]={s:-1,f:c.f+p.f,l:c,r:p};o!=i-1;)c=t[t[x].f<t[s].f?x++:s++],p=t[x!=o&&t[x].f<t[s].f?x++:s++],t[o++]={s:-1,f:c.f+p.f,l:c,r:p};for(var u=a[0].s,e=1;e<i;++e)a[e].s>u&&(u=a[e].s);var g=new H(u+1),D=mr(t[o-1],g,0);if(D>n){var e=0,y=0,E=D-n,R=1<<E;for(a.sort(function(B,M){return g[M.s]-g[B.s]||B.f-M.f});e<i;++e){var q=a[e].s;if(g[q]>n)y+=R-(1<<D-g[q]),g[q]=n;else break}for(y>>=E;y>0;){var A=a[e].s;g[A]<n?y-=1<<n-g[A]++-1:++e}for(;e>=0&&y;--e){var Z=a[e].s;g[Z]==n&&(--g[Z],++y)}D=n}return{t:new I(g),l:D}},mr=function(r,n,t){return r.s==-1?Math.max(mr(r.l,n,t+1),mr(r.r,n,t+1)):n[r.s]=t},Mr=function(r){for(var n=r.length;n&&!r[--n];);for(var t=new H(++n),e=0,i=r[0],a=1,h=function(p){t[e++]=p},c=1;c<=n;++c)if(r[c]==i&&c!=n)++a;else{if(!i&&a>2){for(;a>138;a-=138)h(32754);a>2&&(h(a>10?a-11<<5|28690:a-3<<5|12305),a=0)}else if(a>3){for(h(i),--a;a>6;a-=6)h(8304);a>2&&(h(a-3<<5|8208),a=0)}for(;a--;)h(i);a=1,i=r[c]}return{c:t.subarray(0,e),n}},ir=function(r,n){for(var t=0,e=0;e<n.length;++e)t+=r[e]*n[e];return t},Ir=function(r,n,t){var e=t.length,i=zr(n+2);r[i]=e&255,r[i+1]=e>>8,r[i+2]=r[i]^255,r[i+3]=r[i+1]^255;for(var a=0;a<e;++a)r[i+a+4]=t[a];return(i+4+e)*8},Sr=function(r,n,t,e,i,a,h,c,p,x,o){K(n,o++,t),++i[256];for(var s=pr(i,15),u=s.t,g=s.l,D=pr(a,15),y=D.t,E=D.l,R=Mr(u),q=R.c,A=R.n,Z=Mr(y),T=Z.c,B=Z.n,M=new H(19),v=0;v<q.length;++v)++M[q[v]&31];for(var v=0;v<T.length;++v)++M[T[v]&31];for(var f=pr(M,7),S=f.t,z=f.l,C=19;C>4&&!S[gr[C-1]];--C);var V=x+5<<3,L=ir(i,X)+ir(a,ar)+h,G=ir(i,u)+ir(a,y)+h+14+3*C+ir(M,S)+2*M[16]+3*M[17]+7*M[18];if(p>=0&&V<=L&&V<=G)return Ir(n,o,r.subarray(p,p+x));var U,w,O,F;if(K(n,o,1+(G<L)),o+=2,G<L){U=Y(u,g,0),w=u,O=Y(y,E,0),F=y;var rr=Y(S,z,0);K(n,o,A-257),K(n,o+5,B-1),K(n,o+10,C-4),o+=14;for(var v=0;v<C;++v)K(n,o+3*v,S[gr[v]]);o+=3*C;for(var N=[q,T],j=0;j<2;++j)for(var P=N[j],v=0;v<P.length;++v){var $=P[v]&31;K(n,o,rr[$]),o+=S[$],$>15&&(K(n,o,P[v]>>5&127),o+=P[v]>>12)}}else U=Nr,w=X,O=kr,F=ar;for(var v=0;v<c;++v){var m=e[v];if(m>255){var $=m>>18&31;er(n,o,U[$+257]),o+=w[$+257],$>7&&(K(n,o,m>>23&31),o+=fr[$]);var W=m&31;er(n,o,O[W]),o+=F[W],W>3&&(er(n,o,m>>5&8191),o+=hr[W])}else er(n,o,U[m]),o+=w[m]}return er(n,o,U[256]),o+w[256]},Jr=new xr([65540,131080,131088,131104,262176,1048704,1048832,2114560,2117632]),Zr=new I(0),Kr=function(r,n,t,e,i,a){var h=a.z||r.length,c=new I(e+h+5*(1+Math.ceil(h/7e3))+i),p=c.subarray(e,c.length-i),x=a.l,o=(a.r||0)&7;if(n){o&&(p[0]=a.r>>3);for(var s=Jr[n-1],u=s>>13,g=s&8191,D=(1<<t)-1,y=a.p||new H(32768),E=a.h||new H(D+1),R=Math.ceil(t/3),q=2*R,A=function(ur){return(r[ur]^r[ur+1]<<R^r[ur+2]<<q)&D},Z=new xr(25e3),T=new H(288),B=new H(32),M=0,v=0,f=a.i||0,S=0,z=a.w||0,C=0;f+2<h;++f){var V=A(f),L=f&32767,G=E[V];if(y[L]=G,E[V]=L,z<=f){var U=h-f;if((M>7e3||S>24576)&&(U>423||!x)){o=Sr(r,p,0,Z,T,B,v,S,C,f-C,o),S=M=v=0,C=f;for(var w=0;w<286;++w)T[w]=0;for(var w=0;w<30;++w)B[w]=0}var O=2,F=0,rr=g,N=L-G&32767;if(U>2&&V==A(f-N))for(var j=Math.min(u,U)-1,P=Math.min(32767,f),$=Math.min(258,U);N<=P&&--rr&&L!=G;){if(r[f+O]==r[f+O-N]){for(var m=0;m<$&&r[f+m]==r[f+m-N];++m);if(m>O){if(O=m,F=N,m>j)break;for(var W=Math.min(N,m-2),d=0,w=0;w<W;++w){var b=f-N+w&32767,or=y[b],sr=b-or&32767;sr>d&&(d=sr,G=b)}}}L=G,G=y[L],N+=L-G&32767}if(F){Z[S++]=268435456|yr[O]<<18|Ar[F];var nr=yr[O]&31,tr=Ar[F]&31;v+=fr[nr]+hr[tr],++T[257+nr],++B[tr],z=f+O,++M}else Z[S++]=r[f],++T[r[f]]}}for(f=Math.max(f,z);f<h;++f)Z[S++]=r[f],++T[r[f]];o=Sr(r,p,x,Z,T,B,v,S,C,f-C,o),x||(a.r=o&7|p[o/8|0]<<3,o-=7,a.h=E,a.p=y,a.i=f,a.w=z)}else{for(var f=a.w||0;f<h+x;f+=65535){var _=f+65535;_>=h&&(p[o/8|0]=x,_=h),o=Ir(p,o+1,r.subarray(f,_))}a.i=h}return Cr(c,0,e+zr(o)+i)};var Qr=function(r,n,t,e,i){if(!i&&(i={l:1},n.dictionary)){var a=n.dictionary.subarray(-32768),h=new I(a.length+r.length);h.set(a),h.set(r,a.length),r=h,i.w=a.length}return Kr(r,n.level==null?6:n.level,n.mem==null?i.l?Math.ceil(Math.max(8,Math.min(13,Math.log(r.length)))*1.5):20:12+n.mem,t,e,i)};function Br(r,n){return Qr(r,n||{},0,0)}function Er(r,n){return jr(r,{i:2},n&&n.out,n&&n.dictionary)}var Vr=typeof TextDecoder!="undefined"&&new TextDecoder,Xr=0;try{Vr.decode(Zr,{stream:!0}),Xr=1}catch(r){}return $r(dr);})();
+/* ---------- krótkie kody: PLAN3 (plan) i WYN2 (wyniki) ----------
+   Zapis pozycyjny + deflate ze wspólnym słownikiem + base64url + 3 znaki sumy kontrolnej.
+   ZDICT musi być identyczny na stronie trenera i podopiecznego. Nie zmieniaj go: inny słownik = nowy prefiks (PLAN4/WYN3). */
+var ZDICT="Maksymalna dynamika, ciche lądowanie. Bez klaśnięcia, jeśli technika siada.\",\"Piłka 3–5 kg, każde powtórzenie na maksa.\",\"Główne ćwiczenie bloku. Przerwa 3 min.\",\"Po plecach i bicepsie, żeby klatka i triceps odpoczęły. Przerwa 2 min. Ciężar = dołożone kg.\",\"Krótki kontakt z podłożem, natychmiastowe wybicie.\",\"Zejście ze skrzyni, nie zeskok.\",\"Pełny wyprost i mocny zamach.\",\"Ruch z bioder.\",\"Dodane pod priorytet ławki, lżej niż w dniu 1.\",\"Ciężar = talerz.\",\"Stabilne lądowanie przez 2 s.\",\"Kontrola kolana przy lądowaniu.\",\"Umiarkowany ciężar, szybkość ważniejsza niż kilogramy.\",\"Bez upadku mięśniowego.\",\"Przysiad ze sztangą z przodu (Front Squat)\",\"cw2\",\"Przysiad Goblet (Goblet Squat)\",\"cw3\",\"Przysiad bułgarski (Bulgarian Split Squat)\",\"cw4\",\"Przysiad Zerchera (Zercher Squat)\",\"cw5\",\"Wykroki chodzone ze sztangielkami (Walking Lunges)\",\"cw6\",\"Wykroki w tył (Reverse Lunges)\",\"cw7\",\"Wykroki boczne (Lateral Lunges)\",\"cw8\",\"Wstępowanie na skrzynię / podwyższenie (Step-Ups)\",\"cw9\",\"Wypychanie nóg na suwnicy (Leg Press)\",\"cw10\",\"Przysiad na maszynie Hack (Hack Squat)\",\"cw11\",\"Przysiad na jednej nodze / pistolet (Pistol Squat)\",\"cw12\",\"Przysiad z obciążeniem wzdłuż tułowia (Trap Bar Squat)\",\"cw13\",\"Przysiad izometryczny przy ścianie (Wall Sit)\",\"cw15\",\"Martwy ciąg sumo (Sumo Deadlift)\",\"cw17\",\"Martwy ciąg rumuński (RDL)\",\"cw18\",\"Martwy ciąg na prostych nogach (Stiff-Leg Deadlift)\",\"cw19\",\"Martwy ciąg z użyciem sztangi heksagonalnej (Trap Bar Deadlift)\",\"cw20\",\"Martwy ciąg jednonóż (Single-Leg RDL)\",\"cw21\",\"Unoszenie bioder ze sztangą (Hip Thrust)\",\"cw22\",\"Mostek biodrowy na podłodze (Glute Bridge)\",\"cw23\",\"Dzień dobry ze sztangą (Good Morning)\",\"cw24\",\"Zginanie nóg siedząc na maszynie (Seated Leg Curl)\",\"cw26\",\"Żuraw / opad tułowia z zablokowanymi stopami (Nordic Hamstring Curl)\",\"cw27\",\"Przeciąganie bioder na wyciągu dolnym (Cable Pull-Through)\",\"cw29\",\"Wymachy odważnikiem (Kettlebell Swing)\",\"cw30\",\"Odwodzenie nogi w bok na maszynie (Hip Abduction)\",\"cw31\",\"Przywodzenie nogi na maszynie (Hip Adduction)\",\"cw32\",\"Wspięcia na palce stojąc (Standing Calf Raise)\",\"cw33\",\"Wspięcia na palce na suwnicy (Leg Press Calf Raise)\",\"cw35\",\"Wspięcia na palce na jednej nodze (Single-Leg Calf Raise)\",\"cw36\",\"Wyciskanie sztangi na ławce skośnej w górę (Incline Barbell Bench Press)\",\"cw38\",\"Wyciskanie sztangi na ławce skośnej w dół (Decline Barbell Bench Press)\",\"cw39\",\"Wyciskanie hantli na ławce płaskiej (Flat Dumbbell Bench Press)\",\"cw40\",\"Wyciskanie hantli na ławce skośnej w górę (Incline Dumbbell Bench Press)\",\"cw41\",\"Pompki klasyczne (Push-Ups)\",\"cw42\",\"Pompki na poręczach pod kątem klatki piersiowej (Chest Dips)\",\"cw43\",\"Pompki diamentowe (Diamond Push-Ups)\",\"cw44\",\"Rozpiętki na maszynie (Pec Deck Fly)\",\"cw46\",\"Krzyżowanie linek na wyciągu górnym (Cable Crossover)\",\"cw47\",\"Rozpiętki na wyciągu dolnym (Low-to-High Cable Fly)\",\"cw48\",\"Wyciskanie na maszynie siedząc (Chest Press Machine)\",\"cw49\",\"Przenoszenie hantla za głowę (Dumbbell Pullover)\",\"cw50\",\"Podciąganie na drążku nachwytem (Pull-Ups)\",\"cw51\",\"Podciąganie na drążku podchwytem (Chin-Ups)\",\"cw52\",\"Podciąganie na drążku chwytem neutralnym (Neutral-Grip Pull-Ups)\",\"cw53\",\"Wiosłowanie sztangą w opadzie tułowia (Barbell Bent-Over Row)\",\"cw55\",\"Wiosłowanie sztangą Pendlay (Pendlay Row)\",\"cw56\",\"Wiosłowanie hantlem w oparciu o ławkę (Single-Arm Dumbbell Row)\",\"cw57\",\"Wiosłowanie końcem sztangi (T-Bar Row)\",\"cw58\",\"Wiosłowanie hantlami na ławce skośnej (Chest-Supported Dumbbell Row)\",\"cw59\",\"Wiosłowanie australijskie (Inverted Row)\",\"cw61\",\"Wiosłowanie w oparciu o maszynę (Machine Row)\",\"cw63\",\"Szrugsy ze sztangą (Barbell Shrugs)\",\"cw64\",\"Szrugsy z hantlami (Dumbbell Shrugs)\",\"cw65\",\"Przyciąganie linki do twarzy (Face Pull)\",\"cw66\",\"Wyciskanie hantli nad głowę siedząc (Seated Dumbbell Shoulder Press)\",\"cw68\",\"Wyciskanie Arnoldki (Arnold Press)\",\"cw69\",\"Wyciskanie z wykończeniem nogami (Push Press)\",\"cw70\",\"Wznosy hantli bokiem (Dumbbell Lateral Raise)\",\"cw71\",\"Wznosy ramienia bokiem na wyciągu dolnym (Cable Lateral Raise)\",\"cw72\",\"Wznosy hantli przodem (Front Raise)\",\"cw73\",\"Odwrotne rozpiętki z hantlami w opadzie tułowia (Bent-Over Rear Delt Fly)\",\"cw74\",\"Odwrotne rozpiętki na maszynie (Reverse Pec Deck)\",\"cw75\",\"Podciąganie sztangi wzdłuż tułowia (Upright Row)\",\"cw76\",\"Uginanie ramion ze sztangą prostą stojąc (Barbell Curl)\",\"cw77\",\"Uginanie ramion ze sztangą łamaną (EZ-Bar Curl)\",\"cw78\",\"Uginanie ramion z hantlami z supinacją (Dumbbell Bicep Curl)\",\"cw79\",\"Uginanie ramion chwytem młotkowym (Hammer Curl)\",\"cw80\",\"Uginanie ramion na ławce skośnej (Incline Dumbbell Curl)\",\"cw82\",\"Uginanie ramion w oparciu o udo (Concentration Curl)\",\"cw83\",\"Uginanie ramion ze sztangą nachwytem (Reverse Barbell Curl)\",\"cw84\",\"Uginanie nadgarstków ze sztangą podchwytem (Wrist Curl)\",\"cw85\",\"Spacer farmera (Farmer's Walk)\",\"cw86\",\"Wyciskanie sztangi wąskim chwytem (Close-Grip Bench Press)\",\"cw88\",\"Prostowanie ramion na wyciągu górnym ze sznurem (Rope Tricep Pushdown)\",\"cw89\",\"Wyprosty ramion z hantlem nad głową (Overhead Dumbbell Tricep Extension)\",\"cw91\",\"Pompki na poręczach na triceps (Tricep Dips)\",\"cw92\",\"Prostowanie ramienia z hantlem w opadzie tułowia (Tricep Kickback)\",\"cw93\",\"Deska (Plank)\",\"cw94\",\"Deska boczna (Side Plank)\",\"cw95\",\"Unoszenie nóg w zwisie na drążku (Hanging Leg Raise)\",\"cw96\",\"Kółko do ćwiczeń brzucha (Ab Wheel Rollout)\",\"cw97\",\"Allahy / spięcia brzucha na wyciągu górnym (Cable Crunch)\",\"cw98\",\"Antyrotacja na wyciągu (Pallof Press)\",\"cw99\",\"Spacer z obciążeniem w jednej ręce (Suitcase Carry)\",\"cw100\",\"Góra A\",\"klatka priorytet\",\"Pompki plyometryczne\",\"Pompki plyometryczne z klaśnięciem\",\"Rzut piłką lekarską sprzed klatki\",\"Bench press (ławka płaska)\",\"Lat pulldown\",\"Biceps curl na modlitewniku\",\"Pompki z dodatkowym obciążeniem\",\"Triceps pushdown oburącz (wyciąg)\",\"Allahy na wyciągu\",\"Dół A\",\"Pogo jumps\",\"Depth jump (skrzynia 30 cm)\",\"Box jump\",\"Przysiad ze sztangą\",\"Ławka rzymska\",\"Leg extension\",\"Przywodziciele na wyciągu (na stronę)\",\"Łydki na podwyższeniu, maszyna Smitha\",\"Side bend, maszyna Smitha (na stronę)\",\"Góra B\",\"Slam piłką lekarską znad głowy\",\"Rotacyjny rzut piłką o ścianę (na stronę)\",\"Bench press z pauzą 1–2 s\",\"Row na wyciągu (poziomo)\",\"Over head press\",\"Biceps curl na wyciągu\",\"Rozpiętki\",\"Wyciskanie francuskie\",\"Brzuszki na skosie ujemnym\",\"Dół B\",\"Broad jump (skok w dal z miejsca)\",\"Skater jumps (na stronę)\",\"Przysiad landmine z wyrzutem nad głowę\",\"Martwy ciąg\",\"Leg curl\",\"Łydki na maszynie siedząc\",\"Side bend z wolnym ciężarem (na stronę)\",\"Rotacyjny rzut piłką o ścianę\",\"Skater jumps\",\"Przywodziciele na wyciągu\",\"Side bend, maszyna Smitha\",\"Side bend z wolnym ciężarem\",\"Przysiad ze sztangą na plecach (Back Squat)\",\"Martwy ciąg klasyczny (Conventional Deadlift)\",\"Wyciskanie sztangi na ławce płaskiej (Flat Barbell Bench Press)\",\"Ściąganie drążka wyciągu górnego do klatki piersiowej (Lat Pulldown)\",\"Przyciąganie linki wyciągu dolnego siedząc (Seated Cable Row)\",\"Wyciskanie sztangi nad głowę stojąc (Overhead Press / Military Press)\",\"Uginanie ramion na modlitewniku (Preacher Curl)\",\"Prostowanie ramion na wyciągu górnym z drążkiem (Bar Tricep Pushdown)\",\"Wyciskanie francuskie sztangą łamaną leżąc (Skull Crushers)\",\"Prostowanie nóg na maszynie (Leg Extension)\",\"Wyprosty tułowia na ławce rzymskiej (Back Extension / Hyperextension)\",\"Zginanie nóg leżąc na maszynie (Lying Leg Curl)\",\"Wspięcia na palce siedząc (Seated Calf Raise)\",\"Rozpiętki hantlami na ławce płaskiej (Dumbbell Flyes)\",\"Ściąganie drążka wyciągu górnego na prostych rękach (Straight-Arm Pulldown)\",\"Przysiad\"],[\"dl\",\"Martwy ciąg\"],[\"bn\",\"Ławka płaska\"]],[[\"Dzień 1\",0,[1,0,\"[[0,3,10,15,2],[0,3,10,15,1],[[12,null,10,null,8,null],3,10,15,2],[[10,null,8,null,6,null],3,10,15,1]],2.5],[1,0,\"[[0,3,8,12,2],[0,3,8,12,1],[[12,null,10,null,8,null],3,8,12,2],[[10,null,8,null,6,null],3,8,12,1]],2.5],[0,0,\"[[3,5]],\"skok\"],[0,0,\"[[3,5]],\"powt\"],[1,0,\"[[0,3,8,12,2]],2.5,0,0,\"";
+function zSum(b){var a=5381;for(var i=0;i<b.length;i++)a=(a*33^b[i])>>>0;var h='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';return h[a&63]+h[a>>>6&63]+h[a>>>12&63];}
+function zenc(obj,pre){
+  var raw=new TextEncoder().encode(JSON.stringify(obj)),b=FL.d(raw,{level:9,mem:8,dictionary:new TextEncoder().encode(ZDICT)}),s='';
+  for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);
+  return pre+zSum(raw)+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function zdec(code,pre){
+  if(code.indexOf(pre)!==0)throw new Error('format');
+  var t=code.slice(pre.length),b=t.slice(3).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';
+  var s=atob(b),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+  var raw=FL.i(u,{dictionary:new TextEncoder().encode(ZDICT)});
+  if(zSum(raw)!==t.slice(0,3))throw new Error('suma');
+  return JSON.parse(new TextDecoder().decode(raw));
+}
+/* wyłuskuje kod z wklejonej wiadomości lub linku; skleja kod połamany na linie, sprawdzając, czy całość się odczytuje */
+function findCode(txt,kind){
+  txt=String(txt==null?'':txt).trim();
+  var m=txt.match(new RegExp('(?:'+kind+')\\d:[\\s\\S]*'));if(!m)return txt;
+  var p=m[0].split(/\s+/),c='';
+  for(var i=0;i<p.length&&i<400;i++){c+=p[i];var x=c.replace(/[^A-Za-z0-9_-]+$/,'');try{var pre=x.slice(0,x.indexOf(':')+1);if(pre==='PLAN3:'||pre==='WYN2:')zdec(x,pre);else b64dec(x,pre);return x;}catch(e){}}
+  return p[0];
+}
+/* kolejne identyfikatory (x…12, x…13) zapisują się jako 0 */
+function nextId(s){var m=/^(.*?)(\d{1,9})$/.exec(s||'');return m?m[1]+(+m[2]+1):null;}
+function idPack(){var p=null;return function(v){var r=v!=null&&v===nextId(p)?0:v;p=v;return r;};}
+function idUnpack(){var p=null;return function(v){if(v===0)v=nextId(p);p=v;return v;};}
+function trim0(a){while(a.length&&!a[a.length-1])a.pop();return a;}
+function wkPack(wk,f){var o=[],prev=null;wk.forEach(function(c){var a=f(c),j=JSON.stringify(a);if(j===prev){if(typeof o[o.length-1]==='number')o[o.length-1]++;else o.push(1);}else o.push(a);prev=j;});return typeof o[o.length-1]==='number'?o.slice(0,-1):o;}
+function wkUnpack(a,W){var o=[],l;a.forEach(function(x){if(typeof x==='number'){while(x-->0)o.push(l);}else{l=x;o.push(x);}});while(o.length<W)o.push(l);return o;}
+function maxPack(ms){return (ms||[]).map(function(m){return trim0([m.id,m.name,m.w==null?null:m.w,m.w==null?null:m.r]);});}
+function maxUnpack(a){return (a||[]).map(function(m){return {id:m[0],name:m[1],w:m[2]==null?null:m[2],r:m[3]==null?null:m[3]};});}
+function encPlan(plan,maxes,cl){
+  var ip=idPack();
+  return zenc([plan.name,plan.weeks,cl||0,maxPack(maxes),plan.days.map(function(d){return [d.name,d.sub||0].concat(d.items.map(function(it){
+    var l=it.type==='lift',id=ip(it.id);
+    var wk=wkPack(it.wk,l?function(c){return trim0([c.m==='d'?[].concat.apply([],c.s.map(function(s){return [s.r,s.kg];})):0,c.n,c.lo,c.hi,c.rir,c.pct,c.kg]);}:function(c){return trim0([c.sets,c.reps,c.n||0]);});
+    return trim0(l?[1,id,it.n,wk,it.step,it.main?1:0,it.lift||0,it.lib||0,it.ss||0,it.note||0]:[0,id,it.n,wk,it.unit,it.side?1:0,it.lib||0,it.note||0]);
+  }));})],'PLAN3:');
+}
+function decPlan3(code){
+  var a=zdec(code,'PLAN3:'),ip=idUnpack(),W=a[1];
+  return {plan:{name:a[0],weeks:W,days:a[4].map(function(d){return {name:d[0],sub:d[1]||'',items:d.slice(2).map(function(x){
+    var id=ip(x[1]),wk=wkUnpack(x[3],W);
+    if(!x[0])return {type:'plyo',id:id,n:x[2],wk:wk.map(function(c){return {sets:c[0],reps:c[1],n:c[2]||''};}),unit:x[4],side:!!x[5],lib:x[6]||'',note:x[7]||''};
+    return {type:'lift',id:id,n:x[2],step:x[4],main:!!x[5],lift:x[6]||'',lib:x[7]||'',ss:x[8]||'',note:x[9]||'',wk:wk.map(function(c){
+      var s=null;if(c[0]){s=[];for(var i=0;i<c[0].length;i+=2)s.push({r:c[0][i],kg:c[0][i+1]});}
+      return {m:s?'d':'p',n:c[1],lo:c[2],hi:c[3],rir:c[4]||0,pct:c[5]||null,kg:c[6]==null?null:c[6],s:s};})};
+  })};})},maxes:maxUnpack(a[3]),cl:a[2]?{id:a[2]}:undefined};
+}
+/* wyniki: wpisy zgrupowane po ćwiczeniu; [tydzień, kg, powtórzenia, rir] */
+function encRows(cl,name,maxes,rows){
+  var ip=idPack(),g=[],last=null;
+  function n(v){return typeof v==='string'&&/^(0|[1-9]\d{0,5})$/.test(v)?+v:v;}
+  function c(v){return Array.isArray(v)?v.map(n):v==null?null:n(v);}
+  rows.forEach(function(r){
+    if(!last||last.i!==r.i){last={i:r.i,a:[r.t==='p'?0:1,ip(r.i),r.d,r.n]};g.push(last.a);}
+    last.a.push(r.t==='p'?r.w:trim0([r.w,c(r.kg),c(r.reps),r.rir==null||r.rir===''?null:String(r.rir)]));
+  });
+  var pd=null;g.forEach(function(a){var d=a[2];if(d===pd)a[2]=0;pd=d;});
+  return zenc([cl||0,name,Math.round(Date.now()/1000),maxPack(maxes),g],'WYN2:');
+}
+function decRes(code){
+  if(code.indexOf('WYN2:')!==0)return b64dec(code,'WYN1:');
+  var a=zdec(code,'WYN2:'),ip=idUnpack(),rows=[],d='';
+  function n(v){return typeof v==='number'?String(v):v;}
+  function c(v){return Array.isArray(v)?v.map(n):v==null?undefined:n(v);}
+  a[4].forEach(function(x){var id=ip(x[1]);if(x[2]!==0)d=x[2];x.slice(4).forEach(function(r){rows.push(x[0]?{i:id,d:d,n:x[3],t:'l',w:r[0],kg:c(r[1]),reps:c(r[2]),rir:r[3]==null?undefined:r[3]}:{i:id,d:d,n:x[3],t:'p',w:r});});});
+  return {cl:a[0]||'',p:a[1],at:new Date(a[2]*1000).toISOString(),maxes:maxUnpack(a[3]),rows:rows};
+}
 function b64enc(obj,pre){var bytes=new TextEncoder().encode(JSON.stringify(obj)),bin='';bytes.forEach(function(b){bin+=String.fromCharCode(b);});return (pre||'PLAN1:')+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
 function b64dec(str,pre){pre=pre||'PLAN1:';str=String(str).trim();if(str.indexOf(pre)!==0)throw new Error('format');var b=str.slice(pre.length).replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';var bin=atob(b),bytes=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return JSON.parse(new TextDecoder().decode(bytes));}
 function clamp(v,a,b,d){v=num(v);if(v==null)v=d;return Math.min(b,Math.max(a,v));}
@@ -549,7 +623,7 @@ function viewPlans(){return '';}
 function viewPlanDetail(p){return '';}
 
 /* ---------- trwały zapis u podopiecznego ----------
-   localStorage + kopia w IndexedDB; gdy przeglądarka blokuje oba, window.name przetrwa przynajmniej odświeżenie karty. Plan może też przyjść w linku (#PLAN2:…). */
+   localStorage + kopia w IndexedDB; gdy przeglądarka blokuje oba, window.name przetrwa przynajmniej odświeżenie karty. Plan może też przyjść w linku (#PLAN3:…). */
 var keep={ls:true,idb:null,ok:null,touched:false};
 function idbOpen(){return new Promise(function(res,rej){var r=indexedDB.open('plan-silowy',1);r.onupgradeneeded=function(){r.result.createObjectStore('s');};r.onsuccess=function(){res(r.result);};r.onerror=r.onblocked=function(){rej(r.error);};});}
 function idbDo(mode,fn){return idbOpen().then(function(db){return new Promise(function(res,rej){var tx=db.transaction('s',mode),rq=fn(tx.objectStore('s'));tx.oncomplete=function(){db.close();res(rq.result);};tx.onerror=tx.onabort=function(){db.close();rej(tx.error);};});});}
@@ -574,7 +648,7 @@ function adopt(json){
 function mergeMaxes(list){return list.map(function(m){var o=maxById(m.id);return o&&o.w!=null?{id:m.id,name:m.name,w:o.w,r:o.r}:m;});}
 function codeHash(s){var a=5381;for(var i=0;i<s.length;i++)a=(a*33^s.charCodeAt(i))>>>0;return a.toString(36)+'.'+s.length;}
 function decPlan(ic){
-  var o=b64dec(ic,ic.indexOf('PLAN2:')===0?'PLAN2:':'PLAN1:'),im=normMaxes(o.maxes);
+  var o=ic.indexOf('PLAN3:')===0?decPlan3(ic):b64dec(ic,ic.indexOf('PLAN2:')===0?'PLAN2:':'PLAN1:'),im=normMaxes(o.maxes);
   if(!im.length&&o.rm&&typeof o.rm==='object')im=normMaxes([{id:'sq',name:'Przysiad',w:o.rm.sq,r:1},{id:'dl',name:'Martwy ciąg',w:o.rm.dl,r:1},{id:'bn',name:'Ławka płaska',w:o.rm.bw,r:o.rm.br}]);
   return {code:codeHash(ic),cl:(o.cl&&/^[A-Za-z0-9_-]{1,24}$/.test(String(o.cl.id)))?{id:String(o.cl.id)}:null,plan:normPlan(o.plan,im.map(function(m){return m.id;}).concat(S.maxes.map(function(m){return m.id;}))),maxes:im};
 }
@@ -583,9 +657,9 @@ function applyPlan(p){
   S.plan=p.plan;S.cl=p.cl;S.joined=true;S.codes=(S.codes||[]).filter(function(c){return c!==p.code;}).concat(p.code).slice(-40);
   S.ui.tab='train';S.ui.day=Math.min(S.ui.day||0,S.plan.days.length-1);
 }
-/* przywracanie wpisów z kodu wyników (WYN1:) */
+/* przywracanie wpisów z kodu wyników (WYN1:, WYN2:) */
 function restoreRes(code){
-  var o=b64dec(code,'WYN1:'),n=0,by={};
+  var o=decRes(code),n=0,by={};
   S.plan.days.forEach(function(d){d.items.forEach(function(it){by[it.id]=it;var k=(it.type==='plyo'?'p':'l')+'|'+d.name+'|'+it.n;if(!by[k])by[k]=it;});});
   function c(v){return Array.isArray(v)?v.slice(0,10).map(function(x){return x==null?'':str(x,8);}):(v==null?undefined:str(v,8));}
   (Array.isArray(o.rows)?o.rows:[]).slice(0,2000).forEach(function(r){
@@ -600,7 +674,7 @@ function restoreRes(code){
 }
 function fromLink(){
   var h=location.hash.slice(1);try{h=decodeURIComponent(h);}catch(e){}
-  if(!/^PLAN[12]:/.test(h))return;
+  if(!/^PLAN[123]:/.test(h))return;
   if((S.codes||[]).indexOf(codeHash(h))>=0)return;
   try{
     var p=decPlan(h);
@@ -635,8 +709,8 @@ function renderClient(){
   $('#view').innerHTML='<div id="keepst">'+keepHtml()+'</div>'+v();
 }
 function importPanelC(){
-  var h='<section class="panel share"><h2>'+(S.joined?'Wczytaj zaktualizowany plan':'Wczytaj swój plan')+'</h2><p>Wklej link lub kod planu od trenera. Zanim cokolwiek zmienię, zobaczysz podsumowanie.'+(S.joined?' Możesz tu też wkleić swój kod wyników („WYN1:”), żeby przywrócić utracone wpisy.':'')+'</p>'
-  +'<textarea id="importCode" placeholder="PLAN2:…" aria-label="Wklej kod planu"></textarea><div class="row"><button class="btn" data-act="import">Sprawdź kod</button></div>';
+  var h='<section class="panel share"><h2>'+(S.joined?'Wczytaj zaktualizowany plan':'Wczytaj swój plan')+'</h2><p>Wklej link lub kod planu od trenera. Zanim cokolwiek zmienię, zobaczysz podsumowanie.'+(S.joined?' Możesz tu też wkleić swój kod wyników („WYN”), żeby przywrócić utracone wpisy.':'')+'</p>'
+  +'<textarea id="importCode" placeholder="PLAN3:…" aria-label="Wklej kod planu"></textarea><div class="row"><button class="btn" data-act="import">Sprawdź kod</button></div>';
   if(pending)h+='<p class="msg ok">Plan „'+esc(pending.plan.name)+'”: '+pending.plan.days.length+' dni, '+pending.plan.days.reduce(function(a,d){return a+d.items.length;},0)+' ćwiczeń.'+(S.joined?' Twoje dotychczasowe wpisy zostają.':'')+'</p><div class="row"><button class="btn primary" data-act="applyimport">Wczytaj plan</button><button class="btn" data-act="cancelimport">Anuluj</button></div>';
   if(shareMsg.t)h+='<p class="msg '+shareMsg.k+'">'+esc(shareMsg.t)+'</p>';
   return h+'</section>';
@@ -653,7 +727,7 @@ function resRows(){
   }});});
   return rows;
 }
-function encRes(){return b64enc({cl:S.cl?S.cl.id:'',p:S.plan.name,at:new Date().toISOString(),maxes:S.maxes.map(function(m){return {id:m.id,name:m.name,w:m.w,r:m.r};}),rows:resRows()},'WYN1:');}
+function encRes(){return encRows(S.cl?S.cl.id:'',S.plan.name,S.maxes,resRows());}
 function viewSend(){
   var n=resRows().length;
   var h='<section class="panel share"><h2>Wyślij wyniki trenerowi</h2><p>Skopiuj kod i wyślij go trenerowi wiadomością. Kod zawiera wszystkie Twoje dotychczasowe wpisy i maksy, więc wystarczy wysłać najnowszy po treningu. Teraz: '+n+' '+plural(n,'wpis','wpisy','wpisów')+'.</p>'
@@ -787,10 +861,10 @@ document.addEventListener('click',function(e){
   }
   if(a==='resimport'){
     try{
-      var ro=b64dec(($('#resCode')||{}).value,'WYN1:'),rr=normRes(ro),rid=String(ro.cl||''),ent=S.others.filter(function(x){return x.id===rid;})[0]||ctxEntry();
+      var ro=decRes(findCode(($('#resCode')||{}).value,'WYN')),rr=normRes(ro),rid=String(ro.cl||''),ent=S.others.filter(function(x){return x.id===rid;})[0]||ctxEntry();
       if(!ent){resMsg={t:'Ten kod nie pasuje do żadnego z Twoich planów dla innych osób. Wybierz plan tej osoby u góry i wklej kod jeszcze raz.',k:'err'};}
       else{ent.res=rr;if(!ctxEntry()||ctxEntry().id!==ent.id)setCtx(ent.id);resMsg={t:'Wczytano wyniki dla planu „'+(S.plan.name)+'”.',k:'ok'};save();}
-    }catch(err){resMsg={t:'Nie udało się odczytać kodu. Skopiuj go w całości, razem z początkiem „WYN1:”.',k:'err'};}
+    }catch(err){resMsg={t:'Nie udało się odczytać kodu. Skopiuj go w całości, razem z początkiem „WYN”.',k:'err'};}
     render();return;
   }
   if(a==='takemax'){
@@ -848,8 +922,8 @@ document.addEventListener('click',function(e){
   if(a==='copytxt'){copyText($('#txtOut').value,b,$('#txtOut'));return;}
   if(a==='import'){
     try{
-      var ic=$('#importCode').value.trim(),lm=ic.match(/#(PLAN[12]:\S+)/);if(lm)ic=lm[1];
-      if(ic.indexOf('WYN1:')===0&&S.joined){var rn=restoreRes(ic);pending=null;save();shareMsg={t:rn?'Przywrócono '+rn+' '+plural(rn,'wpis','wpisy','wpisów')+' z kodu wyników.':'Nie było czego przywracać: wszystkie wpisy z tego kodu już tu są albo nie pasują do planu.',k:'ok'};render();return;}
+      var ic=findCode($('#importCode').value,'PLAN|WYN');
+      if(/^WYN[12]:/.test(ic)&&S.joined){var rn=restoreRes(ic);pending=null;save();shareMsg={t:rn?'Przywrócono '+rn+' '+plural(rn,'wpis','wpisy','wpisów')+' z kodu wyników.':'Nie było czego przywracać: wszystkie wpisy z tego kodu już tu są albo nie pasują do planu.',k:'ok'};render();return;}
       pending=decPlan(ic);shareMsg={t:'',k:''};
     }
     catch(err){pending=null;shareMsg={t:'Nie udało się odczytać kodu. Skopiuj go w całości, razem z początkiem „PLAN”.',k:'err'};}

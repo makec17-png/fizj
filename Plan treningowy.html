@@ -167,7 +167,7 @@ th{font-size:12px;color:var(--muted);font-weight:500}
 (function(){
 'use strict';
 var KEY='plan-silowy-v1';
-var CLIENT=true,CLIENT_URL='https://claude.ai/artifact/1qe7E339fQNfhzQNpUeSVV';
+var CLIENT=true,CLIENT_URL='';
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function fmt(n){return n==null?'':String(Math.round(n*100)/100).replace('.',',');}
 function num(v){if(v===''||v==null)return null;var x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:null;}
@@ -180,45 +180,7 @@ function clone(o){return JSON.parse(JSON.stringify(o));}
 /* ---------- plan domyślny ---------- */
 function P(id,n,sets,reps,unit,o){o=o||{};return {type:'plyo',id:id,n:n,nB:o.nB||'',sets:sets,setsB:o.setsB||0,reps:reps,repsB:o.repsB||0,side:!!o.side,unit:unit,lib:o.lib||'',note:o.note||''};}
 function L(id,n,sets,lo,hi,step,o){o=o||{};return {type:'lift',id:id,n:n,sets:sets,lo:lo,hi:hi,step:step,main:!!o.main,heavy:!!o.heavy,lift:o.lift||'',pct1:o.p1==null?null:o.p1,pct3:o.p3==null?null:o.p3,lib:o.lib||'',note:o.note||''};}
-var DEFAULT_PLAN={name:'Mój plan',days:[
- {name:'Góra A',sub:'klatka priorytet',items:[
-  P('p1','Pompki plyometryczne',3,5,'powt',{nB:'Pompki plyometryczne z klaśnięciem',setsB:4,note:'Maksymalna dynamika, ciche lądowanie. Bez klaśnięcia, jeśli technika siada.'}),
-  P('p2','Rzut piłką lekarską sprzed klatki',3,5,'rzut',{note:'Piłka 3–5 kg, każde powtórzenie na maksa.'}),
-  L('bench','Bench press (ławka płaska)',4,5,8,2.5,{main:1,lift:'bn',p1:.75,p3:.70,note:'Główne ćwiczenie bloku. Przerwa 3 min.'}),
-  L('lat','Lat pulldown',3,8,12,2.5),
-  L('bicp','Biceps curl na modlitewniku',3,8,12,1),
-  L('pushup','Pompki z dodatkowym obciążeniem',3,8,12,2.5,{note:'Po plecach i bicepsie, żeby klatka i triceps odpoczęły. Przerwa 2 min. Ciężar = dołożone kg.'}),
-  L('tri','Triceps pushdown oburącz (wyciąg)',3,10,15,2.5),
-  L('allah','Allahy na wyciągu',3,10,15,2.5)]},
- {name:'Dół A',sub:'',items:[
-  P('p3','Pogo jumps',3,15,'skok',{nB:'Depth jump (skrzynia 30 cm)',setsB:3,repsB:5,note:'Krótki kontakt z podłożem, natychmiastowe wybicie.'}),
-  P('p4','Box jump',4,4,'skok',{note:'Zejście ze skrzyni, nie zeskok.'}),
-  L('squat','Przysiad ze sztangą',4,5,8,5,{main:1,heavy:1,lift:'sq',p1:.70,p3:.675}),
-  L('hyper','Ławka rzymska',3,10,15,2.5),
-  L('legext','Leg extension',3,10,15,2.5),
-  L('add1','Przywodziciele na wyciągu (na stronę)',3,12,15,2.5),
-  L('calfS','Łydki na podwyższeniu, maszyna Smitha',4,10,15,5),
-  L('sbS','Side bend, maszyna Smitha (na stronę)',3,10,15,2.5)]},
- {name:'Góra B',sub:'',items:[
-  P('p5','Slam piłką lekarską znad głowy',3,6,'powt',{setsB:4,note:'Pełny wyprost i mocny zamach.'}),
-  P('p6','Rotacyjny rzut piłką o ścianę (na stronę)',3,5,'rzut',{side:1,note:'Ruch z bioder.'}),
-  L('benchp','Bench press z pauzą 1–2 s',3,5,8,2.5,{main:1,lift:'bn',p1:.675,p3:.65,note:'Dodane pod priorytet ławki, lżej niż w dniu 1.'}),
-  L('row','Row na wyciągu (poziomo)',3,8,12,2.5),
-  L('ohp','Over head press',3,6,10,2.5,{main:1}),
-  L('bicc','Biceps curl na wyciągu',3,10,15,2.5),
-  L('fly','Rozpiętki',3,10,15,1),
-  L('fr','Wyciskanie francuskie',3,8,12,2.5),
-  L('abs','Brzuszki na skosie ujemnym',3,10,15,2.5,{note:'Ciężar = talerz.'})]},
- {name:'Dół B',sub:'',items:[
-  P('p7','Broad jump (skok w dal z miejsca)',4,3,'skok',{note:'Stabilne lądowanie przez 2 s.'}),
-  P('p8','Skater jumps (na stronę)',3,5,'skok',{setsB:4,side:1,note:'Kontrola kolana przy lądowaniu.'}),
-  P('p9','Przysiad landmine z wyrzutem nad głowę',3,5,'wyrzut',{setsB:4,note:'Umiarkowany ciężar, szybkość ważniejsza niż kilogramy.'}),
-  L('dl','Martwy ciąg',4,4,6,5,{main:1,heavy:1,lift:'dl',p1:.73,p3:.675,note:'Bez upadku mięśniowego.'}),
-  L('add2','Przywodziciele na wyciągu (na stronę)',3,12,15,2.5,{lib:'add1'}),
-  L('curl','Leg curl',3,8,12,2.5),
-  L('calfT','Łydki na maszynie siedząc',4,10,15,5),
-  L('sb2','Side bend z wolnym ciężarem (na stronę)',3,10,15,2)]}
-]};
+var DEFAULT_PLAN={name:'Mój plan',days:[{name:'Dzień 1',sub:'',items:[]}]};
 
 /* ---------- biblioteka domyślna ---------- */
 function E(id,name,group,cues){return {id:id,name:name,group:group,cues:cues,media:[]};}
@@ -442,12 +404,7 @@ function maxRow(m){
   +'<div class="est"><span class="muted">Szacowany 1RM</span><b data-est="1">'+(est==null?'–':fmt(est)+' kg')+'</b></div>'
   +(CLIENT?'':'<button class="btn sm danger" data-act="delmax" data-id="'+esc(m.id)+'">'+(confirmKey==='delmax'+m.id?'Na pewno?':'Usuń')+'</button>')+'</div>';
 }
-function maxAddHtml(){
-  var used=S.maxes.map(function(m){return m.name.trim().toLowerCase();});
-  var av=S.lib.filter(function(e){return used.indexOf(String(e.name).trim().toLowerCase())<0;});
-  if(!av.length)return '<p class="note">Wszystkie ćwiczenia z biblioteki mają już maks. Nowe dodasz w zakładce Ćwiczenia.</p>';
-  return '<div class="row"><select class="sel" id="maxLibSel" aria-label="Ćwiczenie z biblioteki">'+av.map(function(e){return '<option value="'+esc(e.id)+'">'+esc(e.name)+'</option>';}).join('')+'</select><button class="btn" data-act="addmax">+ Dodaj maks</button></div><p class="note">Maks możesz dodać tylko do ćwiczenia z biblioteki. Brakuje ćwiczenia? Dodaj je najpierw w zakładce Ćwiczenia.</p>';
-}
+function maxAddHtml(){return '';}
 function viewMax(){
   var h='<section class="panel"><h2>'+(ctxEntry()?'Maksy: '+esc(S.plan.name):'Twoje maksy')+'</h2><p class="muted">Wpisz najlepszy ciężar i liczbę powtórzeń, tak jak przy ławce (70 kg × 2). Przy 1 powtórzeniu to prawdziwy 1RM, przy większej liczbie strona szacuje go wzorem Epleya: ciężar × (1 + powt./30). '+(CLIENT?'Na tej podstawie liczą się ciężary startowe w Twoim planie. Po zmianie maksów wyślij trenerowi nowy kod wyników.':'Maks przypiszesz do dowolnego ćwiczenia w zakładce Edycja.')+'</p><div class="mxlist">';
   S.maxes.forEach(function(m){h+=maxRow(m);});
@@ -461,49 +418,10 @@ function viewMax(){
 /* ---------- widok: edycja ---------- */
 function liftOptions(cur){return '<option value="">brak maksa</option>'+S.maxes.map(function(m){return '<option value="'+esc(m.id)+'"'+(cur===m.id?' selected':'')+'>'+esc(m.name)+'</option>';}).join('');}
 function pctVal(v){return v==null?'':Math.round(v*1000)/10;}
-function hasNextIn(cont,ii){var its=cont.items;for(var q=ii+1;q<its.length;q++)if(its[q].type==='lift')return true;return false;}
+function hasNextIn(cont,ii){return '';}
 function dayOf(el){return el.dataset.p!==undefined?(S.plans.filter(function(x){return x.id===el.dataset.p;})[0]):S.plan.days[+el.dataset.d];}
-function edItem(it,di,ii,len,pid){
-  var isPl=pid!==undefined,cont=isPl?S.plans.filter(function(x){return x.id===pid;})[0]:S.plan.days[di],da=isPl?' data-p="'+esc(pid)+'"':' data-d="'+di+'"';
-  var tools='<div class="edtools"><button class="btn sm" data-act="up"'+da+' data-k="'+ii+'"'+(ii===0?' disabled':'')+' aria-label="W górę">↑</button><button class="btn sm" data-act="down"'+da+' data-k="'+ii+'"'+(ii===len-1?' disabled':'')+' aria-label="W dół">↓</button><button class="btn sm danger" data-act="del"'+da+' data-k="'+ii+'">Usuń</button></div>';
-  var a=da+' data-k="'+ii+'"';
-  if(it.type==='plyo'){
-    return '<div class="edrow pl"><label class="l"><span>Plyometria: nazwa</span><input data-e="n"'+a+' value="'+esc(it.n)+'"></label>'+'<label class="l"><span>Pokaz z biblioteki</span><select data-e="lib"'+a+'>'+libOptions(it)+'</select></label>'
-    +'<label class="l"><span>Nazwa w tyg. 3–4 (puste = ta sama)</span><input data-e="nB"'+a+' value="'+esc(it.nB)+'"></label>'
-    +'<div class="edgrid"><label><span>Serie 1–2</span><input data-e="sets"'+a+' inputmode="numeric" value="'+it.sets+'"></label>'
-    +'<label><span>Serie 3–4 (0 = jak 1–2)</span><input data-e="setsB"'+a+' inputmode="numeric" value="'+(it.setsB||0)+'"></label>'
-    +'<label><span>Powt. 1–2</span><input data-e="reps"'+a+' inputmode="numeric" value="'+it.reps+'"></label>'
-    +'<label><span>Powt. 3–4 (0 = jak 1–2)</span><input data-e="repsB"'+a+' inputmode="numeric" value="'+(it.repsB||0)+'"></label>'
-    +'<label><span>Jednostka</span><select data-e="unit"'+a+'>'+Object.keys(UNITS).map(function(u){return '<option value="'+u+'"'+(it.unit===u?' selected':'')+'>'+UNITS[u][2]+'</option>';}).join('')+'</select></label></div>'
-    +'<label class="l chk"><input type="checkbox" data-e="side"'+a+(it.side?' checked':'')+'>Liczone na każdą stronę</label>'
-    +'<label class="l"><span>Uwaga</span><input data-e="note"'+a+' value="'+esc(it.note)+'"></label>'+tools+'</div>';
-  }
-  return '<div class="edrow"><label class="l"><span>Ćwiczenie siłowe: nazwa</span><input data-e="n"'+a+' value="'+esc(it.n)+'"></label>'+'<label class="l"><span>Pokaz z biblioteki</span><select data-e="lib"'+a+'>'+libOptions(it)+'</select></label>'
-  +'<div class="edgrid"><label><span>Serie (tyg. 1–2)</span><input data-e="sets"'+a+' inputmode="numeric" value="'+it.sets+'"></label>'
-  +'<label><span>Powt. od</span><input data-e="lo"'+a+' inputmode="numeric" value="'+it.lo+'"></label>'
-  +'<label><span>Powt. do</span><input data-e="hi"'+a+' inputmode="numeric" value="'+it.hi+'"></label>'
-  +'<label><span>Skok, kg</span><input data-e="step"'+a+' inputmode="decimal" value="'+fmt(it.step)+'"></label>'
-  +'<label><span>Maks</span><select data-e="lift"'+a+'>'+liftOptions(it.lift)+'</select></label>'
-  +'<label><span>% 1RM tyg. 1</span><input data-e="pct1"'+a+' inputmode="decimal" value="'+fmt(pctVal(it.pct1))+'"></label>'
-  +'<label><span>% 1RM tyg. 3</span><input data-e="pct3"'+a+' inputmode="decimal" value="'+fmt(pctVal(it.pct3))+'"></label></div>'
-  +'<div class="edtools"><label class="l chk"><input type="checkbox" data-e="main"'+a+(it.main?' checked':'')+'>Ćwiczenie główne (niższe powtórzenia w tyg. 3–4)</label>'
-  +'<label class="l chk"><input type="checkbox" data-e="heavy"'+a+(it.heavy?' checked':'')+'>Ciężkie (w tyg. 1 RIR +1)</label></div>'
-  +'<div class="edtools"><button class="btn sm" data-act="ssl"'+a+(!it.ss&&!hasNextIn(cont,ii)?' disabled':'')+'>'+(it.ss?'Rozłącz superserię '+it.ss:'Superseria z następnym')+'</button>'+(it.ss?'<span class="muted">grupa '+it.ss+'</span>':'')+'</div>'
-  +'<label class="l"><span>Uwaga</span><input data-e="note"'+a+' value="'+esc(it.note)+'"></label>'+tools+'</div>';
-}
-function viewEdit(){
-  var h='<section class="panel ed"><h2>Edycja planu</h2><p class="muted">Zmiany zapisują się od razu i dotyczą wszystkich czterech tygodni. Superserię ustawisz przyciskiem przy ćwiczeniu: łączy je z następnym ćwiczeniem siłowym. '+(ctxEntry()?'':'Wpisy z treningów zostają przypisane do ćwiczeń, więc usunięcie ćwiczenia usuwa jego historię z widoku.')+'</p>'
-  +'<label class="l"><span>Nazwa planu</span><input data-e="planname" value="'+esc(S.plan.name)+'"></label></section>';
-  S.plan.days.forEach(function(d,di){
-    h+='<section class="panel ed"><label class="l"><span>Dzień '+(di+1)+': nazwa</span><input data-e="dayname" data-d="'+di+'" value="'+esc(d.name)+'"></label>'
-    +'<label class="l"><span>Podtytuł</span><input data-e="daysub" data-d="'+di+'" value="'+esc(d.sub)+'"></label>';
-    d.items.forEach(function(it,ii){h+=edItem(it,di,ii,d.items.length);});
-    h+='<div class="edtools"><button class="btn sm" data-act="addlift" data-d="'+di+'">+ ćwiczenie siłowe</button><button class="btn sm" data-act="addplyo" data-d="'+di+'">+ plyometria</button><button class="btn sm" data-act="saveday" data-d="'+di+'">Zapisz w bibliotece planów</button>'+(S.plan.days.length>1?'<button class="btn sm danger" data-act="delday" data-d="'+di+'">'+(confirmKey==='delday'+di?'Na pewno? Usuń dzień':'Usuń dzień')+'</button>':'')+'</div></section>';
-  });
-  if(S.plan.days.length<7)h+='<div><button class="btn" data-act="addday">+ Dodaj dzień</button></div>';
-  if(!ctxEntry())h+='<section class="panel"><h2>Przywróć plan</h2><p class="muted">Wraca plan domyślny z maksami i wpisami z treningów usuniętymi. Biblioteka ćwiczeń zostaje.</p><div><button class="btn danger" data-act="reset">'+(confirmKey==='reset'?'Na pewno? Przywróć plan domyślny':'Przywróć plan domyślny')+'</button></div></section>';
-  return h;
-}
+function edItem(it,di,ii,len,pid){return '';}
+function viewEdit(){return '';}
 
 /* ---------- widok: udostępnianie ---------- */
 function b64enc(obj,pre){var bytes=new TextEncoder().encode(JSON.stringify(obj)),bin='';bytes.forEach(function(b){bin+=String.fromCharCode(b);});return (pre||'PLAN1:')+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
@@ -534,42 +452,8 @@ function normPlan(p,ids){
   return {name:str(p.name,70)||'Plan',days:p.days.slice(0,7).map(function(d,i){d=d||{};return {name:str(d.name,40)||('Dzień '+(i+1)),sub:str(d.sub,60),items:(Array.isArray(d.items)?d.items:[]).slice(0,25).map(function(x){return normItem(x,seen);}).filter(Boolean)};})};
 }
 var includeRm=false,pending=null,shareMsg={t:'',k:''},txtWeek=1;
-function planText(w){
-  var lines=[S.plan.name+' · tydzień '+w+' ('+(w<=2?'podwójna progresja':'malejące powtórzenia')+')',''];
-  S.plan.days.forEach(function(d){
-    lines.push(d.name.toUpperCase()+(d.sub?' ('+d.sub+')':''));
-    var tot={},lab={},cn={};
-    d.items.forEach(function(x){if(x.type==='lift'&&x.ss)tot[x.ss]=(tot[x.ss]||0)+1;});
-    d.items.forEach(function(x){if(x.type==='lift'&&x.ss&&tot[x.ss]>1){cn[x.ss]=(cn[x.ss]||0)+1;lab[x.id]=x.ss+cn[x.ss];}});
-    d.items.forEach(function(it){
-      if(it.type==='plyo'){var p=plyoAt(it,w);lines.push('• PLYO '+p.n+': '+p.sets+'×'+p.reps+(it.side?' na stronę':''));return;}
-      var c=calc(it,w),sc=c.sc;
-      lines.push('• '+(lab[it.id]?'['+lab[it.id]+'] ':'')+it.n+': '+(sc?sc.join('-')+' powt.':it.sets+'×'+it.lo+'–'+it.hi)+', RIR '+c.t+(c.start!=null?', start '+fmt(c.start)+' kg':''));
-    });
-    lines.push('');
-  });
-  return lines.join('\n').trim();
-}
-function viewShare(){
-  var code=b64enc({plan:S.plan,maxes:S.maxes.map(function(m){return includeRm?m:{id:m.id,name:m.name};}),cl:ctxEntry()?{id:ctxEntry().id}:undefined});
-  var h='<section class="panel share"><h2>Kod planu</h2><p>Skopiuj kod i wyślij go komuś wiadomością. Ta osoba otwiera tę samą stronę, wkleja kod w polu poniżej i ma Twój plan do edycji i prowadzenia własnych wpisów. Biblioteka ćwiczeń i przesłane pokazy nie są w kodzie.</p>'
-  +(ctxEntry()?'<p><b>Dla podopiecznego:</b> wyślij mu ten kod oraz link do strony treningowej'+(CLIENT_URL?': <a href="'+esc(CLIENT_URL)+'" target="_blank" rel="noopener">'+esc(CLIENT_URL)+'</a>':'')+'. Na tej stronie może tylko wpisywać wyniki i swoje maksy. Wyniki wróci do Ciebie kodem w zakładce Wyniki.</p>':'')
-  +'<textarea id="shareCode" readonly aria-label="Kod planu">'+esc(code)+'</textarea>'
-  +'<label class="l chk"><input type="checkbox" id="incRm"'+(includeRm?' checked':'')+'>Dołącz '+(ctxEntry()?'maksy tej osoby':'moje maksy')+' (domyślnie wysyłasz sam plan)</label>'
-  +'<div class="row"><button class="btn primary" data-act="copycode">Kopiuj kod</button></div></section>';
-  h+='<section class="panel share"><h2>Wczytaj plan od kogoś</h2><p>Wklej kod planu. Zanim cokolwiek zmienię, zobaczysz podsumowanie.</p>'
-  +'<textarea id="importCode" placeholder="PLAN1:…" aria-label="Wklej kod planu"></textarea>'
-  +'<div class="row"><button class="btn" data-act="import">Sprawdź kod</button></div>';
-  if(pending)h+='<p class="msg ok">Plan „'+esc(pending.plan.name)+'”: '+pending.plan.days.length+' dni, '+pending.plan.days.reduce(function(a,d){return a+d.items.length;},0)+' ćwiczeń'+(pending.maxes.some(function(m){return m.w!=null;})?', z maksami nadawcy':'')+'. '+(ctxEntry()?'Zastąpienie usuwa obecny plan tej osoby.':'Zastąpienie usuwa Twój obecny plan i wpisy z treningów.')+'</p><div class="row"><button class="btn primary" data-act="applyimport">'+(ctxEntry()?'Zastąp ten plan':'Zastąp mój plan')+'</button><button class="btn" data-act="cancelimport">Anuluj</button></div>';
-  if(shareMsg.t)h+='<p class="msg '+shareMsg.k+'">'+esc(shareMsg.t)+'</p>';
-  h+='</section>';
-  h+='<section class="panel share"><h2>Plan jako tekst</h2><p>Zwykły tekst do wklejenia w wiadomość lub notatkę.</p>'
-  +'<div class="row"><label class="l"><span>Tydzień</span><select id="txtWeek" style="width:auto;padding:8px 9px;border:1px solid var(--line);border-radius:6px;background:var(--input);font-size:16px">'+[1,2,3,4].map(function(i){return '<option value="'+i+'"'+(i===txtWeek?' selected':'')+'>'+i+'</option>';}).join('')+'</select></label></div>'
-  +'<textarea id="txtOut" readonly style="min-height:160px" aria-label="Plan jako tekst">'+esc(planText(txtWeek))+'</textarea>'
-  +'<div class="row"><button class="btn primary" data-act="copytxt">Kopiuj tekst</button></div></section>';
-  h+='<section class="panel"><h2>Udostępnianie samej strony</h2><p class="muted">Stronę udostępniasz przyciskiem Udostępnij w górnym menu claude.ai, ale tylko osobom z Twojej organizacji (biblioteka z pokazami tego wymaga). Każdy ma własny plan i własne wpisy, a wspólna jest biblioteka ćwiczeń. Osoby z prawem edycji mogą ją zmieniać.</p></section>';
-  return h;
-}
+function planText(w){return '';}
+function viewShare(){return '';}
 
 /* ---------- biblioteka ćwiczeń ---------- */
 var assetsApi=null,dbRef=null,pushTimer=null,seeded=false,dirtyLib=false,libQ='',libG='',libOpen=null,libMsg={t:'',k:''};
@@ -592,33 +476,8 @@ function normEntry(e){
   return {id:id,name:str(e.name,80)||'Ćwiczenie',group:GROUPS.indexOf(e.group)>=0?e.group:'Inne',cues:str(e.cues,2000),media:media};
 }
 function busyEditing(){var a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));}
-function pushLib(){
-  if(!dbRef){dirtyLib=true;return;}
-  clearTimeout(pushTimer);
-  pushTimer=setTimeout(function(){pushTimer=null;try{dbRef.set({items:S.lib,at:Date.now()}).catch(function(){});}catch(e){}},700);
-}
-function initCloud(){
-  try{
-    if(!window.claude||!window.claude.use)return;
-    window.claude.use('assets').then(function(a){assetsApi=a;if(S.ui.tab==='lib'&&libOpen&&!busyEditing())render();}).catch(function(){});
-    window.claude.use('db').then(function(db){
-      if(!db)return;
-      dbRef=db.doc('library/main');
-      dbRef.onSnapshot(function(snap){
-        if(pushTimer)return;
-        if(dirtyLib){dirtyLib=false;seeded=true;pushLib();return;}
-        if(snap.exists){
-          var d=snap.data()||{};
-          if(Array.isArray(d.items)){
-            var items=d.items.map(normEntry).filter(Boolean);
-            if(JSON.stringify(items)!==JSON.stringify(S.lib)){S.lib=items;save();if(S.ui.tab==='lib'&&!busyEditing())render();}
-          }
-        }else if(!seeded){seeded=true;pushLib();}
-      },function(){});
-      if(S.ui.tab==='lib'&&!busyEditing())render();
-    }).catch(function(){});
-  }catch(e){}
-}
+function pushLib(){}
+function initCloud(){}
 function mediaHtml(m){
   var cap=m.t?'<figcaption>'+esc(m.t)+'</figcaption>':'';
   if(m.k==='img'&&m.id)return '<figure class="fig"><img src="/_blob/'+esc(m.id)+'" alt="'+esc(m.t||'Pokaz ćwiczenia')+'" loading="lazy">'+cap+'</figure>';
@@ -633,105 +492,24 @@ function demoHtml(e){
 }
 function demoBtn(it){return libOf(it)?'<button class="btn sm" data-act="demo">Pokaz ćwiczenia</button>':'';}
 function libOptions(it){return '<option value="">domyślny wg nazwy</option>'+S.lib.map(function(e){return '<option value="'+esc(e.id)+'"'+(it.lib===e.id?' selected':'')+'>'+esc(e.name)+'</option>';}).join('');}
-function libListHtml(){
-  var q=libQ.trim().toLowerCase();
-  var items=S.lib.filter(function(e){return (!libG||e.group===libG)&&(!q||e.name.toLowerCase().indexOf(q)>=0);});
-  if(!items.length)return '<p class="muted">Nic nie znaleziono.</p>';
-  return items.map(function(e){var n=e.media.length;
-    return '<button class="libitem" data-act="openlib" data-id="'+esc(e.id)+'"><span class="ln">'+esc(e.name)+'</span><span class="lm">'+esc(e.group)+' · '+(n?n+' '+plural(n,'materiał','materiały','materiałów'):'brak pokazu')+'</span></button>';}).join('');
-}
+function libListHtml(){return '';}
 function syncNote(){return dbRef?'Biblioteka synchronizuje się między Twoimi urządzeniami.':'Biblioteka zapisuje się tylko w tej przeglądarce.';}
 function groupOpts(cur){return GROUPS.map(function(g){return '<option value="'+g+'"'+(cur===g?' selected':'')+'>'+g+'</option>';}).join('');}
-function viewLib(){
-  var e=libOpen?libById(libOpen):null;
-  if(e)return viewLibDetail(e);
-  libOpen=null;
-  return '<section class="panel"><h2>Biblioteka ćwiczeń</h2><p class="muted">Tu trzymasz pokazy ćwiczeń: zdjęcia, GIF-y, krótkie filmy, linki i wskazówki techniczne. Przycisk „Pokaz ćwiczenia” w planie otwiera dokładnie ten materiał, więc zmiana tutaj jest od razu widoczna na treningu.</p>'
-  +'<div class="libbar"><input id="libq" data-lq="1" type="search" autocomplete="off" placeholder="Szukaj ćwiczenia" value="'+esc(libQ)+'" aria-label="Szukaj ćwiczenia"><select class="sel" data-lg="1" aria-label="Partia"><option value="">Wszystkie partie</option>'+GROUPS.map(function(g){return '<option value="'+g+'"'+(libG===g?' selected':'')+'>'+g+'</option>';}).join('')+'</select></div>'
-  +'<div class="liblist" id="liblist">'+libListHtml()+'</div>'
-  +'<div class="row"><button class="btn primary" data-act="addlib">+ Nowe ćwiczenie</button></div><p class="note">'+esc(syncNote())+'</p></section>';
-}
-function viewLibDetail(e){
-  var h='<div><button class="btn sm" data-act="libback">← Biblioteka</button></div>';
-  h+='<section class="panel"><h2>'+esc(e.name)+'</h2>'+(e.media.length?'<div class="gallery">'+e.media.map(mediaHtml).join('')+'</div>':'<p class="muted">Ten pokaz nie ma jeszcze materiałów. Dodaj zdjęcie, GIF, film lub link poniżej.</p>')+(e.cues?'<p class="cues">'+esc(e.cues)+'</p>':'')+'</section>';
-  h+='<section class="panel ed"><h2>Dane ćwiczenia</h2><label class="l"><span>Nazwa</span><input data-le="name" value="'+esc(e.name)+'"></label>'
-    +'<label class="l"><span>Partia</span><select data-le="group">'+groupOpts(e.group)+'</select></label>'
-    +'<label class="l"><span>Wskazówki techniczne</span><textarea data-le="cues" rows="5">'+esc(e.cues)+'</textarea></label></section>';
-  h+='<section class="panel ed"><h2>Pokaz</h2>';
-  h+=e.media.map(function(m,i){var nm=m.k==='link'?'Link':m.k==='vid'?'Film':'Zdjęcie lub GIF';return '<div class="mrow"><span><b>'+nm+'</b> · '+esc(m.t||(m.k==='link'?hostOf(m.url):''))+'</span><button class="btn sm danger" data-act="delmedia" data-i="'+i+'">'+(confirmKey==='delmedia'+i?'Na pewno?':'Usuń')+'</button></div>';}).join('');
-  if(assetsApi)h+='<div class="row"><label class="btn primary">Dodaj zdjęcie, GIF lub film<input type="file" id="libfile" class="vh" accept="image/png,image/jpeg,image/gif,image/webp,video/mp4,video/webm" multiple></label></div><p class="note">PNG, JPEG, GIF, WebP, MP4 lub WebM, do 20 MB na plik.</p>';
-  else h+='<p class="note">Przesyłanie plików jest dostępne po otwarciu strony przez jej właściciela. Linki działają zawsze.</p>';
-  h+='<label class="l"><span>Dodaj link do filmu (https://…)</span><input id="libUrl" inputmode="url" autocomplete="off" placeholder="https://"></label>'
-    +'<label class="l"><span>Opis linku</span><input id="libUrlT" autocomplete="off" placeholder="np. technika przysiadu"></label>'
-    +'<div class="row"><button class="btn" data-act="addlink">Dodaj link</button></div>';
-  if(libMsg.t)h+='<p class="msg '+libMsg.k+'">'+esc(libMsg.t)+'</p>';
-  h+='</section>';
-  h+='<section class="panel"><h2>Dodaj do planu</h2><div class="row"><select class="sel" id="libDay" aria-label="Dzień">'+S.plan.days.map(function(d,i){return '<option value="'+i+'">'+esc(d.name)+'</option>';}).join('')+'</select><button class="btn" data-act="addtoplan">Dodaj do dnia</button></div><p class="note">Ćwiczenie trafia na koniec dnia z ustawieniami 3 × 8–12 (plyometria 3 × 5). Resztę dopracujesz w zakładce Edycja, a pokaz będzie już podpięty.</p></section>';
-  h+='<section class="panel"><div><button class="btn danger" data-act="delentry">'+(confirmKey==='delentry'?'Na pewno? Usuń z biblioteki':'Usuń ćwiczenie z biblioteki')+'</button></div></section>';
-  return h;
-}
-function uploadFiles(files){
-  var e=libById(libOpen);if(!e||!assetsApi||!files.length)return;
-  var okT=['image/png','image/jpeg','image/gif','image/webp','video/mp4','video/webm'];
-  var list=Array.prototype.slice.call(files),chain=Promise.resolve();
-  libMsg={t:'Przesyłanie…',k:''};render();
-  list.forEach(function(f){chain=chain.then(function(){
-    if(okT.indexOf(f.type)<0){libMsg={t:'Pominięto „'+f.name+'”: obsługiwane są PNG, JPEG, GIF, WebP, MP4 i WebM.',k:'err'};return;}
-    if(f.size>20*1024*1024){libMsg={t:'Pominięto „'+f.name+'”: plik jest większy niż 20 MB.',k:'err'};return;}
-    return assetsApi.upload(f).then(function(r){
-      e.media.push({k:f.type.indexOf('video/')===0?'vid':'img',id:r.id,t:str(f.name.replace(/\.[^.]+$/,''),60)});
-      save();pushLib();libMsg={t:'Dodano „'+f.name+'”.',k:'ok'};
-    });
-  }).catch(function(err){
-    libMsg={t:'Nie udało się przesłać „'+f.name+'”'+(err&&err.code==='quota_or_state'?' (brak miejsca w pamięci strony)':err&&err.code==='too_large'?' (plik za duży)':'')+'.',k:'err'};
-  });});
-  chain.then(function(){render();});
-}
+function viewLib(){return '';}
+function viewLibDetail(e){return '';}
+function uploadFiles(){}
 
 /* ---------- kontekst: czyj plan edytuję ---------- */
 function mineName(){return (ctxEntry()&&S.mine?S.mine.plan:S.plan).name;}
-function ctxPanel(){
-  var cur=ctxEntry(),opts='<option value="me"'+(cur?'':' selected')+'>Mój plan: '+esc(mineName())+'</option>'+S.others.map(function(e){var nm=(cur&&cur.id===e.id?S.plan:e.plan).name;return '<option value="'+esc(e.id)+'"'+(cur&&cur.id===e.id?' selected':'')+'>'+esc(nm)+'</option>';}).join('');
-  return '<section class="panel"><h2>Pracujesz nad planem</h2><label class="l"><span>Wybierz plan</span><select class="sel" data-ctx="1">'+opts+'</select></label>'
-  +'<div class="row"><button class="btn" data-act="newother">+ Plan od zera dla innej osoby</button>'+(cur?'<button class="btn danger" data-act="delother">'+(confirmKey==='delother'?'Na pewno? Usuń ten plan':'Usuń ten plan')+'</button>':'')+'</div>'
-  +'<p class="note">'+(cur?'To plan innej osoby: ma własne maksy i nie wpływa na Twój trening ani wpisy. Wyślij go kodem lub tekstem w zakładce Udostępnij.':'To Twój plan z zakładki Trening. Tylko w nim prowadzisz wpisy z treningów.')+'</p></section>';
-}
+function ctxPanel(){return '';}
 
 /* ---------- widok: biblioteka planów ---------- */
 var planOpen=null,planMsg={t:'',k:''},planTarget='0',planMode='append';
 function planById(id){return S.plans.filter(function(x){return x.id===id;})[0]||null;}
 function planCount(p){var l=p.items.filter(function(i){return i.type==='lift';}).length,y=p.items.length-l;return p.items.length+' '+plural(p.items.length,'ćwiczenie','ćwiczenia','ćwiczeń')+' ('+l+' siłowych, '+y+' plyo)';}
 function planMsgHtml(){return planMsg.t?'<p class="msg '+planMsg.k+'">'+esc(planMsg.t)+'</p>':'';}
-function viewPlans(){
-  var p=planOpen?planById(planOpen):null;
-  if(p)return viewPlanDetail(p);
-  planOpen=null;
-  var h='<section class="panel"><h2>Biblioteka planów</h2><p class="muted">Tu budujesz i nazywasz własne plany treningowe, a potem wstawiasz je do dowolnego dnia aktualnego planu. Plan działa we wszystkich czterech tygodniach: progresja sama przechodzi z podwójnej (tyg. 1–2) na malejące powtórzenia (tyg. 3–4).</p>'
-  +planMsgHtml();
-  h+='<div class="liblist">'+(S.plans.length?S.plans.map(function(x){return '<button class="libitem" data-act="openplan" data-id="'+esc(x.id)+'"><span class="ln">'+esc(x.name)+'</span><span class="lm">'+esc(planCount(x))+(x.sub?' · '+esc(x.sub):'')+'</span></button>';}).join(''):'<p class="muted">Biblioteka jest pusta.</p>')+'</div>';
-  h+='<div class="row"><button class="btn primary" data-act="newplan">+ Nowy plan</button></div></section>';
-  h+='<section class="panel"><h2>Zapisz dzień z planu „'+esc(S.plan.name)+'”</h2><div class="row"><select class="sel" id="psDay" aria-label="Dzień">'+S.plan.days.map(function(d,i){return '<option value="'+i+'">'+esc(d.name)+'</option>';}).join('')+'</select><button class="btn" data-act="saveday">Zapisz w bibliotece</button></div><p class="note">Zapisuje kopię dnia razem z seriami, zakresami, maksami i superseriami. Dalsze zmiany w planie jej nie ruszają.</p></section>';
-  return h;
-}
-function viewPlanDetail(p){
-  var h='<div><button class="btn sm" data-act="planback">← Biblioteka planów</button></div>';
-  h+='<section class="panel ed"><h2>'+esc(p.name)+'</h2>'+planMsgHtml()
-  +'<label class="l"><span>Nazwa planu</span><input data-e="dayname" data-p="'+esc(p.id)+'" value="'+esc(p.name)+'"></label>'
-  +'<label class="l"><span>Podtytuł</span><input data-e="daysub" data-p="'+esc(p.id)+'" value="'+esc(p.sub||'')+'"></label>';
-  if(!p.items.length)h+='<p class="muted">Plan jest pusty. Dodaj ćwiczenia poniżej.</p>';
-  p.items.forEach(function(it,ii){h+=edItem(it,0,ii,p.items.length,p.id);});
-  h+='<div class="edtools"><button class="btn sm" data-act="addlift" data-p="'+esc(p.id)+'">+ ćwiczenie siłowe</button><button class="btn sm" data-act="addplyo" data-p="'+esc(p.id)+'">+ plyometria</button></div>'
-  +'<div class="row"><select class="sel" id="plLibSel" aria-label="Ćwiczenie z biblioteki">'+S.lib.map(function(e){return '<option value="'+esc(e.id)+'">'+esc(e.name)+'</option>';}).join('')+'</select><button class="btn sm" data-act="addlibtoplanp" data-p="'+esc(p.id)+'">Dodaj z biblioteki ćwiczeń</button></div></section>';
-  var tg=S.plan.days.map(function(d,i){return '<option value="'+i+'"'+(planTarget===String(i)?' selected':'')+'>Dzień '+(i+1)+': '+esc(d.name)+'</option>';}).join('')+(S.plan.days.length<7?'<option value="new"'+(planTarget==='new'?' selected':'')+'>+ Nowy dzień w planie</option>':'');
-  if(planTarget!=='new'&&!S.plan.days[+planTarget])planTarget='0';
-  var rep=planTarget!=='new'&&planMode==='replace';
-  h+='<section class="panel"><h2>Wstaw do planu „'+esc(S.plan.name)+'”</h2><label class="l"><span>Dokąd</span><select class="sel" data-pt="1">'+tg+'</select></label>'
-  +'<label class="l"><span>Sposób</span><select class="sel" data-pm="1"'+(planTarget==='new'?' disabled':'')+'><option value="append"'+(planMode==='append'?' selected':'')+'>Dodaj na końcu dnia</option><option value="replace"'+(planMode==='replace'?' selected':'')+'>Zastąp ćwiczenia dnia</option></select></label>'
-  +'<div class="row"><button class="btn primary" data-act="insplan">'+(confirmKey==='insplan'?'Na pewno? Zastąp ćwiczenia dnia':'Wstaw plan')+'</button></div>'
-  +'<p class="note">Wstawione ćwiczenia są kopiami, więc możesz je potem dowolnie zmieniać w zakładce Edycja. Wpisy z treningów dotyczą ćwiczeń w planie, nie w bibliotece.</p></section>';
-  h+='<section class="panel"><div class="row"><button class="btn" data-act="dupplan" data-id="'+esc(p.id)+'">Duplikuj plan</button><button class="btn danger" data-act="delplan" data-id="'+esc(p.id)+'">'+(confirmKey==='delplan'?'Na pewno? Usuń plan z biblioteki':'Usuń plan z biblioteki')+'</button></div></section>';
-  return h;
-}
+function viewPlans(){return '';}
+function viewPlanDetail(p){return '';}
 
 /* ---------- tryb podopiecznego ---------- */
 function renderClient(){
@@ -774,41 +552,10 @@ function viewSend(){
 
 /* ---------- widok: wyniki podopiecznych ---------- */
 var resMsg={t:'',k:''};
-function normRes(o){
-  function arr(v){if(Array.isArray(v))return v.slice(0,10).map(function(x){return str(x,8);});return v==null?'':str(v,8);}
-  return {at:str(o.at,30),p:str(o.p,70),maxes:normMaxes(o.maxes),rows:(Array.isArray(o.rows)?o.rows:[]).slice(0,600).map(function(r){
-    if(!r||typeof r!=='object')return null;
-    return {d:str(r.d,40),n:str(r.n,80),t:r.t==='p'?'p':'l',w:Math.round(clamp(r.w,1,4,1)),kg:arr(r.kg),reps:arr(r.reps),rir:str(r.rir,4)};
-  }).filter(Boolean)};
-}
+function normRes(o){return '';}
 function fa(v){return Array.isArray(v)?v.map(function(x){return x===''?'–':x;}).join(' / '):(v===''||v==null?'–':v);}
 function fdate(iso){var d=new Date(iso);if(isNaN(d))return '';return d.toLocaleDateString('pl-PL')+' '+d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});}
-function viewRes(){
-  var e=ctxEntry(),h='<section class="panel share"><h2>Wczytaj wyniki od podopiecznego</h2><p>Wklej kod wyników (zaczyna się od „WYN1:”). Strona sama dopasuje go do planu, który tej osobie wysłałeś. Nowy kod zastępuje poprzednie wyniki, bo zawiera całą historię.</p>'
-  +'<textarea id="resCode" placeholder="WYN1:…" aria-label="Wklej kod wyników"></textarea><div class="row"><button class="btn primary" data-act="resimport">Wczytaj wyniki</button></div>'
-  +(resMsg.t?'<p class="msg '+resMsg.k+'">'+esc(resMsg.t)+'</p>':'')+'</section>';
-  if(!e)return h+'<section class="panel"><p class="muted">Wybierz u góry plan innej osoby, żeby zobaczyć jej wyniki.</p></section>';
-  var r=e.res;
-  if(!r)return h+'<section class="panel"><h2>Wyniki: '+esc(S.plan.name)+'</h2><p class="muted">Nie wczytano jeszcze żadnych wyników tej osoby.</p></section>';
-  h+='<section class="panel"><h2>Wyniki: '+esc(S.plan.name)+'</h2><p class="muted">Stan z '+esc(fdate(r.at)||'nieznanej daty')+' · '+r.rows.length+' '+plural(r.rows.length,'wpis','wpisy','wpisów')+'</p>';
-  if(!r.rows.length)h+='<p class="muted">Podopieczny nie wpisał jeszcze żadnej serii.</p>';
-  for(var w=1;w<=4;w++){
-    var rw=r.rows.filter(function(x){return x.w===w;});if(!rw.length)continue;
-    h+='<h3>Tydzień '+w+' · '+(w<=2?'podwójna progresja':'malejące powtórzenia')+'</h3>';
-    var days=[];rw.forEach(function(x){if(days.indexOf(x.d)<0)days.push(x.d);});
-    days.forEach(function(dn){
-      h+='<div class="resday"><b>'+esc(dn)+'</b>'+rw.filter(function(x){return x.d===dn;}).map(function(x){
-        return '<div class="resline"><span>'+esc(x.n)+'</span><span class="muted">'+(x.t==='p'?'zrobione ✓':'kg: '+esc(String(fa(x.kg)))+' · powt.: '+esc(String(fa(x.reps)))+' · RIR '+esc(String(fa(x.rir))))+'</span></div>';}).join('')+'</div>';
-    });
-  }
-  h+='</section>';
-  if(r.maxes.length){
-    h+='<section class="panel"><h2>Maksy podopiecznego</h2><div class="tablewrap"><table><thead><tr><th>Ćwiczenie</th><th>W planie</th><th>Od podopiecznego</th></tr></thead><tbody>'
-    +r.maxes.map(function(m){var cur=maxById(m.id);var cs=cur&&cur.w!=null?fmt(cur.w)+' × '+(cur.r==null?1:cur.r):'–';var ns=m.w!=null?fmt(m.w)+' × '+(m.r==null?1:m.r):'–';return '<tr><td>'+esc(m.name)+'</td><td>'+esc(cs)+'</td><td>'+esc(ns)+'</td></tr>';}).join('')
-    +'</tbody></table></div><div class="row"><button class="btn" data-act="takemax">Przejmij maksy do planu</button></div><p class="note">Po przejęciu ciężary startowe w planie tej osoby liczą się z nowych maksów. Wyślij jej potem nowy kod planu.</p></section>';
-  }
-  return h;
-}
+function viewRes(){return '';}
 
 /* ---------- render główny ---------- */
 var confirmKey=null;

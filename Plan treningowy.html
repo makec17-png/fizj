@@ -96,7 +96,6 @@ input{font-variant-numeric:tabular-nums}
 .dset.cap{font-size:12px;color:var(--muted)}
 .dset .sn{font-family:var(--font-head);font-size:20px;font-weight:600}
 .dset .goal{font-size:13px;color:var(--muted)}
-.result{border-top:1px solid var(--line);padding-top:10px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;min-height:2.2em}
 .pill{display:inline-block;font-weight:600;font-size:13px;padding:3px 10px;border-radius:999px}
 .pill.up{background:var(--good-soft);color:var(--good)}
 .pill.down{background:var(--bad-soft);color:var(--bad)}
@@ -143,7 +142,6 @@ input{font-variant-numeric:tabular-nums}
 label.btn{position:relative;display:inline-block}
 .nextsets{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px}
 .chip{background:var(--surface2);border-radius:6px;padding:4px 9px;font-size:13px;font-variant-numeric:tabular-nums}
-.result .hint{flex-basis:100%}
 .mxlist{display:flex;flex-direction:column;gap:10px}
 .mxrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
 .mxrow .f:first-child{grid-column:1/-1}
@@ -313,45 +311,12 @@ function startWeight(it,w){
   if(own!=null)return own;
   var rm=it.lift?rmOf(it.lift):null;
   if(rm!=null&&c.pct!=null)return roundTo(rm*c.pct,2.5);
-  if(w>1){var n=nextKg(it,w-1);if(n!=null)return n;}
   return null;
 }
-function loadUp(kg,gap,step){
-  var ideal=kg*(1+0.025*Math.max(gap,0));
-  return {kg:Math.max(roundTo(ideal,step),kg+step),ideal:ideal};
-}
-function stepHint(kg,gap,up){
-  if(gap<1||(up.kg-up.ideal)/kg<=0.05)return '';
-  return 'Najmniejszy skok jest większy niż potrzeba (wystarczyłoby ok. '+fmt(roundTo(up.ideal,0.5))+' kg). Jeśli masz mniejsze talerzyki, dołóż tylko tyle. Inaczej spodziewaj się mniej powtórzeń w S2 i S3.';
-}
-function decision(it,w,lg){
-  var c=cfg(it,w),t=c.rir,rir=num(lg.rir),sc=scheme(it,w);
-  if(rir==null)return null;
-  var gap=rir-t;
-  if(!sc){
-    var kg=kgAt(lg,0),reps=[],i;
-    for(i=0;i<c.n;i++)reps.push(num(lg.reps&&lg.reps[i]));
-    if(kg==null||reps.some(function(r){return r==null;}))return null;
-    var mn=Math.min.apply(null,reps),mx=Math.max.apply(null,reps);
-    if(mn<c.lo||rir<t-1)return {key:'down',text:'Zmniejsz ciężar',next:Math.max(0,kg-it.step),lines:[]};
-    var up=loadUp(kg,gap,it.step);
-    if(mn>=c.hi&&rir>=t)return {key:'up',text:'Dodaj ciężar',next:up.kg,lines:[],hint:stepHint(kg,gap,up)};
-    if(gap>=2&&mx>=c.hi)return {key:'up',text:'Ciężar za mały: dodaj ciężar',next:up.kg,lines:[],hint:stepHint(kg,gap,up)};
-    var add=Math.max(1,gap);
-    return {key:'hold',text:'Dokładaj powtórzenia',next:kg,lines:reps.map(function(r,j){return {s:'S'+(j+1),from:r,to:Math.max(r,Math.min(c.hi,r+add))};})};
-  }
-  var k0=kgAt(lg,0);
-  if(k0==null)return null;
-  var nx=k0,key='hold',text='Zostaw ciężar',hint='';
-  if(gap>=0){var u=loadUp(k0,gap,it.step);nx=u.kg;key='up';text='Dodaj '+fmt(nx-k0)+' kg do S1';hint=stepHint(k0,gap,u);}
-  var lines=sc.map(function(rp,j){return {s:'S'+(j+1),kg:j===0?nx:roundTo(nx*ratio(it,w,j),stepR(it)),reps:rp};});
-  return {key:key,text:text,next:nx,lines:lines,hint:hint};
-}
-function nextKg(it,w){var lg=S.logs[w+'|'+it.id];if(!lg)return null;var d=decision(it,w,lg);return d?d.next:null;}
 function calc(it,w){
   var lg=S.logs[w+'|'+it.id]||{},c=cfg(it,w),sc=scheme(it,w),n=c.n,t=c.rir,start=startWeight(it,w),ph=[start];
   if(sc){var s1=kgAt(lg,0);if(s1==null)s1=start;for(var i=1;i<n;i++)ph.push(c.s[i].kg!=null?c.s[i].kg:(s1==null?null:roundTo(s1*ratio(it,w,i),stepR(it))));}
-  return {lg:lg,sc:sc,n:n,t:t,lo:c.lo,hi:c.hi,start:start,ph:ph,dec:decision(it,w,lg)};
+  return {lg:lg,sc:sc,n:n,t:t,lo:c.lo,hi:c.hi,start:start,ph:ph};
 }
 function plyoAt(it,w){var c=cfg(it,w);return {n:c.n||it.n,sets:c.sets,reps:c.reps};}
 function plyoTotals(day,w){
@@ -361,29 +326,22 @@ function plyoTotals(day,w){
 }
 
 /* ---------- widok: trening ---------- */
-function resultHtml(it,w,dec){
-  if(!dec)return '<span class="muted">Wpisz ciężar, powtórzenia i RIR ostatniej serii. Pojawi się decyzja i ciężar na kolejny raz.</span>';
-  var h='<span class="pill '+dec.key+'">'+esc(dec.text)+'</span><span>'+(w<it.wk.length?'Na tydzień '+(w+1):'Na kolejny tydzień')+': <b>'+fmt(dec.next)+' kg</b></span>';
-  if(dec.lines&&dec.lines.length)h+='<div class="nextsets">'+dec.lines.map(function(l){
-    return l.kg!=null?'<span class="chip">'+l.s+': <b>'+fmt(l.kg)+' kg</b> × '+l.reps+'</span>'
-      :'<span class="chip">'+l.s+': '+l.from+' → <b>'+l.to+'</b> powt.'+(l.to>l.from?' (+'+(l.to-l.from)+')':'')+'</span>';}).join('')+'</div>';
-  if(dec.hint)h+='<p class="note hint">'+esc(dec.hint)+'</p>';
-  if(w<it.wk.length){var c2=cfg(it,w+1),o2=c2.m==='d'?c2.s[0].kg:c2.kg;if(o2!=null)h+='<p class="note hint">W planie na tydzień '+(w+1)+' jest już wpisany ciężar: '+fmt(o2)+' kg.</p>';}
-  return h;
-}
-function suggHtml(c){
-  if(c.start==null)return '<span class="muted">Dobierz ciężar na wyczucie, tak by trafić w docelowy RIR.</span>';
-  return 'Propozycja: <b>'+fmt(c.start)+' kg</b> <button class="btn sm" data-act="fill">Wpisz propozycję</button>';
+/* propozycje zmian na kolejny tydzień widzi tylko trener, po wczytaniu wyników */
+function suggHtml(c,it,w){
+  if(c.start!=null)return 'Ciężar z planu: <b>'+fmt(c.start)+' kg</b> <button class="btn sm" data-act="fill">Wpisz ciężar</button>';
+  var p=w>1?kgAt(S.logs[(w-1)+'|'+it.id],0):null;
+  if(p!=null)return '<span class="muted">Trener nie podał jeszcze ciężaru na ten tydzień. W poprzednim: '+fmt(p)+' kg.</span>';
+  return '<span class="muted">Dobierz ciężar na wyczucie, tak by trafić w docelowy RIR.</span>';
 }
 function liftCard(it,w,sst){
   var c=calc(it,w),lg=c.lg,rpe=10-c.t,h='';
   var tgt=c.sc
-    ? c.n+' '+plural(c.n,'seria','serie','serii')+': '+c.sc.join(' – ')+' powt. · RIR '+c.t+' (RPE '+rpe+') · skok '+fmt(it.step)+' kg'
-    : c.n+' × '+c.lo+'–'+c.hi+' powt. · RIR '+c.t+' (RPE '+rpe+') · skok '+fmt(it.step)+' kg';
+    ? c.n+' '+plural(c.n,'seria','serie','serii')+': '+c.sc.join(' – ')+' powt. · RIR '+c.t+' (RPE '+rpe+')'
+    : c.n+' × '+c.lo+'–'+c.hi+' powt. · RIR '+c.t+' (RPE '+rpe+')';
   h+='<article class="card" data-id="'+esc(it.id)+'" data-w="'+w+'"><div class="thead"><h3>'+(sst?'<span class="tag ss">'+esc(sst)+'</span>':'')+esc(it.n)+(it.main?'<span class="tag">główne</span>':'')+'</h3>'+demoBtn(it)+'</div><div class="demo" hidden></div>';
   h+='<p class="target">'+esc(tgt)+'</p>';
   if(it.note)h+='<p class="note">'+esc(it.note)+'</p>';
-  h+='<p class="sugg">'+suggHtml(c)+'</p>';
+  h+='<p class="sugg">'+suggHtml(c,it,w)+'</p>';
   if(!c.sc){
     h+='<div class="fields"><label class="f kg"><span>Ciężar, kg</span><input data-f="kg" inputmode="decimal" autocomplete="off" value="'+esc(Array.isArray(lg.kg)?(lg.kg[0]||''):(lg.kg==null?'':lg.kg))+'" placeholder="'+esc(fmt(c.start))+'"></label>';
     h+='<div class="setsrow">';
@@ -396,7 +354,7 @@ function liftCard(it,w,sst){
       +'<input data-f="reps" data-i="'+j+'" inputmode="numeric" autocomplete="off" aria-label="Powtórzenia serii '+(j+1)+'" value="'+esc(lg.reps&&lg.reps[j]!=null?lg.reps[j]:'')+'" placeholder="'+c.sc[j]+'"></div>';
     h+='</div><div class="fields"><label class="f rir"><span>RIR ost. serii</span><input data-f="rir" inputmode="numeric" autocomplete="off" value="'+esc(lg.rir==null?'':lg.rir)+'" placeholder="'+c.t+'"></label></div>';
   }
-  h+='<div class="result">'+resultHtml(it,w,c.dec)+'</div></article>';
+  h+='</article>';
   return h;
 }
 function plyoCard(it,w){
@@ -421,7 +379,7 @@ function viewTrain(){
   for(var i=1;i<=W;i++)h+='<button data-act="week" data-v="'+i+'" aria-pressed="'+(i===w)+'"><b>Tydz. '+i+'</b><small>'+(weekKind(planItems(S.plan),i)||'&nbsp;')+'</small></button>';
   h+='</div>';
   var kind=weekKind(day.items,w);
-  if(kind)h+='<p class="method">'+(kind==='malejące'?'':'<b>Podwójna progresja.</b> Trzymaj ten sam ciężar i dokładaj powtórzenia. Gdy RIR wyjdzie wyższy od docelowego, strona pokaże, ile dołożyć w każdej serii: tyle powtórzeń, ile wynosi luka RIR (do górnej granicy zakresu). Jeśli jesteś już na górze zakresu, dołoży ok. 2,5% ciężaru na każdy punkt luki.')+(kind==='mieszany'?'<br>':'')+(kind==='progresja'?'':'<b>Malejące powtórzenia.</b> W każdej kolejnej serii mniej powtórzeń i więcej kilogramów (ok. +5% na serię, jeśli plan nie podaje ciężarów). Po treningu ciężar pierwszej serii rośnie o ok. 2,5% na każdy punkt RIR ponad cel (nie mniej niż jeden skok), a strona wypisze ciężary wszystkich serii.')+'</p>';
+  if(kind)h+='<p class="method">'+(kind==='malejące'?'':'<b>Progresja.</b> Ten sam ciężar we wszystkich seriach, powtórzenia w podanym zakresie.')+(kind==='mieszany'?'<br>':'')+(kind==='progresja'?'':'<b>Malejące powtórzenia.</b> W każdej kolejnej serii mniej powtórzeń i więcej kilogramów.')+' Wpisz ciężar, powtórzenia i RIR ostatniej serii. Ciężar na kolejny tydzień ustala trener po Twoich wynikach.</p>';
   h+='<div class="days" role="group" aria-label="Dzień treningowy">';
   S.plan.days.forEach(function(d,i){h+='<button data-act="day" data-v="'+i+'" aria-pressed="'+(i===di)+'">'+esc(d.name)+'</button>';});
   h+='</div>';
@@ -443,7 +401,6 @@ function viewTrain(){
 function refreshCard(card){
   var it=findItem(card.dataset.id),w=+card.dataset.w;if(!it)return;
   var c=calc(it,w);
-  card.querySelector('.result').innerHTML=resultHtml(it,w,c.dec);
   var inputs=card.querySelectorAll('input[data-f="kg"]');
   for(var i=0;i<inputs.length;i++){var idx=inputs[i].dataset.i===undefined?0:+inputs[i].dataset.i;inputs[i].placeholder=fmt(c.ph[idx]);}
 }
@@ -473,7 +430,7 @@ function viewMax(){
   S.maxes.forEach(function(m){h+=maxRow(m);});
   h+='</div>'+(CLIENT?'':maxAddHtml())+'</section>';
   h+='<section class="panel"><h2>Ciężary startowe</h2><div class="tablewrap"><table><thead><tr><th>Ćwiczenie</th><th>Maks</th><th>Ciężar serii 1</th></tr></thead><tbody id="startBody">'+startRowsHtml()+'</tbody></table></div>'
-  +'<p class="muted">W pozostałych tygodniach ciężar wynika z decyzji po poprzednim tygodniu. RIR to powtórzenia w zapasie, RPE = 10 − RIR. Ćwiczenia bez maksa i bez podanego ciężaru dobierz na wyczucie w pierwszym tygodniu.</p></section>';
+  +'<p class="muted">Ciężar na pozostałe tygodnie ustala trener po Twoich wynikach. RIR to powtórzenia w zapasie, RPE = 10 − RIR. Ćwiczenia bez maksa i bez podanego ciężaru dobierz na wyczucie w pierwszym tygodniu.</p></section>';
   if(!ctxEntry()&&!CLIENT)h+='<section class="panel"><h2>Dane</h2><p class="muted">Wpisy z treningów są zapisane w tej przeglądarce, na tym urządzeniu.</p><div><button class="btn danger" data-act="clearlogs">'+(confirmKey==='clearlogs'?'Na pewno? Usuń wszystkie wpisy':'Wyczyść wpisy z treningów')+'</button></div></section>';
   return h;
 }
@@ -685,7 +642,7 @@ function importPanelC(){
   return h+'</section>';
 }
 function viewJoin(){
-  return '<section class="panel"><h2>Twój plan treningowy</h2><p class="muted">Tu wczytasz plan od trenera, wpisujesz ciężary, powtórzenia i RIR po każdej serii oraz swoje maksy. Strona sama podpowiada, ile dołożyć w kolejnym tygodniu. Wyniki wysyłasz trenerowi jednym kodem. Wszystko zapisuje się w tej przeglądarce.</p></section>'+importPanelC();
+  return '<section class="panel"><h2>Twój plan treningowy</h2><p class="muted">Tu wczytasz plan od trenera, wpisujesz ciężary, powtórzenia i RIR po każdej serii oraz swoje maksy. Ciężar na kolejny tydzień ustala trener po Twoich wynikach. Wyniki wysyłasz trenerowi jednym kodem. Wszystko zapisuje się w tej przeglądarce.</p></section>'+importPanelC();
 }
 function hasv(v){if(Array.isArray(v))return v.some(function(x){return x!=null&&x!=='';});return v!=null&&v!=='';}
 function resRows(){

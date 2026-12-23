@@ -239,7 +239,8 @@ function defMaxes(r){r=r||{};return [{id:'sq',name:'Przysiad',w:r.sq==null?100:r
 function cloneDay(d){var c=clone(d);c.items=(c.items||[]).map(function(it){it.id=uid();return it;});return c;}
 function defPlans(){return DEFAULT_PLAN.days.map(function(d){var c=cloneDay(d);c.id=uid();return migCont(c);});}
 function fresh(){var p=migPlan(clone(DEFAULT_PLAN));return {plan:p,maxes:defMaxes(),lib:defLib(),plans:defPlans(),others:[],joined:false,cl:null,logs:{},done:{},ui:{tab:'train',week:1,day:0}};}
-function load(){try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.plan&&o.plan.days){if(!Array.isArray(o.maxes))o.maxes=defMaxes(o.rm);if(!Array.isArray(o.lib))o.lib=defLib();if(!Array.isArray(o.plans))o.plans=defPlans();if(!Array.isArray(o.others))o.others=[];if(o.joined===undefined)o.joined=!CLIENT;if(o.plan.name==='Blok 4 tygodnie: siła i plyometria')o.plan.name='Mój plan';migPlan(o.plan);o.plans.forEach(migCont);o.others.forEach(function(x){migPlan(x.plan);});o.logs=o.logs||{};o.done=o.done||{};o.ui=o.ui||{tab:'train',week:1,day:0};o.ui.ctx='me';return o;}}}catch(e){}return fresh();}
+function normState(o){if(!Array.isArray(o.maxes))o.maxes=defMaxes(o.rm);if(!Array.isArray(o.lib))o.lib=defLib();if(!Array.isArray(o.plans))o.plans=defPlans();if(!Array.isArray(o.others))o.others=[];if(o.joined===undefined)o.joined=!CLIENT;if(o.plan.name==='Blok 4 tygodnie: siła i plyometria')o.plan.name='Mój plan';migPlan(o.plan);o.plans.forEach(migCont);o.others.forEach(function(x){migPlan(x.plan);});o.logs=o.logs||{};o.done=o.done||{};o.ui=o.ui||{tab:'train',week:1,day:0};o.ui.ctx='me';return o;}
+function load(){try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.plan&&o.plan.days)return normState(o);}}catch(e){}return fresh();}
 var S=load();
 function ctxEntry(){var c=S.ui&&S.ui.ctx;if(!c||c==='me')return null;return S.others.filter(function(x){return x.id===c;})[0]||null;}
 function setCtx(id){
@@ -250,7 +251,7 @@ function setCtx(id){
 }
 function setDayUi(i){if(!ctxEntry())S.ui.day=i;}
 function emptyMaxes(){return [{id:'sq',name:'Przysiad',w:null,r:1},{id:'dl',name:'Martwy ciąg',w:null,r:1},{id:'bn',name:'Ławka płaska',w:null,r:1}];}
-function save(){try{var out={},k;for(k in S)out[k]=S[k];var e=ctxEntry();if(e&&S.mine){e.plan=S.plan;e.maxes=S.maxes;out.plan=S.mine.plan;out.maxes=S.mine.maxes;}delete out.mine;out.ui=JSON.parse(JSON.stringify(S.ui));out.ui.ctx='me';localStorage.setItem(KEY,JSON.stringify(out));}catch(ce){}}
+function save(){try{var out={},k;for(k in S)out[k]=S[k];var e=ctxEntry();if(e&&S.mine){e.plan=S.plan;e.maxes=S.maxes;out.plan=S.mine.plan;out.maxes=S.mine.maxes;}delete out.mine;out.at=S.at=Date.now();out.ui=JSON.parse(JSON.stringify(S.ui));out.ui.ctx='me';var js=JSON.stringify(out),lsOk=false;try{localStorage.setItem(KEY,js);lsOk=localStorage.getItem(KEY)===js;}catch(le){}keepSave(js,lsOk);}catch(ce){}}
 
 /* ---------- tygodnie: każde ćwiczenie ma w wk[] osobne ustawienia na każdy tydzień ---------- */
 /* siłowe: {m:'p' progresja | 'd' malejące, n serie, lo, hi, rir, pct, kg, s:[{r,kg}] serie malejące}; plyo: {n inna nazwa, sets, reps} */
@@ -590,6 +591,81 @@ function planMsgHtml(){return planMsg.t?'<p class="msg '+planMsg.k+'">'+esc(plan
 function viewPlans(){return '';}
 function viewPlanDetail(p){return '';}
 
+/* ---------- trwały zapis u podopiecznego ----------
+   localStorage + kopia w IndexedDB; gdy przeglądarka blokuje oba, window.name przetrwa przynajmniej odświeżenie karty. Plan może też przyjść w linku (#PLAN2:…). */
+var keep={ls:true,idb:null,ok:null,touched:false};
+function idbOpen(){return new Promise(function(res,rej){var r=indexedDB.open('plan-silowy',1);r.onupgradeneeded=function(){r.result.createObjectStore('s');};r.onsuccess=function(){res(r.result);};r.onerror=r.onblocked=function(){rej(r.error);};});}
+function idbDo(mode,fn){return idbOpen().then(function(db){return new Promise(function(res,rej){var tx=db.transaction('s',mode),rq=fn(tx.objectStore('s'));tx.oncomplete=function(){db.close();res(rq.result);};tx.onerror=tx.onabort=function(){db.close();rej(tx.error);};});});}
+function keepSave(json,lsOk){
+  keep.ls=lsOk;
+  if(!S.joined)return;
+  if(!lsOk){try{window.name='PLANS:'+json;}catch(e){}}
+  try{idbDo('readwrite',function(s){return s.put(json,KEY);}).then(function(){keep.idb=true;keepSt();},function(){keep.idb=false;keepSt();});}catch(e){keep.idb=false;}
+  keepSt();
+}
+function inApp(){return /FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|TikTok|Snapchat/i.test(navigator.userAgent||'');}
+function keepHtml(){
+  if(!S.joined)return '';
+  if(!keep.ls&&!keep.idb)return '<p class="msg err">Ta przeglądarka nie zapisuje danych na stałe. Po zamknięciu karty wpisy zginą. Otwórz ten link w Chrome lub Safari, poza trybem prywatnym.</p>';
+  return '<p class="note">Wpisy zapisują się same na tym urządzeniu.'+(inApp()?' <b>Jesteś w przeglądarce wbudowanej w komunikator.</b> Otwórz ten link w Chrome lub Safari, bo wpisy stąd nie będą tam widoczne.':'')+'</p>';
+}
+function keepSt(){var e=document.getElementById('keepst');if(e){var h=keepHtml();if(e.innerHTML!==h)e.innerHTML=h;}}
+function adopt(json){
+  try{var o=JSON.parse(json);if(!o||!o.joined||!o.plan||!o.plan.days)return false;S=normState(o);return true;}catch(e){return false;}
+}
+/* maksy podopiecznego są jego: nowy plan dodaje brakujące, ale nie zmienia już wpisanych */
+function mergeMaxes(list){return list.map(function(m){var o=maxById(m.id);return o&&o.w!=null?{id:m.id,name:m.name,w:o.w,r:o.r}:m;});}
+function codeHash(s){var a=5381;for(var i=0;i<s.length;i++)a=(a*33^s.charCodeAt(i))>>>0;return a.toString(36)+'.'+s.length;}
+function decPlan(ic){
+  var o=b64dec(ic,ic.indexOf('PLAN2:')===0?'PLAN2:':'PLAN1:'),im=normMaxes(o.maxes);
+  if(!im.length&&o.rm&&typeof o.rm==='object')im=normMaxes([{id:'sq',name:'Przysiad',w:o.rm.sq,r:1},{id:'dl',name:'Martwy ciąg',w:o.rm.dl,r:1},{id:'bn',name:'Ławka płaska',w:o.rm.bw,r:o.rm.br}]);
+  return {code:codeHash(ic),cl:(o.cl&&/^[A-Za-z0-9_-]{1,24}$/.test(String(o.cl.id)))?{id:String(o.cl.id)}:null,plan:normPlan(o.plan,im.map(function(m){return m.id;}).concat(S.maxes.map(function(m){return m.id;}))),maxes:im};
+}
+function applyPlan(p){
+  if(p.maxes.length)S.maxes=S.joined?mergeMaxes(p.maxes):p.maxes;
+  S.plan=p.plan;S.cl=p.cl;S.joined=true;S.codes=(S.codes||[]).filter(function(c){return c!==p.code;}).concat(p.code).slice(-40);
+  S.ui.tab='train';S.ui.day=Math.min(S.ui.day||0,S.plan.days.length-1);
+}
+/* przywracanie wpisów z kodu wyników (WYN1:) */
+function restoreRes(code){
+  var o=b64dec(code,'WYN1:'),n=0,by={};
+  S.plan.days.forEach(function(d){d.items.forEach(function(it){by[it.id]=it;var k=(it.type==='plyo'?'p':'l')+'|'+d.name+'|'+it.n;if(!by[k])by[k]=it;});});
+  function c(v){return Array.isArray(v)?v.slice(0,10).map(function(x){return x==null?'':str(x,8);}):(v==null?undefined:str(v,8));}
+  (Array.isArray(o.rows)?o.rows:[]).slice(0,2000).forEach(function(r){
+    if(!r||typeof r!=='object')return;
+    var it=(r.i&&by[r.i])||by[(r.t==='p'?'p':'l')+'|'+r.d+'|'+r.n],w=Math.round(num(r.w));if(!it||!(w>=1&&w<=MAXW))return;
+    var k=w+'|'+it.id;
+    if(r.t==='p'){if(!S.done[k]){S.done[k]=true;n++;}}
+    else{var g=S.logs[k];if(!(g&&(hasv(g.kg)||hasv(g.reps)||hasv(g.rir)))){S.logs[k]={kg:c(r.kg),reps:Array.isArray(r.reps)?c(r.reps):[],rir:c(r.rir)};n++;}}
+  });
+  normMaxes(o.maxes).forEach(function(m){var e=maxById(m.id);if(e&&e.w==null&&m.w!=null){e.w=m.w;e.r=m.r;n++;}});
+  return n;
+}
+function fromLink(){
+  var h=location.hash.slice(1);try{h=decodeURIComponent(h);}catch(e){}
+  if(!/^PLAN[12]:/.test(h))return;
+  if((S.codes||[]).indexOf(codeHash(h))>=0)return;
+  try{
+    var p=decPlan(h);
+    if(S.joined&&S.cl&&p.cl&&S.cl.id!==p.cl.id){pending=p;S.ui.tab='send';shareMsg={t:'Ten link zawiera plan innej osoby. Wczytaj go tylko, jeśli jest dla Ciebie.',k:'err'};render();return;}
+    applyPlan(p);save();render();
+  }catch(e){shareMsg={t:'Link do planu jest uszkodzony lub ucięty. Poproś trenera o nowy albo wklej kod.',k:'err'};if(S.joined)S.ui.tab='send';render();}
+}
+function clientStart(){
+  var fin=false;
+  function done(json){
+    if(fin)return;fin=true;
+    if(json&&!keep.touched){try{var o=JSON.parse(json);if(o.joined&&(!S.joined||(o.at||0)>(S.at||0))&&adopt(json))render();}catch(e){}}
+    if(!S.joined&&String(window.name).indexOf('PLANS:')===0&&adopt(window.name.slice(6)))render();
+    fromLink();
+    if(S.joined){save();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});}catch(e){}}
+  }
+  setTimeout(function(){done(null);},2000);
+  try{idbDo('readonly',function(s){return s.get(KEY);}).then(done,function(){keep.idb=false;done(null);});}catch(e){keep.idb=false;done(null);}
+  window.addEventListener('hashchange',fromLink);
+}
+document.addEventListener('input',function(){keep.touched=true;},true);
+
 /* ---------- tryb podopiecznego ---------- */
 function renderClient(){
   var tabs=S.joined?[['train','Trening'],['max','Maksy'],['send','Wyślij wyniki']]:[];
@@ -599,10 +675,10 @@ function renderClient(){
   $('#tabs').style.display=tabs.length?'flex':'none';
   $('#tabs').innerHTML=tabs.map(function(t){return '<button role="tab" data-act="tab" data-v="'+t[0]+'" aria-selected="'+(S.ui.tab===t[0])+'">'+t[1]+'</button>';}).join('');
   var v={join:viewJoin,train:viewTrain,max:viewMax,send:viewSend}[S.ui.tab]||viewTrain;
-  $('#view').innerHTML=v();
+  $('#view').innerHTML='<div id="keepst">'+keepHtml()+'</div>'+v();
 }
 function importPanelC(){
-  var h='<section class="panel share"><h2>'+(S.joined?'Wczytaj zaktualizowany plan':'Wczytaj swój plan')+'</h2><p>Wklej kod planu od trenera (zaczyna się od „PLAN2:” lub „PLAN1:”). Zanim cokolwiek zmienię, zobaczysz podsumowanie.</p>'
+  var h='<section class="panel share"><h2>'+(S.joined?'Wczytaj zaktualizowany plan':'Wczytaj swój plan')+'</h2><p>Wklej link lub kod planu od trenera. Zanim cokolwiek zmienię, zobaczysz podsumowanie.'+(S.joined?' Możesz tu też wkleić swój kod wyników („WYN1:”), żeby przywrócić utracone wpisy.':'')+'</p>'
   +'<textarea id="importCode" placeholder="PLAN2:…" aria-label="Wklej kod planu"></textarea><div class="row"><button class="btn" data-act="import">Sprawdź kod</button></div>';
   if(pending)h+='<p class="msg ok">Plan „'+esc(pending.plan.name)+'”: '+pending.plan.days.length+' dni, '+pending.plan.days.reduce(function(a,d){return a+d.items.length;},0)+' ćwiczeń.'+(S.joined?' Twoje dotychczasowe wpisy zostają.':'')+'</p><div class="row"><button class="btn primary" data-act="applyimport">Wczytaj plan</button><button class="btn" data-act="cancelimport">Anuluj</button></div>';
   if(shareMsg.t)h+='<p class="msg '+shareMsg.k+'">'+esc(shareMsg.t)+'</p>';
@@ -615,8 +691,8 @@ function hasv(v){if(Array.isArray(v))return v.some(function(x){return x!=null&&x
 function resRows(){
   var rows=[];
   S.plan.days.forEach(function(d){d.items.forEach(function(it){for(var w=1;w<=S.plan.weeks;w++){var k=w+'|'+it.id;
-    if(it.type==='plyo'){if(S.done[k])rows.push({d:d.name,n:it.n,t:'p',w:w});}
-    else{var lg=S.logs[k];if(lg&&(hasv(lg.kg)||hasv(lg.reps)||hasv(lg.rir)))rows.push({d:d.name,n:it.n,t:'l',w:w,kg:lg.kg,reps:lg.reps,rir:lg.rir});}
+    if(it.type==='plyo'){if(S.done[k])rows.push({i:it.id,d:d.name,n:it.n,t:'p',w:w});}
+    else{var lg=S.logs[k];if(lg&&(hasv(lg.kg)||hasv(lg.reps)||hasv(lg.rir)))rows.push({i:it.id,d:d.name,n:it.n,t:'l',w:w,kg:lg.kg,reps:lg.reps,rir:lg.rir});}
   }});});
   return rows;
 }
@@ -814,11 +890,15 @@ document.addEventListener('click',function(e){
   if(a==='copycode'){copyText($('#shareCode').value,b,$('#shareCode'));return;}
   if(a==='copytxt'){copyText($('#txtOut').value,b,$('#txtOut'));return;}
   if(a==='import'){
-    try{var ic=$('#importCode').value.trim(),o=b64dec(ic,ic.indexOf('PLAN2:')===0?'PLAN2:':'PLAN1:'),im=normMaxes(o.maxes);if(!im.length&&o.rm&&typeof o.rm==='object')im=normMaxes([{id:'sq',name:'Przysiad',w:o.rm.sq,r:1},{id:'dl',name:'Martwy ciąg',w:o.rm.dl,r:1},{id:'bn',name:'Ławka płaska',w:o.rm.bw,r:o.rm.br}]);pending={cl:(o.cl&&/^[A-Za-z0-9_-]{1,24}$/.test(String(o.cl.id)))?{id:String(o.cl.id)}:null,plan:normPlan(o.plan,im.map(function(m){return m.id;}).concat(S.maxes.map(function(m){return m.id;}))),maxes:im};shareMsg={t:'',k:''};}
+    try{
+      var ic=$('#importCode').value.trim(),lm=ic.match(/#(PLAN[12]:\S+)/);if(lm)ic=lm[1];
+      if(ic.indexOf('WYN1:')===0&&S.joined){var rn=restoreRes(ic);pending=null;save();shareMsg={t:rn?'Przywrócono '+rn+' '+plural(rn,'wpis','wpisy','wpisów')+' z kodu wyników.':'Nie było czego przywracać: wszystkie wpisy z tego kodu już tu są albo nie pasują do planu.',k:'ok'};render();return;}
+      pending=decPlan(ic);shareMsg={t:'',k:''};
+    }
     catch(err){pending=null;shareMsg={t:'Nie udało się odczytać kodu. Skopiuj go w całości, razem z początkiem „PLAN”.',k:'err'};}
     render();return;
   }
-  if(a==='applyimport'&&pending&&CLIENT){S.plan=pending.plan;if(pending.maxes.length)S.maxes=pending.maxes;S.cl=pending.cl;S.joined=true;S.ui.tab='train';S.ui.day=0;pending=null;shareMsg={t:'',k:''};save();render();window.scrollTo(0,0);return;}
+  if(a==='applyimport'&&pending&&CLIENT){applyPlan(pending);pending=null;shareMsg={t:'',k:''};save();render();window.scrollTo(0,0);return;}
   if(a==='applyimport'&&pending){S.plan=pending.plan;pending.maxes.forEach(function(m){var ex=maxById(m.id);if(!ex)S.maxes.push(m);else if(m.w!=null){ex.w=m.w;ex.r=m.r;}});if(!ctxEntry()){S.logs={};S.done={};S.ui.day=0;S.ui.week=1;}pending=null;shareMsg={t:ctxEntry()?'Plan wczytany do planu tej osoby.':'Plan wczytany. Znajdziesz go w zakładce Trening.',k:'ok'};save();render();return;}
   if(a==='cancelimport'){pending=null;shareMsg={t:'',k:''};render();return;}
 });
@@ -870,7 +950,7 @@ document.addEventListener('input',function(e){
 });
 document.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='libfile'&&t.files&&t.files.length){uploadFiles(t.files);t.value='';}});
 render();
-initCloud();
+clientStart();
 })();
 </script>
 

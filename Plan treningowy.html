@@ -570,14 +570,14 @@ function normItem(it,seen,W){
   function kg(v){v=num(v);return v==null?null:clamp(v,0,1000,0);}
   var o,wk=it.wk.slice(0,MAXW);
   if(it.type==='rehab'){
-    o={type:'rehab',mob:!!it.mob,id:nid,n:str(it.n,80)||'Ćwiczenie',side:!!it.side,lib:libId(it.lib),note:str(it.note,160)};
+    o={type:'rehab',mob:!!it.mob,id:nid,n:str(it.n,120)||'Ćwiczenie',side:!!it.side,lib:libId(it.lib),note:str(it.note,160)};
     o.wk=wk.map(function(c){c=c||{};var s=c.u==='s';return {u:s?'s':'r',sets:int(c.sets,1,10,3),v:int(c.v,1,s?3600:200,s?30:10),rir:num(c.rir)==null?null:int(c.rir,0,9,2),rpe:num(c.rpe)==null?null:int(c.rpe,1,10,5)};});
   }else if(it.type==='plyo'){
-    o={type:'plyo',id:nid,n:str(it.n,80)||'Plyometria',side:!!it.side,unit:UNITS[it.unit]?it.unit:'powt',lib:libId(it.lib),note:str(it.note,160)};
-    o.wk=wk.map(function(c){c=c||{};return {n:str(c.n,80),sets:int(c.sets,1,10,3),reps:int(c.reps,1,60,5)};});
+    o={type:'plyo',id:nid,n:str(it.n,120)||'Plyometria',side:!!it.side,unit:UNITS[it.unit]?it.unit:'powt',lib:libId(it.lib),note:str(it.note,160)};
+    o.wk=wk.map(function(c){c=c||{};return {n:str(c.n,120),sets:int(c.sets,1,10,3),reps:int(c.reps,1,60,5)};});
   }else{
     var lf=ALLOWED.indexOf(it.lift)>=0?it.lift:'';
-    o={type:'lift',id:nid,n:str(it.n,80)||'Ćwiczenie',step:clamp(it.step,0.25,25,2.5),main:!!it.main,lift:lf,lib:libId(it.lib),ss:(/^[A-D]$/.test(String(it.ss))?String(it.ss):''),note:str(it.note,160)};
+    o={type:'lift',id:nid,n:str(it.n,120)||'Ćwiczenie',step:clamp(it.step,0.25,25,2.5),main:!!it.main,lift:lf,lib:libId(it.lib),ss:(/^[A-D]$/.test(String(it.ss))?String(it.ss):''),note:str(it.note,160)};
     o.wk=wk.map(function(c){
       if(Array.isArray(c))c={m:c[0],n:c[1],lo:c[2],hi:c[3],rir:c[4],pct:c[5],kg:c[6],s:Array.isArray(c[7])?c[7].map(function(x){x=x||[];return {r:x[0],kg:x[1]};}):null};
       c=c||{};var lo=int(c.lo,1,100,8);
@@ -625,7 +625,7 @@ function normEntry(e){
     if((m.k==='img'||m.k==='vid')&&/^[0-9a-f]{32}$/.test(String(m.id)))return {k:m.k,id:String(m.id),t:t};
     return null;
   }).filter(Boolean);
-  return {id:id,name:str(e.name,80)||'Ćwiczenie',group:GROUPS.indexOf(e.group)>=0?e.group:'Inne',cues:str(e.cues,2000),media:media};
+  return {id:id,name:str(e.name,120)||'Ćwiczenie',group:GROUPS.indexOf(e.group)>=0?e.group:'Inne',cues:str(e.cues,2000),media:media};
 }
 function busyEditing(){var a=document.activeElement;return !!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));}
 function pushLib(){}

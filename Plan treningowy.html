@@ -8,7 +8,7 @@
 :root{
   --bg:#f0f2f3; --surface:#ffffff; --surface2:#e6eaec; --fg:#14181b; --muted:#59646b; --line:#d3d9dd;
   --accent:#1c4ed8; --accent-fg:#ffffff; --accent-soft:#e3eafc;
-  --plyo:#b93c0b; --plyo-soft:#fcece1; --rehab:#0f766e; --rehab-soft:#def2ef; --mob:#7c3aad; --mob-soft:#f1e6f9;
+  --plyo:#b93c0b; --plyo-soft:#fcece1; --rehab:#0f766e; --rehab-soft:#def2ef; --mob:#7c3aad; --mob-soft:#f1e6f9; --cardio:#4d7c0f; --cardio-soft:#edf5da;
   --good:#15803d; --good-soft:#def3e5; --warn:#a15c07; --warn-soft:#fbefd5; --bad:#b4232a; --bad-soft:#fbe4e4;
   --input:#ffffff;
   --font-head:'Barlow Condensed','Arial Narrow',Arial,sans-serif;
@@ -18,7 +18,7 @@
   :root:not([data-theme="light"]){
     --bg:#0e1215; --surface:#161b1f; --surface2:#1e252a; --fg:#e9eef1; --muted:#9aa6ad; --line:#2a343a;
     --accent:#7ea0ff; --accent-fg:#0a1020; --accent-soft:#1a2750;
-    --plyo:#ff9a5c; --plyo-soft:#2e1c10; --rehab:#5eead4; --rehab-soft:#10302d; --mob:#d8a8f5; --mob-soft:#2b1a38;
+    --plyo:#ff9a5c; --plyo-soft:#2e1c10; --rehab:#5eead4; --rehab-soft:#10302d; --mob:#d8a8f5; --mob-soft:#2b1a38; --cardio:#bef264; --cardio-soft:#20290f;
     --good:#4ade80; --good-soft:#12301d; --warn:#fbbf24; --warn-soft:#33270c; --bad:#f87171; --bad-soft:#3a1517;
     --input:#0e1215; color-scheme:dark;
   }
@@ -26,7 +26,7 @@
 :root[data-theme="dark"]{
   --bg:#0e1215; --surface:#161b1f; --surface2:#1e252a; --fg:#e9eef1; --muted:#9aa6ad; --line:#2a343a;
   --accent:#7ea0ff; --accent-fg:#0a1020; --accent-soft:#1a2750;
-  --plyo:#ff9a5c; --plyo-soft:#2e1c10; --rehab:#5eead4; --rehab-soft:#10302d; --mob:#d8a8f5; --mob-soft:#2b1a38;
+  --plyo:#ff9a5c; --plyo-soft:#2e1c10; --rehab:#5eead4; --rehab-soft:#10302d; --mob:#d8a8f5; --mob-soft:#2b1a38; --cardio:#bef264; --cardio-soft:#20290f;
   --good:#4ade80; --good-soft:#12301d; --warn:#fbbf24; --warn-soft:#33270c; --bad:#f87171; --bad-soft:#3a1517;
   --input:#0e1215; color-scheme:dark;
 }
@@ -116,6 +116,9 @@ input{font-variant-numeric:tabular-nums}
 .plyo .vol{font-family:var(--font-head);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
 .plyo .vol small{font-family:var(--font-body);font-size:13px;font-weight:400;color:var(--muted);margin-left:6px}
 .plyo.done .pbody{opacity:.55}
+.card.cardio,.edrow.cardio{--plyo:var(--cardio);--plyo-soft:var(--cardio-soft)}
+.card.cardio .tag{color:var(--cardio);background:var(--surface)}.card.cardio .pbody{flex:1;opacity:1}.card.cardio.done :is(.thead,.vol,.note){opacity:.6}.cardio .f.kg{width:150px;margin-top:6px}
+.card.cardio::before{-webkit-mask-size:240px 146px;mask-size:240px 146px;--deco:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='146' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(186 36)'%3E%3Ccircle cx='-20' cy='10' r='15'/%3E%3Ccircle cx='20' cy='10' r='15'/%3E%3Cpath d='M-20 10L-9-11H12L0 10ZM0 10L-11-17M-16-17H-6M20 10L10-18H18'/%3E%3C/g%3E%3Cg transform='translate(74 38) scale(.9)'%3E%3Cpath d='M-34 0H-16L-9-18L3 18L11 0H34' stroke-width='5'/%3E%3C/g%3E%3Cg transform='translate(190 110) rotate(18) scale(.95)'%3E%3Ccircle r='20' fill='%23000' fill-opacity='.35'/%3E%3Cpath d='M-20 0H20M0-20V20M-14-14Q-3 0-14 14M14-14Q3 0 14 14'/%3E%3C/g%3E%3Cg transform='translate(76 108) rotate(-6) scale(.85)'%3E%3Ccircle cx='-20' cy='10' r='15'/%3E%3Ccircle cx='20' cy='10' r='15'/%3E%3Cpath d='M-20 10L-9-11H12L0 10ZM0 10L-11-17M-16-17H-6M20 10L10-18H18'/%3E%3C/g%3E%3C/svg%3E")}
 .mob{--rehab:var(--mob);--rehab-soft:var(--mob-soft)}
 .card.rehab{background:var(--rehab-soft);border-color:transparent}
 .card.rehab h3{color:var(--rehab)}.card.rehab .tag{color:var(--rehab);background:var(--surface)}
@@ -277,13 +280,18 @@ function sizeS(c){
 function nextWeekOf(c){var x=clone(c);if('m' in x){x.kg=null;x.pct=null;if(x.s)x.s.forEach(function(s){s.kg=null;});}return x;}
 function fitItem(it,W){while(it.wk.length<W)it.wk.push(nextWeekOf(it.wk[it.wk.length-1]));it.wk.length=W;return it;}
 /* rehabilitacja: {u:'r' powtórzenia | 's' czas w sekundach, sets, v wartość, rir, rpe („jak bardzo wymagające?” 1–10)}; rir i rpe mogą być puste */
-var RGROUP='Ćwiczenia rehabilitacyjne';
+var RGROUP='Ćwiczenia rehabilitacyjne',CGROUP='Wydolność';
 /* rozciąganie i mobilność: ten sam typ co rehabilitacja, z flagą mob i bez RIR */
 var MGROUP='Rozciąganie i mobilność';
+/* wydolność: {u:'t' czas w minutach | 'd' dystans w km | 'c' samo odhaczenie, v wartość} */
+function cardioWk(u){u=u||'t';return {u:u,v:u==='d'?5:30};}
+function cardioVal(u,v){var x=num(v);if(x==null)return '–';if(u==='d')return fmt(x)+' km';x=Math.round(x);return x<60?x+' min':Math.floor(x/60)+' h'+(x%60?' '+x%60+' min':'');}
+function cardioGoal(it,w){var c=cfg(it,w);return c.u==='c'?'':cardioVal(c.u,c.v);}
 function kindTag(it){return it?'<span class="tag">'+(it.mob?'mobilność':'rehabilitacja')+'</span>':'';}
 function rehabWk(){return {u:'r',sets:3,v:10,rir:null,rpe:null};}
 function newItem(e,W){
   if(e.group===MGROUP)return fitItem({type:'rehab',mob:true,id:uid(),n:e.name,side:false,lib:e.id||'',note:'',wk:[{u:'s',sets:3,v:30,rir:null,rpe:null}]},W);
+  if(e.group===CGROUP)return fitItem({type:'cardio',id:uid(),n:e.name,lib:e.id||'',note:'',wk:[cardioWk()]},W);
   if(e.group===RGROUP)return fitItem({type:'rehab',id:uid(),n:e.name,side:false,lib:e.id||'',note:'',wk:[rehabWk()]},W);
   var plyo=e.group==='Plyometria',it=plyo?{type:'plyo',id:uid(),n:e.name,side:false,unit:'powt',lib:e.id||'',note:'',wk:[{n:'',sets:3,reps:5}]}
     :{type:'lift',id:uid(),n:e.name,step:2.5,main:false,lift:'',lib:e.id||'',note:'',wk:[{m:'p',n:3,lo:8,hi:12,rir:2,pct:null,kg:null,s:null}]};
@@ -292,6 +300,7 @@ function newItem(e,W){
 function migItem(it){
   if(Array.isArray(it.wk)&&it.wk.length)return it;
   if(it.type==='rehab'){it.wk=[rehabWk()];return it;}
+  if(it.type==='cardio'){it.wk=[cardioWk()];return it;}
   if(it.type==='plyo'){
     it.wk=[1,2,3,4].map(function(w){var b=w>2;return {n:(b&&it.nB)||'',sets:(b&&it.setsB)||it.sets,reps:(b&&it.repsB)||it.reps};});
     delete it.nB;delete it.sets;delete it.setsB;delete it.reps;delete it.repsB;return it;
@@ -399,6 +408,13 @@ function rehabCard(it,w){
   for(var q=1;q<=10;q++)h+='<option value="'+q+'"'+(String(lg.rpe)===String(q)?' selected':'')+'>'+q+' – '+HARD[q]+'</option>';
   return h+'</select></label></div><div><button class="btn sm" data-act="rfill">Wykonane zgodnie z planem</button></div></article>';
 }
+function cardioCard(it,w){
+  var c=cfg(it,w),k=w+'|'+it.id,done=!!S.done[k],lg=S.logs[k]||{},goal=cardioGoal(it,w);
+  return '<article class="card plyo cardio'+(done?' done':'')+'" data-pid="'+esc(it.id)+'" data-w="'+w+'"><input type="checkbox" data-pchk="1" aria-label="Zrobione: '+esc(it.n)+'"'+(done?' checked':'')+'>'
+    +'<div class="pbody"><div class="thead"><h3>'+esc(it.n)+'<span class="tag">wydolność</span></h3>'+demoBtn(it)+'</div><div class="demo" hidden></div>'+(goal?'<div class="vol">'+esc(goal)+'</div>':'')
+    +(it.note?'<p class="note">'+esc(it.note)+'</p>':'')
+    +(c.u==='c'?'':'<label class="f kg"><span>Wykonane, '+(c.u==='d'?'km':'min')+'</span><input data-cv="1" inputmode="'+(c.u==='d'?'decimal':'numeric')+'" autocomplete="off" value="'+esc(lg.reps&&lg.reps[0]!=null?lg.reps[0]:'')+'" placeholder="'+esc(fmt(c.v))+'"></label>')+'</div></article>';
+}
 function ssBlock(mem,letter,w){
   var gs=mem.map(function(x){var e=libOf(x);return e?e.group:'';}).filter(Boolean);
   var same=gs.length===mem.length&&gs.every(function(g){return g===gs[0];});
@@ -428,7 +444,7 @@ function viewTrain(){
       var mem=day.items.filter(function(x){return x.type==='lift'&&x.ss===it.ss;});
       if(mem.length>1){mem.forEach(function(x){shown[x.id]=1;});h+=ssBlock(mem,it.ss,w);return;}
     }
-    h+=it.type==='plyo'?plyoCard(it,w):it.type==='rehab'?rehabCard(it,w):liftCard(it,w);
+    h+=it.type==='plyo'?plyoCard(it,w):it.type==='cardio'?cardioCard(it,w):it.type==='rehab'?rehabCard(it,w):liftCard(it,w);
   });
   if(!day.items.length)h+='<p class="muted">Ten dzień nie ma jeszcze ćwiczeń.</p>';
   h+='<p class="note">Przerwy: plyometria 60–120 s, ćwiczenie główne 2–3 min, akcesoria 60–90 s, superseria 90–120 s po parze. Kończ serię plyometryczną, gdy spada wysokość lub szybkość.</p>';
@@ -520,6 +536,7 @@ function maxUnpack(a){return (a||[]).map(function(m){return {id:m[0],name:m[1],w
 function encPlan(plan,maxes,cl){
   var ip=idPack();
   return zenc([plan.name,plan.weeks,cl||0,maxPack(maxes),plan.days.map(function(d){return [d.name,d.sub||0].concat(d.items.map(function(it){
+    if(it.type==='cardio')return trim0([2,ip(it.id),it.n,wkPack(it.wk,function(c){return c.u==='t'?[1,1,c.v*60]:c.u==='d'?[0,1,c.v,0,0,1]:[0,1,1,0,0,2];}),4,it.lib||0,it.note||0]);
     if(it.type==='rehab')return trim0([2,ip(it.id),it.n,wkPack(it.wk,function(c){return trim0([c.u==='s'?1:0,c.sets,c.v,c.rir==null?0:c.rir+1,c.rpe||0]);}),(it.side?1:0)+(it.mob?2:0),it.lib||0,it.note||0]);
     var l=it.type==='lift',id=ip(it.id);
     var wk=wkPack(it.wk,l?function(c){return trim0([c.m==='d'?[].concat.apply([],c.s.map(function(s){return [s.r,s.kg];})):0,c.n,c.lo,c.hi,c.rir,c.pct,c.kg]);}:function(c){return trim0([c.sets,c.reps,c.n||0]);});
@@ -530,6 +547,7 @@ function decPlan3(code){
   var a=zdec(code,'PLAN3:'),ip=idUnpack(),W=a[1];
   return {plan:{name:a[0],weeks:W,days:a[4].map(function(d){return {name:d[0],sub:d[1]||'',items:d.slice(2).map(function(x){
     var id=ip(x[1]),wk=wkUnpack(x[3],W);
+    if(x[0]===2&&x[4]&4)return {type:'cardio',id:id,n:x[2],lib:x[5]||'',note:x[6]||'',wk:wk.map(function(c){return c[5]===2?{u:'c',v:30}:c[5]===1?{u:'d',v:c[2]}:{u:'t',v:c[2]/60};})};
     if(x[0]===2)return {type:'rehab',id:id,n:x[2],side:!!(x[4]&1),mob:!!(x[4]&2),lib:x[5]||'',note:x[6]||'',wk:wk.map(function(c){return {u:c[0]?'s':'r',sets:c[1],v:c[2],rir:c[3]?c[3]-1:null,rpe:c[4]||null};})};
     if(!x[0])return {type:'plyo',id:id,n:x[2],wk:wk.map(function(c){return {sets:c[0],reps:c[1],n:c[2]||''};}),unit:x[4],side:!!x[5],lib:x[6]||'',note:x[7]||''};
     return {type:'lift',id:id,n:x[2],step:x[4],main:!!x[5],lift:x[6]||'',lib:x[7]||'',ss:x[8]||'',note:x[9]||'',wk:wk.map(function(c){
@@ -543,8 +561,8 @@ function encRows(cl,name,maxes,rows){
   function n(v){return typeof v==='string'&&/^(0|[1-9]\d{0,5})$/.test(v)?+v:v;}
   function c(v){return Array.isArray(v)?v.map(n):v==null?null:n(v);}
   rows.forEach(function(r){
-    if(!last||last.i!==r.i){last={i:r.i,a:[r.t==='p'?0:r.t==='h'?2:1,ip(r.i),r.d,r.n]};g.push(last.a);}
-    last.a.push(r.t==='p'?r.w:r.t==='h'?trim0([r.w,c(r.reps),r.rir==null||r.rir===''?null:String(r.rir),r.rpe==null||r.rpe===''?null:String(r.rpe)]):trim0([r.w,c(r.kg),c(r.reps),r.rir==null||r.rir===''?null:String(r.rir)]));
+    if(!last||last.i!==r.i){last={i:r.i,a:[r.t==='p'?0:r.t==='h'?2:r.t==='c'?3:1,ip(r.i),r.d,r.n]};g.push(last.a);}
+    last.a.push(r.t==='p'?r.w:r.t==='c'?trim0([r.w,c(r.reps),r.done?1:0]):r.t==='h'?trim0([r.w,c(r.reps),r.rir==null||r.rir===''?null:String(r.rir),r.rpe==null||r.rpe===''?null:String(r.rpe)]):trim0([r.w,c(r.kg),c(r.reps),r.rir==null||r.rir===''?null:String(r.rir)]));
   });
   var pd=null;g.forEach(function(a){var d=a[2];if(d===pd)a[2]=0;pd=d;});
   return zenc([cl||0,name,Math.round(Date.now()/1000),maxPack(maxes),g],'WYN2:');
@@ -554,7 +572,7 @@ function decRes(code){
   var a=zdec(code,'WYN2:'),ip=idUnpack(),rows=[],d='';
   function n(v){return typeof v==='number'?String(v):v;}
   function c(v){return Array.isArray(v)?v.map(n):v==null?undefined:n(v);}
-  a[4].forEach(function(x){var id=ip(x[1]);if(x[2]!==0)d=x[2];x.slice(4).forEach(function(r){rows.push(x[0]===2?{i:id,d:d,n:x[3],t:'h',w:r[0],reps:c(r[1]),rir:r[2]==null?undefined:r[2],rpe:r[3]==null?undefined:r[3]}:x[0]?{i:id,d:d,n:x[3],t:'l',w:r[0],kg:c(r[1]),reps:c(r[2]),rir:r[3]==null?undefined:r[3]}:{i:id,d:d,n:x[3],t:'p',w:r});});});
+  a[4].forEach(function(x){var id=ip(x[1]);if(x[2]!==0)d=x[2];x.slice(4).forEach(function(r){rows.push(x[0]===3?{i:id,d:d,n:x[3],t:'c',w:r[0],reps:r[1]==null?undefined:c(r[1]),done:!!r[2]}:x[0]===2?{i:id,d:d,n:x[3],t:'h',w:r[0],reps:c(r[1]),rir:r[2]==null?undefined:r[2],rpe:r[3]==null?undefined:r[3]}:x[0]?{i:id,d:d,n:x[3],t:'l',w:r[0],kg:c(r[1]),reps:c(r[2]),rir:r[3]==null?undefined:r[3]}:{i:id,d:d,n:x[3],t:'p',w:r});});});
   return {cl:a[0]||'',p:a[1],at:new Date(a[2]*1000).toISOString(),maxes:maxUnpack(a[3]),rows:rows};
 }
 function b64enc(obj,pre){var bytes=new TextEncoder().encode(JSON.stringify(obj)),bin='';bytes.forEach(function(b){bin+=String.fromCharCode(b);});return (pre||'PLAN1:')+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
@@ -563,7 +581,7 @@ function clamp(v,a,b,d){v=num(v);if(v==null)v=d;return Math.min(b,Math.max(a,v))
 function str(v,n){return String(v==null?'':v).slice(0,n);}
 function normItem(it,seen,W){
   if(!it||typeof it!=='object')return null;
-  if(it.type!=='plyo'&&it.type!=='lift'&&it.type!=='rehab')return null;
+  if(it.type!=='plyo'&&it.type!=='lift'&&it.type!=='rehab'&&it.type!=='cardio')return null;
   seen=seen||{};var nid=(/^[A-Za-z0-9_-]{1,24}$/.test(String(it.id))&&!seen[it.id])?String(it.id):uid();seen[nid]=1;
   if(!Array.isArray(it.wk)||!it.wk.length)it=migItem(clone(it));
   function int(v,a,b,d){return Math.round(clamp(v,a,b,d));}
@@ -572,6 +590,9 @@ function normItem(it,seen,W){
   if(it.type==='rehab'){
     o={type:'rehab',mob:!!it.mob,id:nid,n:str(it.n,120)||'Ćwiczenie',side:!!it.side,lib:libId(it.lib),note:str(it.note,160)};
     o.wk=wk.map(function(c){c=c||{};var s=c.u==='s';return {u:s?'s':'r',sets:int(c.sets,1,10,3),v:int(c.v,1,s?3600:200,s?30:10),rir:num(c.rir)==null?null:int(c.rir,0,9,2),rpe:num(c.rpe)==null?null:int(c.rpe,1,10,5)};});
+  }else if(it.type==='cardio'){
+    o={type:'cardio',id:nid,n:str(it.n,120)||'Wydolność',lib:libId(it.lib),note:str(it.note,160)};
+    o.wk=wk.map(function(c){c=c||{};var u=c.u==='d'||c.u==='c'?c.u:'t';return {u:u,v:u==='d'?Math.round(clamp(c.v,0.1,500,5)*100)/100:int(c.v,1,1440,30)};});
   }else if(it.type==='plyo'){
     o={type:'plyo',id:nid,n:str(it.n,120)||'Plyometria',side:!!it.side,unit:UNITS[it.unit]?it.unit:'powt',lib:libId(it.lib),note:str(it.note,160)};
     o.wk=wk.map(function(c){c=c||{};return {n:str(c.n,120),sets:int(c.sets,1,10,3),reps:int(c.reps,1,60,5)};});
@@ -610,7 +631,7 @@ function viewShare(){return '';}
 /* ---------- biblioteka ćwiczeń ---------- */
 var assetsApi=null,dbRef=null,pushTimer=null,seeded=false,dirtyLib=false,libQ='',libG='',libOpen=null,libMsg={t:'',k:''};
 var KEEP={clearlogs:1,reset:1,delmax:1,delmedia:1,delentry:1,insplan:1,delplan:1,delother:1,delday:1,delweek:1};
-var GROUPS=['Klatka','Plecy','Barki','Biceps','Triceps','Nogi','Brzuch','Plyometria',RGROUP,MGROUP,'Inne'];
+var GROUPS=['Klatka','Plecy','Barki','Biceps','Triceps','Nogi','Brzuch','Plyometria',RGROUP,MGROUP,CGROUP,'Inne'];
 function libById(id){for(var i=0;i<S.lib.length;i++)if(S.lib[i].id===id)return S.lib[i];return null;}
 function libOf(it){return libById(it.lib||it.id);}
 function libId(v){v=String(v==null?'':v);return /^[A-Za-z0-9_-]{0,24}$/.test(v)?v:'';}
@@ -701,13 +722,14 @@ function applyPlan(p){
 /* przywracanie wpisów z kodu wyników (WYN1:, WYN2:) */
 function restoreRes(code){
   var o=decRes(code),n=0,by={};
-  S.plan.days.forEach(function(d){d.items.forEach(function(it){by[it.id]=it;var k=(it.type==='plyo'?'p':it.type==='rehab'?'h':'l')+'|'+d.name+'|'+it.n;if(!by[k])by[k]=it;});});
+  S.plan.days.forEach(function(d){d.items.forEach(function(it){by[it.id]=it;var k=(it.type==='plyo'?'p':it.type==='rehab'?'h':it.type==='cardio'?'c':'l')+'|'+d.name+'|'+it.n;if(!by[k])by[k]=it;});});
   function c(v){return Array.isArray(v)?v.slice(0,10).map(function(x){return x==null?'':str(x,8);}):(v==null?undefined:str(v,8));}
   (Array.isArray(o.rows)?o.rows:[]).slice(0,2000).forEach(function(r){
     if(!r||typeof r!=='object')return;
-    var it=(r.i&&by[r.i])||by[(r.t==='p'||r.t==='h'?r.t:'l')+'|'+r.d+'|'+r.n],w=Math.round(num(r.w));if(!it||!(w>=1&&w<=MAXW))return;
+    var it=(r.i&&by[r.i])||by[(r.t==='p'||r.t==='h'||r.t==='c'?r.t:'l')+'|'+r.d+'|'+r.n],w=Math.round(num(r.w));if(!it||!(w>=1&&w<=MAXW))return;
     var k=w+'|'+it.id;
     if(r.t==='p'){if(!S.done[k]){S.done[k]=true;n++;}}
+    else if(it.type==='cardio'){if(r.t==='c'&&!S.done[k]&&!(S.logs[k]&&hasv(S.logs[k].reps))){if(r.done)S.done[k]=true;if(hasv(r.reps))S.logs[k]={reps:c(r.reps)};n++;}}
     else if(it.type==='rehab'){var gh=S.logs[k];if(!(gh&&(hasv(gh.reps)||hasv(gh.rir)||hasv(gh.rpe)))){S.logs[k]={reps:Array.isArray(r.reps)?c(r.reps):[],rir:c(r.rir),rpe:c(r.rpe)};n++;}}
     else{var g=S.logs[k];if(!(g&&(hasv(g.kg)||hasv(g.reps)||hasv(g.rir)))){S.logs[k]={kg:c(r.kg),reps:Array.isArray(r.reps)?c(r.reps):[],rir:c(r.rir)};n++;}}
   });
@@ -765,6 +787,7 @@ function resRows(){
   var rows=[];
   S.plan.days.forEach(function(d){d.items.forEach(function(it){for(var w=1;w<=S.plan.weeks;w++){var k=w+'|'+it.id;
     if(it.type==='plyo'){if(S.done[k])rows.push({i:it.id,d:d.name,n:it.n,t:'p',w:w});}
+    else if(it.type==='cardio'){var lc=S.logs[k],cr=lc&&hasv(lc.reps)&&cfg(it,w).u!=='c'?lc.reps:null;if(S.done[k]||cr)rows.push({i:it.id,d:d.name,n:it.n,t:'c',w:w,reps:cr,done:!!S.done[k]});}
     else if(it.type==='rehab'){var lh=S.logs[k];if(lh&&(hasv(lh.reps)||hasv(lh.rir)||hasv(lh.rpe)))rows.push({i:it.id,d:d.name,n:it.n,t:'h',w:w,reps:lh.reps,rir:lh.rir,rpe:lh.rpe});}
     else{var lg=S.logs[k];if(lg&&(hasv(lg.kg)||hasv(lg.reps)||hasv(lg.rir)))rows.push({i:it.id,d:d.name,n:it.n,t:'l',w:w,kg:lg.kg,reps:lg.reps,rir:lg.rir});}
   }});});
@@ -991,6 +1014,11 @@ document.addEventListener('input',function(e){
   if(t.dataset.pt!==undefined){planTarget=t.value;confirmKey=null;return;}
   if(t.dataset.pm!==undefined){planMode=t.value==='replace'?'replace':'append';confirmKey=null;return;}
   if(t.dataset.pchk){var c0=t.closest('[data-pid]');S.done[c0.dataset.w+'|'+c0.dataset.pid]=t.checked;c0.classList.toggle('done',t.checked);save();return;}
+  if(t.dataset.cv){
+    var cc=t.closest('[data-pid]'),ck=cc.dataset.w+'|'+cc.dataset.pid;(S.logs[ck]=S.logs[ck]||{}).reps=[t.value];
+    if(num(t.value)>0&&!S.done[ck]){S.done[ck]=true;cc.classList.add('done');cc.querySelector('[data-pchk]').checked=true;}
+    save();return;
+  }
   if(t.dataset.f){
     var card=t.closest('[data-id]'),key=card.dataset.w+'|'+card.dataset.id,lg=S.logs[key]=S.logs[key]||{},f=t.dataset.f,i=t.dataset.i===undefined?-1:+t.dataset.i;
     var desc=!!scheme(findItem(card.dataset.id),+card.dataset.w);

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rezerwacja masażu · Maciej Jakoniuk</title>
+<meta name="description" content="Wybierz rodzaj masażu i wolny termin.">
+<meta name="theme-color" content="#07080f">
+<style>
+:root{color-scheme:dark;--fg:#f4f6fb;--muted:#a6adbd;--line:rgba(255,255,255,.14);--accent:#2bd9f0;--soft:#0c3540;--bad:#ff7a8a}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:#07080f;color:var(--fg);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:32px 16px 56px}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60vmax 46vmax at -8% 10%,rgba(24,88,220,.45),transparent 70%),radial-gradient(66vmax 54vmax at 100% 80%,rgba(124,44,190,.34),transparent 72%)}
+main{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1{font-size:32px;line-height:1.15;letter-spacing:-.02em;margin:0}h2{font-size:18px;margin:0 0 12px}p{margin:0}
+.muted{color:var(--muted)}.small{font-size:14px}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.opt{display:grid;gap:8px}.opt button{display:flex;justify-content:space-between;gap:12px;text-align:left;min-height:52px;align-items:center;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:#12141e}
+.opt span{color:var(--muted);white-space:nowrap}
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px 8px}
+.days button{flex:none;min-width:68px;padding:8px 10px;border-radius:14px;border:1px solid var(--line);background:#12141e;display:flex;flex-direction:column;align-items:center;line-height:1.3}
+.days small{color:var(--muted);font-size:13px}.days b{font-size:20px}
+.hours{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.hours button{min-height:46px;border-radius:12px;border:1px solid var(--line);background:#12141e;font-variant-numeric:tabular-nums}
+button[aria-pressed=true]{background:var(--soft);border-color:var(--accent);color:var(--accent)}button[aria-pressed=true] :is(small,span){color:inherit}
+form{display:flex;flex-direction:column;gap:14px}label{display:flex;flex-direction:column;gap:5px;font-size:14px;color:var(--muted)}
+input,textarea{width:100%;min-height:48px;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:#0b0d15;color:var(--fg);font-size:16px}
+.go{min-height:50px;border:0;border-radius:999px;background:var(--accent);color:#04161a;font-weight:700;padding:0 24px}.go:disabled{opacity:.55;cursor:default}
+.sec{align-self:flex-start;min-height:44px;border:1px solid var(--line);border-radius:999px;background:none;padding:0 18px}
+.sum{padding:14px 16px;border-radius:14px;background:var(--soft)}.err{color:var(--bad)}
+.demo{padding:12px 16px;border:1px dashed var(--accent);border-radius:14px;font-size:14px}
+.hp{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Rezerwacja masażu</h1><p class="muted">Maciej Jakoniuk</p></header>
+  <p class="demo" id="demo" hidden>Rezerwacje online jeszcze nie działają. Terminy poniżej są przykładowe i nie można ich zarezerwować.</p>
+  <p id="state" role="status" class="muted">Wczytuję wolne terminy…</p>
+  <button class="sec" id="retry" hidden>Spróbuj ponownie</button>
+  <section id="s1" hidden><h2>Rodzaj masażu</h2><div class="opt" id="svc"></div></section>
+  <section id="s2" hidden><h2>Termin</h2><p id="none" class="muted" hidden>Na ten masaż nie ma teraz wolnych godzin.</p><div class="days" id="days"></div><div class="hours" id="hours"></div></section>
+  <section id="s3" hidden><h2>Twoje dane</h2>
+    <form id="f">
+      <p class="sum" id="sum"></p>
+      <label>Imię i nazwisko<input name="imie" required minlength="3" maxlength="80" autocomplete="name"></label>
+      <label>Telefon<input name="telefon" type="tel" required maxlength="20" autocomplete="tel" inputmode="tel"></label>
+      <label>Uwagi (opcjonalnie)<textarea name="uwagi" maxlength="200" rows="2"></textarea></label>
+      <p class="small muted">Nie wpisuj tu informacji o zdrowiu, omówimy je na miejscu. Imię i telefon trafiają do kalendarza Macieja Jakoniuka i służą tylko do umówienia masażu.</p>
+      <div class="hp" aria-hidden="true"><label>Strona www<input name="www" tabindex="-1" autocomplete="off"></label></div>
+      <p class="err" id="err" role="alert" hidden></p>
+      <button class="go" id="go">Zarezerwuj</button>
+    </form>
+  </section>
+  <section id="done" hidden tabindex="-1"><h2>Termin zarezerwowany</h2><p class="sum" id="dsum"></p><p class="muted" style="margin-top:12px">Zapisz sobie ten termin, strona nie wysyła potwierdzenia. Jeśli nie możesz przyjść, daj znać Maciejowi.</p></section>
+</main>
+<script>
+(function(){
+'use strict';
+/* Adres wdrożenia Kod.gs, kończy się na /exec. Pusty = podgląd z przykładowymi terminami. */
+var API='';
+var D=null,svc=null,day=null,slot=null,$=function(i){return document.getElementById(i);};
+function dt(d){var p=d.split('-');return new Date(+p[0],p[1]-1,+p[2],12);}
+function long(d){return dt(d).toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'});}
+function demo(){
+  var u=[{id:'klasyczny',nazwa:'Masaż klasyczny',minuty:60},{id:'glebokie',nazwa:'Masaż tkanek głębokich',minuty:60},{id:'banki',nazwa:'Masaż bańkami',minuty:30}],dni=[];
+  [2,4,7,9].forEach(function(n){var d=new Date();d.setDate(d.getDate()+n);function p(x){return (x<10?'0':'')+x;}
+    var g={};u.forEach(function(s){g[s.id]=['16:00','16:30','18:00','19:00'].map(function(h){return {t:new Date(d.getFullYear(),d.getMonth(),d.getDate(),+h.slice(0,2),+h.slice(3)).getTime(),g:h};});});
+    dni.push({dzien:d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),godziny:g});});
+  return {ok:true,uslugi:u,dni:dni};
+}
+function load(msg){
+  $('retry').hidden=true;$('state').hidden=false;$('state').className='muted';$('state').textContent='Wczytuję wolne terminy…';
+  (API?fetch(API).then(function(r){return r.json();}):Promise.resolve(demo())).then(function(r){
+    if(!r||!r.ok)throw 0;
+    D=r;$('demo').hidden=!!API;
+    if(!D.dni.length){$('state').textContent='Teraz nie ma wolnych terminów. Zajrzyj tu za kilka dni.';$('s1').hidden=$('s2').hidden=$('s3').hidden=true;if(msg){$('state').textContent=msg+' Innych wolnych terminów teraz nie ma.';}return;}
+    if(msg){$('state').textContent=msg;$('state').className='err';}else $('state').hidden=true;
+    svc=svc||D.uslugi[0].id;slot=null;draw();
+  }).catch(function(){$('state').className='err';$('state').textContent='Nie udało się wczytać terminów. Sprawdź połączenie z internetem.';$('retry').hidden=false;});
+}
+function btn(box,on,parts,fn){var b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',on);parts.forEach(function(p){var e=document.createElement(p[0]);e.textContent=p[1];b.appendChild(e);});b.onclick=fn;box.appendChild(b);}
+function cur(){return D.uslugi.filter(function(u){return u.id===svc;})[0];}
+function draw(){
+  var av=D.dni.filter(function(d){return (d.godziny[svc]||[]).length;});
+  if(!av.some(function(d){return d.dzien===day;})){day=av.length?av[0].dzien:null;slot=null;}
+  $('s1').hidden=$('s2').hidden=false;['svc','days','hours'].forEach(function(i){$(i).textContent='';});
+  D.uslugi.forEach(function(u){btn($('svc'),u.id===svc,[['b',u.nazwa],['span',u.minuty+' min']],function(){svc=u.id;slot=null;draw();$('svc').children[D.uslugi.indexOf(u)].focus();});});
+  $('none').hidden=!!av.length;
+  av.forEach(function(d,i){var x=dt(d.dzien);btn($('days'),d.dzien===day,[['small',x.toLocaleDateString('pl-PL',{weekday:'short'})],['b',x.getDate()],['small',x.toLocaleDateString('pl-PL',{month:'short'})]],function(){day=d.dzien;slot=null;var l=$('days').scrollLeft;draw();$('days').scrollLeft=l;$('days').children[i].focus({preventScroll:true});});});
+  var a=av.filter(function(d){return d.dzien===day;})[0];
+  if(a)a.godziny[svc].forEach(function(h,i){btn($('hours'),!!slot&&slot.t===h.t,[['span',h.g]],function(){slot=h;$('state').hidden=true;draw();$('hours').children[i].focus();$('s3').scrollIntoView({behavior:'smooth',block:'start'});});});
+  $('s3').hidden=!slot;$('err').hidden=true;
+  if(slot)$('sum').textContent=text();
+}
+function text(){var u=cur();return u.nazwa+', '+u.minuty+' min. '+long(day)+', godz. '+slot.g;}
+var BL={dane:'Sprawdź imię i numer telefonu.',limit:'Nie można teraz przyjąć kolejnej rezerwacji. Skontaktuj się bezpośrednio.',serwer:'Nie udało się zapisać rezerwacji. Spróbuj ponownie za chwilę.'};
+$('f').onsubmit=function(e){
+  e.preventDefault();if(!API){$('err').textContent='Rezerwacje online jeszcze nie działają, nic nie zostało zapisane. Umów się bezpośrednio z Maciejem.';$('err').hidden=false;return;}if(!slot||$('go').disabled)return;
+  var f=e.target.elements,tel=f.telefon.value.replace(/[^\d+]/g,'');
+  function bad(t){$('err').textContent=t;$('err').hidden=false;}
+  if(!/^\+?\d{9,15}$/.test(tel)){bad('Numer telefonu powinien mieć co najmniej 9 cyfr.');f.telefon.focus();return;}
+  $('err').hidden=true;$('go').disabled=true;$('go').textContent='Zapisuję…';
+  var body=JSON.stringify({usluga:svc,start:slot.t,imie:f.imie.value,telefon:tel,uwagi:f.uwagi.value,www:f.www.value});
+  /* text/plain, bo Apps Script nie obsługuje zapytań wstępnych CORS */
+  (fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body}).then(function(r){return r.json();})).then(function(r){
+    if(r.ok){$('dsum').textContent=text();['s1','s2','s3'].forEach(function(i){$(i).hidden=true;});$('done').hidden=false;$('done').focus();window.scrollTo(0,0);return;}
+    if(r.blad==='zajete'){$('s3').hidden=true;load('Ktoś właśnie zajął tę godzinę. Wybierz inną.');window.scrollTo(0,0);return;}
+    bad(BL[r.blad]||BL.serwer);
+  }).catch(function(){bad('Nie wiadomo, czy rezerwacja doszła. Odśwież stronę: jeśli ta godzina zniknęła, termin jest prawdopodobnie zapisany.');}).then(function(){$('go').disabled=false;$('go').textContent='Zarezerwuj';});
+};
+$('retry').onclick=function(){load();};
+load();
+})();
+</script>
+</body>
+</html>

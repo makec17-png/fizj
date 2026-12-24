@@ -142,6 +142,7 @@ input{font-variant-numeric:tabular-nums}
 .fig{margin:0;display:flex;flex-direction:column;gap:4px}
 .fig img,.fig video{width:100%;max-height:60vh;object-fit:contain;border-radius:6px;background:var(--surface2)}
 .fig figcaption{font-size:12px;color:var(--muted)}
+.yt{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:6px;background:var(--surface2)}.yt.v{aspect-ratio:9/16;max-width:300px;margin:0 auto}
 .demo-link{display:inline-block;color:var(--accent);font-weight:500;overflow-wrap:anywhere}
 .cues{margin:0;white-space:pre-line;font-size:14px;max-width:65ch}
 .libbar{display:flex;gap:8px;flex-wrap:wrap}
@@ -670,7 +671,7 @@ function decPlan3(code){
     return {type:'lift',id:id,n:x[2],step:x[4],main:!!x[5],lift:x[6]||'',lib:x[7]||'',ss:x[8]||'',note:x[9]||'',wk:wk.map(function(c){
       var s=null;if(c[0]){s=[];for(var i=0;i<c[0].length;i+=2)s.push({r:c[0][i],kg:c[0][i+1]});}
       return {m:s?'d':'p',n:c[1],lo:c[2],hi:c[3],rir:c[4]||0,pct:c[5]||null,kg:c[6]==null?null:c[6],s:s};})};
-  })};})},maxes:maxUnpack(a[3]),cl:a[2]?{id:a[2]}:undefined,ct:a[5]?{wa:a[5][0],ms:a[5][1]}:null};
+  })};})},maxes:maxUnpack(a[3]),cl:a[2]?{id:a[2]}:undefined,ct:a[5]?{wa:a[5][0],ms:a[5][1]}:null,demo:a[6]};
 }
 /* wyniki: wpisy zgrupowane po ćwiczeniu; [tydzień, kg, powtórzenia, rir] */
 function encRows(cl,name,maxes,rows){
@@ -752,6 +753,20 @@ var KEEP={clearlogs:1,reset:1,delmax:1,delmedia:1,delentry:1,insplan:1,delplan:1
 var GROUPS=['Klatka','Plecy','Barki','Biceps','Triceps','Nogi','Brzuch','Plyometria',RGROUP,MGROUP,CGROUP,'Inne'];
 function libById(id){for(var i=0;i<S.lib.length;i++)if(S.lib[i].id===id)return S.lib[i];return null;}
 function libOf(it){return libById(it.lib||it.id);}
+function libByName(n){n=String(n||'').trim().toLowerCase();return S.lib.filter(function(e){return e.name.trim().toLowerCase()===n;})[0]||null;}
+/* pokaz do ćwiczenia w danym tygodniu; alt = w tym tygodniu jest inna wersja, która nie ma własnego wpisu */
+function demoOf(it,w){var n=it.type==='plyo'?cfg(it,w).n:'',x=n?libByName(n):null,b=x||libOf(it)||libByName(it.n);return {e:b,alt:n&&!x&&b?n:''};}
+/* YouTube: watch, youtu.be, shorts, embed, live; t = początek w sekundach, v = pionowy */
+function yt(u){
+  try{
+    var x=new URL(u),h=x.hostname.replace(/^(www|m|music)\./,''),p=x.pathname.split('/'),id='';
+    if(h==='youtu.be')id=p[1];else if(h==='youtube.com'||h==='youtube-nocookie.com')id=p[1]==='watch'?x.searchParams.get('v'):/^(shorts|embed|live)$/.test(p[1])?p[2]:'';
+    if(!/^[A-Za-z0-9_-]{11}$/.test(id||''))return null;
+    var m=/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/.exec(x.searchParams.get('t')||x.searchParams.get('start')||'')||[];
+    return {id:id,t:(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0),v:p[1]==='shorts'};
+  }catch(e){return null;}
+}
+function ytUrl(y){return 'https://www.youtube.com/'+(y.v?'shorts/'+y.id:'watch?v='+y.id)+(y.t?(y.v?'?':'&')+'t='+y.t:'');}
 function libId(v){v=String(v==null?'':v);return /^[A-Za-z0-9_-]{0,24}$/.test(v)?v:'';}
 function hostOf(u){try{return new URL(u).hostname.replace(/^www\./,'');}catch(e){return u;}}
 function normEntry(e){
@@ -773,15 +788,19 @@ function mediaHtml(m){
   var cap=m.t?'<figcaption>'+esc(m.t)+'</figcaption>':'';
   if(m.k==='img'&&m.id)return '<figure class="fig"><img src="/_blob/'+esc(m.id)+'" alt="'+esc(m.t||'Pokaz ćwiczenia')+'" loading="lazy">'+cap+'</figure>';
   if(m.k==='vid'&&m.id)return '<figure class="fig"><video src="/_blob/'+esc(m.id)+'" controls playsinline preload="metadata"></video>'+cap+'</figure>';
-  if(m.k==='link'&&m.url)return '<a class="demo-link" href="'+esc(m.url)+'" target="_blank" rel="noopener noreferrer">Otwórz film: '+esc(m.t||hostOf(m.url))+'</a>';
+  if(m.k==='link'&&m.url){
+    var y=yt(m.url),a='<a class="demo-link" href="'+esc(m.url)+'" target="_blank" rel="noopener noreferrer">'+(y?'▶ Obejrzyj na YouTube'+(m.t?': '+esc(m.t):''):'Otwórz film: '+esc(m.t||hostOf(m.url)))+'</a>';
+    return y&&CLIENT?'<div class="fig"><iframe class="yt'+(y.v?' v':'')+'" src="https://www.youtube-nocookie.com/embed/'+y.id+'?rel=0&amp;playsinline=1'+(y.t?'&amp;start='+y.t:'')+'" title="'+esc(m.t||'Pokaz ćwiczenia')+'" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>'+a+'</div>':a;
+  }
   return '';
 }
-function demoHtml(e){
-  var h=e.media.length?'<div class="gallery">'+e.media.map(mediaHtml).join('')+'</div>':'<p class="note">Brak materiałów pokazu. Dodaj zdjęcie, GIF, film lub link w bibliotece.</p>';
+function demoHtml(e,alt){
+  if(!e)return '<p class="note">'+(CLIENT?'Trener nie dodał jeszcze filmu do tego ćwiczenia.':'Tego ćwiczenia nie ma w bibliotece. Dodaj je w zakładce Ćwiczenia pod tą samą nazwą, a pokaz podepnie się sam.')+'</p>';
+  var h=(alt?'<p class="note">Pokaz ćwiczenia podstawowego: '+esc(e.name)+'. „'+esc(alt)+'” nie ma jeszcze własnego.</p>':'')+(e.media.length?'<div class="gallery">'+e.media.map(mediaHtml).join('')+'</div>':'<p class="note">'+(CLIENT?'Trener nie dodał jeszcze filmu do tego ćwiczenia.':'Brak filmu. Dodaj link z YouTube w bibliotece.')+'</p>');
   if(e.cues)h+='<p class="cues">'+esc(e.cues)+'</p>';
   return h+(CLIENT?'':'<div><button class="btn sm" data-act="openlib" data-id="'+esc(e.id)+'">Otwórz w bibliotece</button></div>');
 }
-function demoBtn(it){return libOf(it)?'<button class="btn sm" data-act="demo">Pokaz ćwiczenia</button>':'';}
+function demoBtn(it){return '<button class="btn sm" data-act="demo">Pokaz ćwiczenia</button>';}
 function libOptions(it){return '<option value="">domyślny wg nazwy</option>'+S.lib.map(function(e){return '<option value="'+esc(e.id)+'"'+(it.lib===e.id?' selected':'')+'>'+esc(e.name)+'</option>';}).join('');}
 function libListHtml(){return '';}
 function syncNote(){return dbRef?'Biblioteka synchronizuje się między Twoimi urządzeniami.':'Biblioteka zapisuje się tylko w tej przeglądarce.';}
@@ -830,9 +849,25 @@ function codeHash(s){var a=5381;for(var i=0;i<s.length;i++)a=(a*33^s.charCodeAt(
 function decPlan(ic){
   var o=ic.indexOf('PLAN3:')===0?decPlan3(ic):b64dec(ic,ic.indexOf('PLAN2:')===0?'PLAN2:':'PLAN1:'),im=normMaxes(o.maxes);
   if(!im.length&&o.rm&&typeof o.rm==='object')im=normMaxes([{id:'sq',name:'Przysiad',w:o.rm.sq,r:1},{id:'dl',name:'Martwy ciąg',w:o.rm.dl,r:1},{id:'bn',name:'Ławka płaska',w:o.rm.bw,r:o.rm.br}]);
-  return {code:codeHash(ic),ct:normCt(o.ct),cl:(o.cl&&/^[A-Za-z0-9_-]{1,24}$/.test(String(o.cl.id)))?{id:String(o.cl.id)}:null,plan:normPlan(o.plan,im.map(function(m){return m.id;}).concat(S.maxes.map(function(m){return m.id;}))),maxes:im};
+  return {code:codeHash(ic),demo:o.demo,ct:normCt(o.ct),cl:(o.cl&&/^[A-Za-z0-9_-]{1,24}$/.test(String(o.cl.id)))?{id:String(o.cl.id)}:null,plan:normPlan(o.plan,im.map(function(m){return m.id;}).concat(S.maxes.map(function(m){return m.id;}))),maxes:im};
+}
+/* pokazy z biblioteki trenera; każdy nowy plan podmienia poprzednie */
+function demoLib(list){
+  var lib=defLib();
+  (Array.isArray(list)?list:[]).slice(0,300).forEach(function(x){
+    if(!Array.isArray(x))return;
+    var e=normEntry({id:x[0],name:x[1],cues:x[3]||'',media:(Array.isArray(x[2])?x[2]:[]).map(function(l){
+      var u=String(Array.isArray(l)?l[0]:l),m=/^([yz])([A-Za-z0-9_-]{11})(?:\.(\d{1,6}))?$/.exec(u);
+      return {k:'link',url:m?ytUrl({id:m[2],t:+m[3]||0,v:m[1]==='z'}):u,t:Array.isArray(l)?l[1]:''};
+    })});
+    if(!e)return;
+    var o=lib.filter(function(y){return y.id===e.id;})[0];
+    if(o){o.name=e.name;o.media=e.media;if(e.cues)o.cues=e.cues;}else lib.push(e);
+  });
+  return lib;
 }
 function applyPlan(p){
+  S.lib=demoLib(p.demo);
   if(p.maxes.length)S.maxes=S.joined?mergeMaxes(p.maxes):p.maxes;
   S.plan=p.plan;S.cl=p.cl;S.ct=p.ct;S.joined=true;S.codes=(S.codes||[]).filter(function(c){return c!==p.code;}).concat(p.code).slice(-40);
   S.ui.tab='train';S.ui.day=Math.min(S.ui.day||0,S.plan.days.length-1);
@@ -992,9 +1027,9 @@ document.addEventListener('click',function(e){
     save();return;
   }
   if(a==='demo'){
-    var cd=b.closest('[data-id],[data-pid]'),dit=cd?findItem(cd.dataset.id||cd.dataset.pid):null,de=dit?libOf(dit):null,dv=cd?cd.querySelector('.demo'):null;
+    var cd=b.closest('[data-id],[data-pid]'),dit=cd?findItem(cd.dataset.id||cd.dataset.pid):null,de=dit?demoOf(dit,+cd.dataset.w):null,dv=cd?cd.querySelector('.demo'):null;
     if(!dv||!de)return;
-    if(dv.hidden){dv.innerHTML=demoHtml(de);dv.hidden=false;b.textContent='Ukryj pokaz';}else{dv.hidden=true;b.textContent='Pokaz ćwiczenia';}
+    if(dv.hidden){dv.innerHTML=demoHtml(de.e,de.alt);dv.hidden=false;b.textContent='Ukryj pokaz';}else{dv.hidden=true;dv.innerHTML='';b.textContent='Pokaz ćwiczenia';}
     return;
   }
   if(a==='openlib'){S.ui.tab='lib';libOpen=b.dataset.id;libMsg={t:'',k:''};save();render();window.scrollTo(0,0);return;}

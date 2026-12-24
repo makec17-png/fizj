@@ -124,7 +124,7 @@ input{font-variant-numeric:tabular-nums}
 .card.rehab h3{color:var(--rehab)}.card.rehab .tag{color:var(--rehab);background:var(--surface)}
 .rehab .vol{font-family:var(--font-head);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
 .f select{background:var(--input);border:1px solid var(--line);border-radius:6px;padding:8px 9px;font-size:16px;color:var(--fg);min-width:0;width:100%}
-.f.hard{width:260px;max-width:100%}.edrow.rh{border-left:4px solid var(--rehab)}
+.f.hard{width:260px;max-width:100%}.card.plyo .pbody{flex:1}.cm summary{cursor:pointer;color:var(--accent);font-size:13.5px;font-weight:500;padding:8px 0}.cm textarea{display:block;width:100%;background:var(--input);border:1px solid var(--line);border-radius:6px;padding:8px 9px;font-size:16px;color:var(--fg);resize:vertical}.edrow.rh{border-left:4px solid var(--rehab)}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
 .panel h2{font-size:26px}
 .panel p{margin:0;max-width:65ch}
@@ -387,14 +387,17 @@ function liftCard(it,w,sst){
       +'<input data-f="reps" data-i="'+j+'" inputmode="numeric" autocomplete="off" aria-label="Powtórzenia serii '+(j+1)+'" value="'+esc(lg.reps&&lg.reps[j]!=null?lg.reps[j]:'')+'" placeholder="'+c.sc[j]+'"></div>';
     h+='</div><div class="fields"><label class="f rir"><span>RIR ost. serii</span><input data-f="rir" inputmode="numeric" autocomplete="off" value="'+esc(lg.rir==null?'':lg.rir)+'" placeholder="'+c.t+'"></label></div>';
   }
-  h+='</article>';
+  h+=cmHtml(it,w)+'</article>';
   return h;
 }
+var PAIN=['brak bólu','ledwo wyczuwalny','bardzo lekki','lekki','umiarkowany','średni','dość silny','silny','bardzo silny','nie do zniesienia','najsilniejszy możliwy'];
+function painHtml(lg){return '<label class="f hard"><span>Ból podczas ćwiczenia</span><select data-f="pain"><option value="">wybierz 0–10</option>'+PAIN.map(function(x,q){return '<option value="'+q+'"'+(String(lg.pain)===String(q)?' selected':'')+'>'+q+' – '+x+'</option>';}).join('')+'</select></label>';}
+function cmHtml(it,w){var v=(S.logs[w+'|'+it.id]||{}).com||'';return '<details class="cm"'+(v?' open':'')+'><summary>Komentarz (opcjonalnie)</summary><textarea data-cm="1" rows="2" maxlength="300" aria-label="Komentarz: '+esc(it.n)+'" placeholder="Jak poszło? Co przeszkadzało?">'+esc(v)+'</textarea></details>';}
 function plyoCard(it,w){
   var p=plyoAt(it,w),v=p.sets*p.reps*(it.side?2:1),f=UNITS[it.unit]||UNITS.powt,done=!!S.done[w+'|'+it.id];
   return '<article class="card plyo'+(done?' done':'')+'" data-pid="'+esc(it.id)+'" data-w="'+w+'"><input type="checkbox" data-pchk="1" aria-label="Zrobione"'+(done?' checked':'')+'>'
     +'<div class="pbody"><div class="thead"><h3>Plyo: '+esc(p.n)+'</h3>'+demoBtn(it)+'</div><div class="demo" hidden></div><div class="vol">'+p.sets+' × '+p.reps+(it.side?' na stronę':'')+'<small>razem '+v+' '+plural(v,f[0],f[1],f[2])+'</small></div>'
-    +(it.note?'<p class="note">'+esc(it.note)+'</p>':'')+'</div></article>';
+    +(it.note?'<p class="note">'+esc(it.note)+'</p>':'')+cmHtml(it,w)+'</div></article>';
 }
 var HARD=['','bardzo lekkie','lekkie','dość lekkie','umiarkowane','średnio wymagające','wymagające','mocno wymagające','bardzo wymagające','prawie maksymalne','maksymalne'];
 function rehabCard(it,w){
@@ -406,14 +409,14 @@ function rehabCard(it,w){
   h+='</div>'+(it.mob?'':'<label class="f rir"><span>RIR ost. serii</span><input data-f="rir" inputmode="numeric" autocomplete="off" value="'+esc(lg.rir==null?'':lg.rir)+'" placeholder="'+(c.rir==null?'':c.rir)+'"></label>')
   +'<label class="f hard"><span>Jak bardzo wymagające?</span><select data-f="rpe"><option value="">wybierz 1–10</option>';
   for(var q=1;q<=10;q++)h+='<option value="'+q+'"'+(String(lg.rpe)===String(q)?' selected':'')+'>'+q+' – '+HARD[q]+'</option>';
-  return h+'</select></label></div><div><button class="btn sm" data-act="rfill">Wykonane zgodnie z planem</button></div></article>';
+  return h+'</select></label>'+(it.mob?'':painHtml(lg))+'</div><div><button class="btn sm" data-act="rfill">Wykonane zgodnie z planem</button></div>'+cmHtml(it,w)+'</article>';
 }
 function cardioCard(it,w){
   var c=cfg(it,w),k=w+'|'+it.id,done=!!S.done[k],lg=S.logs[k]||{},goal=cardioGoal(it,w);
   return '<article class="card plyo cardio'+(done?' done':'')+'" data-pid="'+esc(it.id)+'" data-w="'+w+'"><input type="checkbox" data-pchk="1" aria-label="Zrobione: '+esc(it.n)+'"'+(done?' checked':'')+'>'
     +'<div class="pbody"><div class="thead"><h3>'+esc(it.n)+'<span class="tag">wydolność</span></h3>'+demoBtn(it)+'</div><div class="demo" hidden></div>'+(goal?'<div class="vol">'+esc(goal)+'</div>':'')
     +(it.note?'<p class="note">'+esc(it.note)+'</p>':'')
-    +(c.u==='c'?'':'<label class="f kg"><span>Wykonane, '+(c.u==='d'?'km':'min')+'</span><input data-cv="1" inputmode="'+(c.u==='d'?'decimal':'numeric')+'" autocomplete="off" value="'+esc(lg.reps&&lg.reps[0]!=null?lg.reps[0]:'')+'" placeholder="'+esc(fmt(c.v))+'"></label>')+'</div></article>';
+    +(c.u==='c'?'':'<label class="f kg"><span>Wykonane, '+(c.u==='d'?'km':'min')+'</span><input data-cv="1" inputmode="'+(c.u==='d'?'decimal':'numeric')+'" autocomplete="off" value="'+esc(lg.reps&&lg.reps[0]!=null?lg.reps[0]:'')+'" placeholder="'+esc(fmt(c.v))+'"></label>')+cmHtml(it,w)+'</div></article>';
 }
 function ssBlock(mem,letter,w){
   var gs=mem.map(function(x){var e=libOf(x);return e?e.group:'';}).filter(Boolean);
@@ -562,7 +565,8 @@ function encRows(cl,name,maxes,rows){
   function c(v){return Array.isArray(v)?v.map(n):v==null?null:n(v);}
   rows.forEach(function(r){
     if(!last||last.i!==r.i){last={i:r.i,a:[r.t==='p'?0:r.t==='h'?2:r.t==='c'?3:1,ip(r.i),r.d,r.n]};g.push(last.a);}
-    last.a.push(r.t==='p'?r.w:r.t==='c'?trim0([r.w,c(r.reps),r.done?1:0]):r.t==='h'?trim0([r.w,c(r.reps),r.rir==null||r.rir===''?null:String(r.rir),r.rpe==null||r.rpe===''?null:String(r.rpe)]):trim0([r.w,c(r.kg),c(r.reps),r.rir==null||r.rir===''?null:String(r.rir)]));
+    var m=r.com||0;function s(v){return v==null||v===''?null:String(v);}
+    last.a.push(r.t==='p'?(m||r.done===false?trim0([r.w,r.done===false?0:1,m]):r.w):r.t==='c'?trim0([r.w,c(r.reps),r.done?1:0,m]):r.t==='h'?trim0([r.w,c(r.reps),s(r.rir),s(r.rpe),s(r.pain),m]):trim0([r.w,c(r.kg),c(r.reps),s(r.rir),m]));
   });
   var pd=null;g.forEach(function(a){var d=a[2];if(d===pd)a[2]=0;pd=d;});
   return zenc([cl||0,name,Math.round(Date.now()/1000),maxPack(maxes),g],'WYN2:');
@@ -572,7 +576,7 @@ function decRes(code){
   var a=zdec(code,'WYN2:'),ip=idUnpack(),rows=[],d='';
   function n(v){return typeof v==='number'?String(v):v;}
   function c(v){return Array.isArray(v)?v.map(n):v==null?undefined:n(v);}
-  a[4].forEach(function(x){var id=ip(x[1]);if(x[2]!==0)d=x[2];x.slice(4).forEach(function(r){rows.push(x[0]===3?{i:id,d:d,n:x[3],t:'c',w:r[0],reps:r[1]==null?undefined:c(r[1]),done:!!r[2]}:x[0]===2?{i:id,d:d,n:x[3],t:'h',w:r[0],reps:c(r[1]),rir:r[2]==null?undefined:r[2],rpe:r[3]==null?undefined:r[3]}:x[0]?{i:id,d:d,n:x[3],t:'l',w:r[0],kg:c(r[1]),reps:c(r[2]),rir:r[3]==null?undefined:r[3]}:{i:id,d:d,n:x[3],t:'p',w:r});});});
+  a[4].forEach(function(x){var id=ip(x[1]);if(x[2]!==0)d=x[2];x.slice(4).forEach(function(r){rows.push(x[0]===3?{i:id,d:d,n:x[3],t:'c',w:r[0],reps:r[1]==null?undefined:c(r[1]),done:!!r[2],com:r[3]||''}:x[0]===2?{i:id,d:d,n:x[3],t:'h',w:r[0],reps:c(r[1]),rir:r[2]==null?undefined:r[2],rpe:r[3]==null?undefined:r[3],pain:r[4]==null?undefined:r[4],com:r[5]||''}:x[0]?{i:id,d:d,n:x[3],t:'l',w:r[0],kg:c(r[1]),reps:c(r[2]),rir:r[3]==null?undefined:r[3],com:r[4]||''}:Array.isArray(r)?{i:id,d:d,n:x[3],t:'p',w:r[0],done:!!r[1],com:r[2]||''}:{i:id,d:d,n:x[3],t:'p',w:r,done:true});});});
   return {cl:a[0]||'',p:a[1],at:new Date(a[2]*1000).toISOString(),maxes:maxUnpack(a[3]),rows:rows};
 }
 function b64enc(obj,pre){var bytes=new TextEncoder().encode(JSON.stringify(obj)),bin='';bytes.forEach(function(b){bin+=String.fromCharCode(b);});return (pre||'PLAN1:')+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
@@ -728,10 +732,12 @@ function restoreRes(code){
     if(!r||typeof r!=='object')return;
     var it=(r.i&&by[r.i])||by[(r.t==='p'||r.t==='h'||r.t==='c'?r.t:'l')+'|'+r.d+'|'+r.n],w=Math.round(num(r.w));if(!it||!(w>=1&&w<=MAXW))return;
     var k=w+'|'+it.id;
-    if(r.t==='p'){if(!S.done[k]){S.done[k]=true;n++;}}
+    var cm0=str(r.com,300),had=(S.logs[k]||{}).com;
+    if(r.t==='p'){if(r.done!==false&&!S.done[k]){S.done[k]=true;n++;}}
     else if(it.type==='cardio'){if(r.t==='c'&&!S.done[k]&&!(S.logs[k]&&hasv(S.logs[k].reps))){if(r.done)S.done[k]=true;if(hasv(r.reps))S.logs[k]={reps:c(r.reps)};n++;}}
-    else if(it.type==='rehab'){var gh=S.logs[k];if(!(gh&&(hasv(gh.reps)||hasv(gh.rir)||hasv(gh.rpe)))){S.logs[k]={reps:Array.isArray(r.reps)?c(r.reps):[],rir:c(r.rir),rpe:c(r.rpe)};n++;}}
+    else if(it.type==='rehab'){var gh=S.logs[k];if(!(gh&&(hasv(gh.reps)||hasv(gh.rir)||hasv(gh.rpe)||hasv(gh.pain)))){S.logs[k]={reps:Array.isArray(r.reps)?c(r.reps):[],rir:c(r.rir),rpe:c(r.rpe),pain:c(r.pain)};n++;}}
     else{var g=S.logs[k];if(!(g&&(hasv(g.kg)||hasv(g.reps)||hasv(g.rir)))){S.logs[k]={kg:c(r.kg),reps:Array.isArray(r.reps)?c(r.reps):[],rir:c(r.rir)};n++;}}
+    if(had||cm0)(S.logs[k]=S.logs[k]||{}).com=had||cm0;
   });
   normMaxes(o.maxes).forEach(function(m){var e=maxById(m.id);if(e&&e.w==null&&m.w!=null){e.w=m.w;e.r=m.r;n++;}});
   return n;
@@ -785,11 +791,11 @@ function viewJoin(){
 function hasv(v){if(Array.isArray(v))return v.some(function(x){return x!=null&&x!=='';});return v!=null&&v!=='';}
 function resRows(){
   var rows=[];
-  S.plan.days.forEach(function(d){d.items.forEach(function(it){for(var w=1;w<=S.plan.weeks;w++){var k=w+'|'+it.id;
-    if(it.type==='plyo'){if(S.done[k])rows.push({i:it.id,d:d.name,n:it.n,t:'p',w:w});}
-    else if(it.type==='cardio'){var lc=S.logs[k],cr=lc&&hasv(lc.reps)&&cfg(it,w).u!=='c'?lc.reps:null;if(S.done[k]||cr)rows.push({i:it.id,d:d.name,n:it.n,t:'c',w:w,reps:cr,done:!!S.done[k]});}
-    else if(it.type==='rehab'){var lh=S.logs[k];if(lh&&(hasv(lh.reps)||hasv(lh.rir)||hasv(lh.rpe)))rows.push({i:it.id,d:d.name,n:it.n,t:'h',w:w,reps:lh.reps,rir:lh.rir,rpe:lh.rpe});}
-    else{var lg=S.logs[k];if(lg&&(hasv(lg.kg)||hasv(lg.reps)||hasv(lg.rir)))rows.push({i:it.id,d:d.name,n:it.n,t:'l',w:w,kg:lg.kg,reps:lg.reps,rir:lg.rir});}
+  S.plan.days.forEach(function(d){d.items.forEach(function(it){for(var w=1;w<=S.plan.weeks;w++){var k=w+'|'+it.id,com=String((S.logs[k]||{}).com||'').trim();
+    if(it.type==='plyo'){if(S.done[k]||com)rows.push({i:it.id,d:d.name,n:it.n,t:'p',w:w,done:!!S.done[k],com:com});}
+    else if(it.type==='cardio'){var lc=S.logs[k],cr=lc&&hasv(lc.reps)&&cfg(it,w).u!=='c'?lc.reps:null;if(S.done[k]||cr||com)rows.push({i:it.id,d:d.name,n:it.n,t:'c',w:w,reps:cr,done:!!S.done[k],com:com});}
+    else if(it.type==='rehab'){var lh=S.logs[k];if(lh&&(hasv(lh.reps)||hasv(lh.rir)||hasv(lh.rpe)||hasv(lh.pain)||com))rows.push({i:it.id,d:d.name,n:it.n,t:'h',w:w,reps:lh.reps,rir:lh.rir,rpe:lh.rpe,pain:lh.pain,com:com});}
+    else{var lg=S.logs[k];if(lg&&(hasv(lg.kg)||hasv(lg.reps)||hasv(lg.rir)||com))rows.push({i:it.id,d:d.name,n:it.n,t:'l',w:w,kg:lg.kg,reps:lg.reps,rir:lg.rir,com:com});}
   }});});
   return rows;
 }
@@ -1014,6 +1020,7 @@ document.addEventListener('input',function(e){
   if(t.dataset.pt!==undefined){planTarget=t.value;confirmKey=null;return;}
   if(t.dataset.pm!==undefined){planMode=t.value==='replace'?'replace':'append';confirmKey=null;return;}
   if(t.dataset.pchk){var c0=t.closest('[data-pid]');S.done[c0.dataset.w+'|'+c0.dataset.pid]=t.checked;c0.classList.toggle('done',t.checked);save();return;}
+  if(t.dataset.cm){var mc0=t.closest('[data-id],[data-pid]'),mk=mc0.dataset.w+'|'+(mc0.dataset.id||mc0.dataset.pid);(S.logs[mk]=S.logs[mk]||{}).com=t.value;save();return;}
   if(t.dataset.cv){
     var cc=t.closest('[data-pid]'),ck=cc.dataset.w+'|'+cc.dataset.pid;(S.logs[ck]=S.logs[ck]||{}).reps=[t.value];
     if(num(t.value)>0&&!S.done[ck]){S.done[ck]=true;cc.classList.add('done');cc.querySelector('[data-pchk]').checked=true;}
@@ -1024,7 +1031,7 @@ document.addEventListener('input',function(e){
     var desc=!!scheme(findItem(card.dataset.id),+card.dataset.w);
     if(f==='kg'){if(desc){if(!Array.isArray(lg.kg))lg.kg=lg.kg?[lg.kg]:[];lg.kg[i]=t.value;}else lg.kg=t.value;}
     else if(f==='reps'){lg.reps=lg.reps||[];lg.reps[i]=t.value;}
-    else if(f==='rpe')lg.rpe=t.value;
+    else if(f==='rpe'||f==='pain')lg[f]=t.value;
     else lg.rir=t.value;
     save();refreshCard(card);return;
   }

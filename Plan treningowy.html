@@ -8,7 +8,7 @@
 :root{
   --bg:#f0f2f3; --surface:#ffffff; --surface2:#e6eaec; --fg:#14181b; --muted:#59646b; --line:#d3d9dd;
   --accent:#1c4ed8; --accent-fg:#ffffff; --accent-soft:#e3eafc;
-  --plyo:#b93c0b; --plyo-soft:#fcece1; --rehab:#0f766e; --rehab-soft:#def2ef;
+  --plyo:#b93c0b; --plyo-soft:#fcece1; --rehab:#0f766e; --rehab-soft:#def2ef; --mob:#7c3aad; --mob-soft:#f1e6f9;
   --good:#15803d; --good-soft:#def3e5; --warn:#a15c07; --warn-soft:#fbefd5; --bad:#b4232a; --bad-soft:#fbe4e4;
   --input:#ffffff;
   --font-head:'Barlow Condensed','Arial Narrow',Arial,sans-serif;
@@ -18,7 +18,7 @@
   :root:not([data-theme="light"]){
     --bg:#0e1215; --surface:#161b1f; --surface2:#1e252a; --fg:#e9eef1; --muted:#9aa6ad; --line:#2a343a;
     --accent:#7ea0ff; --accent-fg:#0a1020; --accent-soft:#1a2750;
-    --plyo:#ff9a5c; --plyo-soft:#2e1c10; --rehab:#5eead4; --rehab-soft:#10302d;
+    --plyo:#ff9a5c; --plyo-soft:#2e1c10; --rehab:#5eead4; --rehab-soft:#10302d; --mob:#d8a8f5; --mob-soft:#2b1a38;
     --good:#4ade80; --good-soft:#12301d; --warn:#fbbf24; --warn-soft:#33270c; --bad:#f87171; --bad-soft:#3a1517;
     --input:#0e1215; color-scheme:dark;
   }
@@ -26,7 +26,7 @@
 :root[data-theme="dark"]{
   --bg:#0e1215; --surface:#161b1f; --surface2:#1e252a; --fg:#e9eef1; --muted:#9aa6ad; --line:#2a343a;
   --accent:#7ea0ff; --accent-fg:#0a1020; --accent-soft:#1a2750;
-  --plyo:#ff9a5c; --plyo-soft:#2e1c10; --rehab:#5eead4; --rehab-soft:#10302d;
+  --plyo:#ff9a5c; --plyo-soft:#2e1c10; --rehab:#5eead4; --rehab-soft:#10302d; --mob:#d8a8f5; --mob-soft:#2b1a38;
   --good:#4ade80; --good-soft:#12301d; --warn:#fbbf24; --warn-soft:#33270c; --bad:#f87171; --bad-soft:#3a1517;
   --input:#0e1215; color-scheme:dark;
 }
@@ -83,6 +83,7 @@ main{padding-top:18px;display:flex;flex-direction:column;gap:16px}
 .card::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background:var(--accent);opacity:.13;-webkit-mask:var(--deco) 100% 0/240px 190px;mask:var(--deco) 100% 0/240px 190px;--deco:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='190' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(52 46) rotate(-24) scale(1)'%3E%3Cpath d='M-16-4H16V4H-16z'/%3E%3Crect x='-27' y='-17' width='11' height='34' rx='4' fill='%23000' fill-opacity='.35'/%3E%3Crect x='16' y='-17' width='11' height='34' rx='4' fill='%23000' fill-opacity='.35'/%3E%3Crect x='-36' y='-11' width='9' height='22' rx='3.5' fill='%23000' fill-opacity='.35'/%3E%3Crect x='27' y='-11' width='9' height='22' rx='3.5' fill='%23000' fill-opacity='.35'/%3E%3Cpath d='M-40 0h4M36 0h4'/%3E%3C/g%3E%3Cg transform='translate(172 50) rotate(10) scale(1)'%3E%3Cpath d='M-11-6C-17-20-15-30-8-30H8C15-30 17-20 11-6M-6-9C-9-18-8-23-5-23H5C8-23 9-18 6-9'/%3E%3Cpath d='M-11-7C-25 1-24 18-14 25H14C24 18 25 1 11-7C5-10-5-10-11-7z' fill='%23000' fill-opacity='.35'/%3E%3Cpath d='M-14 8C-14 4-12 1-9-1'/%3E%3C/g%3E%3Cg transform='translate(62 140) rotate(-10) scale(0.85)'%3E%3Cpath d='M-11-6C-17-20-15-30-8-30H8C15-30 17-20 11-6M-6-9C-9-18-8-23-5-23H5C8-23 9-18 6-9'/%3E%3Cpath d='M-11-7C-25 1-24 18-14 25H14C24 18 25 1 11-7C5-10-5-10-11-7z' fill='%23000' fill-opacity='.35'/%3E%3Cpath d='M-14 8C-14 4-12 1-9-1'/%3E%3C/g%3E%3Cg transform='translate(178 144) rotate(20) scale(0.9)'%3E%3Cpath d='M-16-4H16V4H-16z'/%3E%3Crect x='-27' y='-17' width='11' height='34' rx='4' fill='%23000' fill-opacity='.35'/%3E%3Crect x='16' y='-17' width='11' height='34' rx='4' fill='%23000' fill-opacity='.35'/%3E%3Crect x='-36' y='-11' width='9' height='22' rx='3.5' fill='%23000' fill-opacity='.35'/%3E%3Crect x='27' y='-11' width='9' height='22' rx='3.5' fill='%23000' fill-opacity='.35'/%3E%3Cpath d='M-40 0h4M36 0h4'/%3E%3C/g%3E%3C/svg%3E")}
 .card.plyo::before{background:var(--plyo);opacity:.17;-webkit-mask-size:200px 134px;mask-size:200px 134px;--deco:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='134' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(160 34) rotate(-12) scale(0.95)'%3E%3Ccircle r='21' fill='%23000' fill-opacity='.35'/%3E%3Cpath d='M-21 0C-8-7 8-7 21 0M0-21C-8-8-8 8 0 21M-15 15C-5 8 8 8 16 13'/%3E%3C/g%3E%3Cg transform='translate(160 66) rotate(0) scale(0.9)'%3E%3Cpath d='M-9 0Q0 7 9 0M-5 8Q0 12 5 8'/%3E%3C/g%3E%3Cg transform='translate(66 36) rotate(14) scale(0.85)'%3E%3Cpath d='M-15-25H15M-15 25H15' stroke-width='5'/%3E%3Cpath d='M0-25L13-19M-13 -13L13 -9M-13 -3L13 1M-13 7L13 11M-13 17L0 25' stroke-width='2'/%3E%3Cpath d='M-13 -13L13 -19M-13 -3L13 -9M-13 7L13 1M-13 17L13 11' stroke-width='5.5'/%3E%3C/g%3E%3Cg transform='translate(158 103) rotate(62) scale(0.8)'%3E%3Cpath d='M-15-25H15M-15 25H15' stroke-width='5'/%3E%3Cpath d='M0-25L13-19M-13 -13L13 -9M-13 -3L13 1M-13 7L13 11M-13 17L0 25' stroke-width='2'/%3E%3Cpath d='M-13 -13L13 -19M-13 -3L13 -9M-13 7L13 1M-13 17L13 11' stroke-width='5.5'/%3E%3C/g%3E%3Cg transform='translate(58 100) rotate(20) scale(0.75)'%3E%3Ccircle r='21' fill='%23000' fill-opacity='.35'/%3E%3Cpath d='M-21 0C-8-7 8-7 21 0M0-21C-8-8-8 8 0 21M-15 15C-5 8 8 8 16 13'/%3E%3C/g%3E%3Cg transform='translate(58 126) rotate(0) scale(0.75)'%3E%3Cpath d='M-9 0Q0 7 9 0M-5 8Q0 12 5 8'/%3E%3C/g%3E%3C/svg%3E")}
 .card.rehab::before{background:var(--rehab);opacity:.16;-webkit-mask-size:240px 146px;mask-size:240px 146px;--deco:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='146' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(196 34) rotate(-18) scale(0.95)'%3E%3Cpath d='M-22-13H22M-22 13H22'/%3E%3Cellipse cx='-22' rx='7' ry='13' fill='%23000' fill-opacity='.35'/%3E%3Cpath d='M22-13A7 13 0 0 1 22 13M-22-6A3 6 0 0 0-22 6'/%3E%3C/g%3E%3Cg transform='translate(80 40) rotate(14) scale(0.95)'%3E%3Cellipse rx='24' ry='11' stroke-width='6'/%3E%3C/g%3E%3Cg transform='translate(196 108) rotate(16) scale(0.95)'%3E%3Cellipse rx='24' ry='11' stroke-width='6'/%3E%3C/g%3E%3Cg transform='translate(76 112) rotate(-12) scale(0.85)'%3E%3Cpath d='M-22-13H22M-22 13H22'/%3E%3Cellipse cx='-22' rx='7' ry='13' fill='%23000' fill-opacity='.35'/%3E%3Cpath d='M22-13A7 13 0 0 1 22 13M-22-6A3 6 0 0 0-22 6'/%3E%3C/g%3E%3C/svg%3E")}
+.card.rehab.mob::before{--deco:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='146' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(196 36) scale(0.95)'%3E%3Ccircle cx='13' cy='-17' r='6.5' fill='%23000' fill-opacity='.35'/%3E%3Cpath d='M0 6Q1-7 8-11M0 6L-9 28M0 6L9 28M5-6Q22-12 27-26M4-5L-8 4' stroke-width='5'/%3E%3C/g%3E%3Cg transform='translate(78 38) scale(0.95)'%3E%3Ccircle cx='-1' cy='-22' r='6.5' fill='%23000' fill-opacity='.35'/%3E%3Cpath d='M-2-12L-2 7M-2 7L15 9L15 27H21M-2 7L-14 21L-30 27M-2-9L12 1L15 8' stroke-width='5'/%3E%3C/g%3E%3Cg transform='translate(192 110) scale(0.95)'%3E%3Ccircle cx='10' cy='-7' r='6.5' fill='%23000' fill-opacity='.35'/%3E%3Cpath d='M-16 15Q-14-6 3-3M-16 15H27V7M0 0L24 9' stroke-width='5'/%3E%3C/g%3E%3Cg transform='translate(72 112) scale(0.95)'%3E%3Ccircle cx='13' cy='-17' r='6.5' fill='%23000' fill-opacity='.35'/%3E%3Cpath d='M0 6Q1-7 8-11M0 6L-9 28M0 6L9 28M5-6Q22-12 27-26M4-5L-8 4' stroke-width='5'/%3E%3C/g%3E%3C/svg%3E")}
 .card h3{font-size:21px;line-height:1.2;overflow-wrap:anywhere}
 .card.plyo h3{color:var(--plyo)}
 .card .tag{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);padding:2px 7px;border-radius:4px;vertical-align:middle;margin-left:6px;font-family:var(--font-body)}
@@ -115,6 +116,7 @@ input{font-variant-numeric:tabular-nums}
 .plyo .vol{font-family:var(--font-head);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
 .plyo .vol small{font-family:var(--font-body);font-size:13px;font-weight:400;color:var(--muted);margin-left:6px}
 .plyo.done .pbody{opacity:.55}
+.mob{--rehab:var(--mob);--rehab-soft:var(--mob-soft)}
 .card.rehab{background:var(--rehab-soft);border-color:transparent}
 .card.rehab h3{color:var(--rehab)}.card.rehab .tag{color:var(--rehab);background:var(--surface)}
 .rehab .vol{font-family:var(--font-head);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -276,8 +278,12 @@ function nextWeekOf(c){var x=clone(c);if('m' in x){x.kg=null;x.pct=null;if(x.s)x
 function fitItem(it,W){while(it.wk.length<W)it.wk.push(nextWeekOf(it.wk[it.wk.length-1]));it.wk.length=W;return it;}
 /* rehabilitacja: {u:'r' powtórzenia | 's' czas w sekundach, sets, v wartość, rir, rpe („jak bardzo wymagające?” 1–10)}; rir i rpe mogą być puste */
 var RGROUP='Ćwiczenia rehabilitacyjne';
+/* rozciąganie i mobilność: ten sam typ co rehabilitacja, z flagą mob i bez RIR */
+var MGROUP='Rozciąganie i mobilność';
+function kindTag(it){return it?'<span class="tag">'+(it.mob?'mobilność':'rehabilitacja')+'</span>':'';}
 function rehabWk(){return {u:'r',sets:3,v:10,rir:null,rpe:null};}
 function newItem(e,W){
+  if(e.group===MGROUP)return fitItem({type:'rehab',mob:true,id:uid(),n:e.name,side:false,lib:e.id||'',note:'',wk:[{u:'s',sets:3,v:30,rir:null,rpe:null}]},W);
   if(e.group===RGROUP)return fitItem({type:'rehab',id:uid(),n:e.name,side:false,lib:e.id||'',note:'',wk:[rehabWk()]},W);
   var plyo=e.group==='Plyometria',it=plyo?{type:'plyo',id:uid(),n:e.name,side:false,unit:'powt',lib:e.id||'',note:'',wk:[{n:'',sets:3,reps:5}]}
     :{type:'lift',id:uid(),n:e.name,step:2.5,main:false,lift:'',lib:e.id||'',note:'',wk:[{m:'p',n:3,lo:8,hi:12,rir:2,pct:null,kg:null,s:null}]};
@@ -383,12 +389,12 @@ function plyoCard(it,w){
 }
 var HARD=['','bardzo lekkie','lekkie','dość lekkie','umiarkowane','średnio wymagające','wymagające','mocno wymagające','bardzo wymagające','prawie maksymalne','maksymalne'];
 function rehabCard(it,w){
-  var c=cfg(it,w),lg=S.logs[w+'|'+it.id]||{},aim=rehabAim(c),h='<article class="card rehab" data-id="'+esc(it.id)+'" data-w="'+w+'"><div class="thead"><h3>'+esc(it.n)+'<span class="tag">rehabilitacja</span></h3>'+demoBtn(it)+'</div><div class="demo" hidden></div><div class="vol">'+esc(rehabGoal(it,w))+'</div>';
+  var c=cfg(it,w),lg=S.logs[w+'|'+it.id]||{},aim=rehabAim(c),h='<article class="card rehab'+(it.mob?' mob':'')+'" data-id="'+esc(it.id)+'" data-w="'+w+'"><div class="thead"><h3>'+esc(it.n)+kindTag(it)+'</h3>'+demoBtn(it)+'</div><div class="demo" hidden></div><div class="vol">'+esc(rehabGoal(it,w))+'</div>';
   if(aim)h+='<p class="target">Cel: '+esc(aim)+'</p>';
   if(it.note)h+='<p class="note">'+esc(it.note)+'</p>';
   h+='<div class="fields"><div class="setsrow">';
   for(var i=0;i<c.sets;i++)h+='<label class="f sm"><span>S'+(i+1)+(c.u==='s'?', s':'')+'</span><input data-f="reps" data-i="'+i+'" inputmode="numeric" autocomplete="off" aria-label="Seria '+(i+1)+(c.u==='s'?', czas w sekundach':', powtórzenia')+'" value="'+esc(lg.reps&&lg.reps[i]!=null?lg.reps[i]:'')+'" placeholder="'+c.v+'"></label>';
-  h+='</div><label class="f rir"><span>RIR ost. serii</span><input data-f="rir" inputmode="numeric" autocomplete="off" value="'+esc(lg.rir==null?'':lg.rir)+'" placeholder="'+(c.rir==null?'':c.rir)+'"></label>'
+  h+='</div>'+(it.mob?'':'<label class="f rir"><span>RIR ost. serii</span><input data-f="rir" inputmode="numeric" autocomplete="off" value="'+esc(lg.rir==null?'':lg.rir)+'" placeholder="'+(c.rir==null?'':c.rir)+'"></label>')
   +'<label class="f hard"><span>Jak bardzo wymagające?</span><select data-f="rpe"><option value="">wybierz 1–10</option>';
   for(var q=1;q<=10;q++)h+='<option value="'+q+'"'+(String(lg.rpe)===String(q)?' selected':'')+'>'+q+' – '+HARD[q]+'</option>';
   return h+'</select></label></div><div><button class="btn sm" data-act="rfill">Wykonane zgodnie z planem</button></div></article>';
@@ -514,7 +520,7 @@ function maxUnpack(a){return (a||[]).map(function(m){return {id:m[0],name:m[1],w
 function encPlan(plan,maxes,cl){
   var ip=idPack();
   return zenc([plan.name,plan.weeks,cl||0,maxPack(maxes),plan.days.map(function(d){return [d.name,d.sub||0].concat(d.items.map(function(it){
-    if(it.type==='rehab')return trim0([2,ip(it.id),it.n,wkPack(it.wk,function(c){return trim0([c.u==='s'?1:0,c.sets,c.v,c.rir==null?0:c.rir+1,c.rpe||0]);}),it.side?1:0,it.lib||0,it.note||0]);
+    if(it.type==='rehab')return trim0([2,ip(it.id),it.n,wkPack(it.wk,function(c){return trim0([c.u==='s'?1:0,c.sets,c.v,c.rir==null?0:c.rir+1,c.rpe||0]);}),(it.side?1:0)+(it.mob?2:0),it.lib||0,it.note||0]);
     var l=it.type==='lift',id=ip(it.id);
     var wk=wkPack(it.wk,l?function(c){return trim0([c.m==='d'?[].concat.apply([],c.s.map(function(s){return [s.r,s.kg];})):0,c.n,c.lo,c.hi,c.rir,c.pct,c.kg]);}:function(c){return trim0([c.sets,c.reps,c.n||0]);});
     return trim0(l?[1,id,it.n,wk,it.step,it.main?1:0,it.lift||0,it.lib||0,it.ss||0,it.note||0]:[0,id,it.n,wk,it.unit,it.side?1:0,it.lib||0,it.note||0]);
@@ -524,7 +530,7 @@ function decPlan3(code){
   var a=zdec(code,'PLAN3:'),ip=idUnpack(),W=a[1];
   return {plan:{name:a[0],weeks:W,days:a[4].map(function(d){return {name:d[0],sub:d[1]||'',items:d.slice(2).map(function(x){
     var id=ip(x[1]),wk=wkUnpack(x[3],W);
-    if(x[0]===2)return {type:'rehab',id:id,n:x[2],side:!!x[4],lib:x[5]||'',note:x[6]||'',wk:wk.map(function(c){return {u:c[0]?'s':'r',sets:c[1],v:c[2],rir:c[3]?c[3]-1:null,rpe:c[4]||null};})};
+    if(x[0]===2)return {type:'rehab',id:id,n:x[2],side:!!(x[4]&1),mob:!!(x[4]&2),lib:x[5]||'',note:x[6]||'',wk:wk.map(function(c){return {u:c[0]?'s':'r',sets:c[1],v:c[2],rir:c[3]?c[3]-1:null,rpe:c[4]||null};})};
     if(!x[0])return {type:'plyo',id:id,n:x[2],wk:wk.map(function(c){return {sets:c[0],reps:c[1],n:c[2]||''};}),unit:x[4],side:!!x[5],lib:x[6]||'',note:x[7]||''};
     return {type:'lift',id:id,n:x[2],step:x[4],main:!!x[5],lift:x[6]||'',lib:x[7]||'',ss:x[8]||'',note:x[9]||'',wk:wk.map(function(c){
       var s=null;if(c[0]){s=[];for(var i=0;i<c[0].length;i+=2)s.push({r:c[0][i],kg:c[0][i+1]});}
@@ -564,7 +570,7 @@ function normItem(it,seen,W){
   function kg(v){v=num(v);return v==null?null:clamp(v,0,1000,0);}
   var o,wk=it.wk.slice(0,MAXW);
   if(it.type==='rehab'){
-    o={type:'rehab',id:nid,n:str(it.n,80)||'Ćwiczenie',side:!!it.side,lib:libId(it.lib),note:str(it.note,160)};
+    o={type:'rehab',mob:!!it.mob,id:nid,n:str(it.n,80)||'Ćwiczenie',side:!!it.side,lib:libId(it.lib),note:str(it.note,160)};
     o.wk=wk.map(function(c){c=c||{};var s=c.u==='s';return {u:s?'s':'r',sets:int(c.sets,1,10,3),v:int(c.v,1,s?3600:200,s?30:10),rir:num(c.rir)==null?null:int(c.rir,0,9,2),rpe:num(c.rpe)==null?null:int(c.rpe,1,10,5)};});
   }else if(it.type==='plyo'){
     o={type:'plyo',id:nid,n:str(it.n,80)||'Plyometria',side:!!it.side,unit:UNITS[it.unit]?it.unit:'powt',lib:libId(it.lib),note:str(it.note,160)};
@@ -604,7 +610,7 @@ function viewShare(){return '';}
 /* ---------- biblioteka ćwiczeń ---------- */
 var assetsApi=null,dbRef=null,pushTimer=null,seeded=false,dirtyLib=false,libQ='',libG='',libOpen=null,libMsg={t:'',k:''};
 var KEEP={clearlogs:1,reset:1,delmax:1,delmedia:1,delentry:1,insplan:1,delplan:1,delother:1,delday:1,delweek:1};
-var GROUPS=['Klatka','Plecy','Barki','Biceps','Triceps','Nogi','Brzuch','Plyometria',RGROUP,'Inne'];
+var GROUPS=['Klatka','Plecy','Barki','Biceps','Triceps','Nogi','Brzuch','Plyometria',RGROUP,MGROUP,'Inne'];
 function libById(id){for(var i=0;i<S.lib.length;i++)if(S.lib[i].id===id)return S.lib[i];return null;}
 function libOf(it){return libById(it.lib||it.id);}
 function libId(v){v=String(v==null?'':v);return /^[A-Za-z0-9_-]{0,24}$/.test(v)?v:'';}
@@ -652,7 +658,7 @@ function ctxPanel(){return '';}
 /* ---------- widok: biblioteka planów ---------- */
 var planOpen=null,planMsg={t:'',k:''},planTarget='0',planMode='append';
 function planById(id){return S.plans.filter(function(x){return x.id===id;})[0]||null;}
-function planCount(p){var l=p.items.filter(function(i){return i.type==='lift';}).length,r=p.items.filter(function(i){return i.type==='rehab';}).length,y=p.items.length-l-r;return p.weeks+' '+plural(p.weeks,'tydzień','tygodnie','tygodni')+' · '+p.items.length+' '+plural(p.items.length,'ćwiczenie','ćwiczenia','ćwiczeń')+' ('+l+' siłowych, '+y+' plyo'+(r?', '+r+' rehab.':'')+')';}
+function planCount(p){var l=p.items.filter(function(i){return i.type==='lift';}).length,r=p.items.filter(function(i){return i.type==='rehab'&&!i.mob;}).length,m=p.items.filter(function(i){return i.type==='rehab'&&i.mob;}).length,y=p.items.length-l-r-m;return p.weeks+' '+plural(p.weeks,'tydzień','tygodnie','tygodni')+' · '+p.items.length+' '+plural(p.items.length,'ćwiczenie','ćwiczenia','ćwiczeń')+' ('+l+' siłowych, '+y+' plyo'+(r?', '+r+' rehab.':'')+(m?', '+m+' mobilność':'')+')';}
 function planMsgHtml(){return planMsg.t?'<p class="msg '+planMsg.k+'">'+esc(planMsg.t)+'</p>':'';}
 function viewPlans(){return '';}
 function viewPlanDetail(p){return '';}

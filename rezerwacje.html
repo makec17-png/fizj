@@ -59,7 +59,7 @@ input,textarea{width:100%;min-height:48px;padding:11px 13px;border-radius:12px;b
 (function(){
 'use strict';
 /* Adres wdrożenia Kod.gs, kończy się na /exec. Pusty = podgląd z przykładowymi terminami. */
-var API='';
+var API='https://script.google.com/macros/s/AKfycby0ZZi7_vej7xNEWgznQ9N-Iblba6YqjHPMfnld4eVOF_LlUx_o3snQL6mlShY9NNPz/exec';
 var D=null,svc=null,day=null,slot=null,$=function(i){return document.getElementById(i);};
 function dt(d){var p=d.split('-');return new Date(+p[0],p[1]-1,+p[2],12);}
 function long(d){return dt(d).toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'});}

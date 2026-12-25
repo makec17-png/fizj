@@ -1180,10 +1180,10 @@ function copyNow(text){
 function viewSend(){
   var n=resRows().length;
   var h='<section class="panel share"><h2>Wyślij wyniki trenerowi</h2><p>Wybierz aplikację. Otworzy się wiadomość z wynikami, wystarczy ją wysłać. Zawiera wszystkie Twoje wpisy, komentarze i maksy, więc po treningu wysyłasz tylko najnowszą. Teraz: '+n+' '+plural(n,'wpis','wpisy','wpisów')+'.</p>'
-  +sendBtns()+'<a class="mzcta" href="rezerwacje.html" target="_blank" rel="noopener">'+ic('mas')+'Umów na masaż</a><p class="note">Możesz też skopiować kod i wkleić go samodzielnie:</p>'
+  +sendBtns()+'<p class="note">Możesz też skopiować kod i wkleić go samodzielnie:</p>'
   +'<textarea id="shareCode" readonly aria-label="Kod wyników">'+esc(encRes())+'</textarea>'
   +'<div class="row"><button class="btn" data-act="copycode">Kopiuj kod</button></div>'+(S.cl?'':'<p class="msg err">Ten plan nie ma identyfikatora od trenera. Poproś o nowy kod planu, żeby wyniki trafiły we właściwe miejsce.</p>')+'</section>';
-  return importPanelC()+h+othersHtml();
+  return importPanelC()+'<a class="mzcta" href="rezerwacje.html" target="_blank" rel="noopener">'+ic('mas')+'Umów na masaż</a>'+h+othersHtml();
 }
 
 /* ---------- widok: wyniki podopiecznych ---------- */

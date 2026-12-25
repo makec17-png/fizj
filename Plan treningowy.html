@@ -428,7 +428,7 @@ function setCtx(id){
 }
 function setDayUi(i){if(!ctxEntry())S.ui.day=i;}
 function emptyMaxes(){return [{id:'sq',name:'Przysiad',w:null,r:1},{id:'dl',name:'Martwy ciąg',w:null,r:1},{id:'bn',name:'Ławka płaska',w:null,r:1}];}
-function save(){try{var out={},k;for(k in S)out[k]=S[k];var e=ctxEntry();if(e&&S.mine){e.plan=S.plan;e.maxes=S.maxes;out.plan=S.mine.plan;out.maxes=S.mine.maxes;}delete out.mine;out.at=S.at=Date.now();out.ui=JSON.parse(JSON.stringify(S.ui));out.ui.ctx='me';var js=JSON.stringify(out),lsOk=false;try{localStorage.setItem(KEY,js);lsOk=localStorage.getItem(KEY)===js;}catch(le){}keepSave(js,lsOk);}catch(ce){}}
+function save(){try{var out={},k;for(k in S)out[k]=S[k];var e=ctxEntry();if(e&&S.mine){e.plan=S.plan;e.maxes=S.maxes;out.plan=S.mine.plan;out.maxes=S.mine.maxes;}delete out.mine;out.at=S.at=Date.now();out.ui=JSON.parse(JSON.stringify(S.ui));out.ui.ctx='me';syncProf(out);var js=JSON.stringify(out),lsOk=false;try{localStorage.setItem(KEY,js);lsOk=localStorage.getItem(KEY)===js;if(lsOk)lastJs=js;}catch(le){}keepSave(js,lsOk);}catch(ce){}}
 
 /* ---------- tygodnie: każde ćwiczenie ma w wk[] osobne ustawienia na każdy tydzień ---------- */
 /* siłowe: {m:'p' progresja | 'd' malejące, n serie, lo, hi, rir, pct, kg, s:[{r,kg}] serie malejące}; plyo: {n inna nazwa, sets, reps} */
@@ -1032,6 +1032,53 @@ function demoLib(list){
   });
   return lib;
 }
+/* Kilka osób na jednym urządzeniu: S to otwarty plan, a S.saved[id] trzyma plany i wpisy pozostałych. Klucz to identyfikator podopiecznego z linku. */
+var PROF=['plan','maxes','lib','cl','ct','logs','done','codes','ui'],lastJs=null;
+function keyOf(o){return o.cl?o.cl.id:'_';}
+function pack(o){var x={at:o.at||0};PROF.forEach(function(k){x[k]=o[k];});return x;}
+function savedMap(o){var m=o.saved;return m&&typeof m==='object'&&!Array.isArray(m)?m:{};}
+/* druga karta mogła w tym czasie zapisać wpisy innej osoby: bierzemy nowszą wersję każdego z pozostałych planów */
+function syncProf(out){
+  try{
+    var raw=localStorage.getItem(KEY);if(!raw||raw===lastJs)return;
+    var o=JSON.parse(raw);if(!o||!o.joined||!o.plan)return;
+    var all=Object.assign({},savedMap(o)),me=keyOf(S),mine=S.saved=savedMap(S);all[keyOf(o)]=pack(o);
+    Object.keys(all).forEach(function(k){if(k!==me&&all[k]&&all[k].plan&&(!mine[k]||(all[k].at||0)>(mine[k].at||0)))mine[k]=all[k];});
+    delete mine[me];out.saved=mine;
+  }catch(e){}
+}
+function planIds(p){var m={};planItems(p).forEach(function(i){m[i.id]=1;});return m;}
+/* link bez identyfikatora i z identyfikatorem to ta sama osoba, jeśli plany mają wspólne ćwiczenia */
+function sameOwner(p){
+  if(keyOf(S)===keyOf(p))return true;
+  if(S.cl&&p.cl)return false;
+  var a=planIds(S.plan);return planItems(p.plan).some(function(i){return a[i.id];});
+}
+function openProf(k){
+  var m=S.saved=savedMap(S),x=m[k],o;if(!x||k===keyOf(S))return false;
+  m[keyOf(S)]=pack(S);delete m[k];
+  o=normState(Object.assign({joined:true,plans:S.plans,others:[],saved:m},clone(x)));S=o;return true;
+}
+function newProf(p){
+  var m=S.saved=savedMap(S),ids=planIds(p.plan),logs={},done={};
+  m[keyOf(S)]=pack(S);
+  /* dawniej wszystkie osoby miały wspólne wpisy: te, które pasują tylko do nowego planu, przechodzą razem z nim */
+  Object.keys(m).forEach(function(q){
+    var x=m[q],own=planIds(x.plan);
+    [['logs',logs],['done',done]].forEach(function(t){var src=x[t[0]]||{};Object.keys(src).forEach(function(k){var id=k.slice(k.indexOf('|')+1);if(ids[id]&&!own[id]&&!(k in t[1]))t[1][k]=clone(src[k]);});});
+  });
+  S.logs=logs;S.done=done;S.codes=[];S.maxes=p.maxes.length?p.maxes:emptyMaxes();S.ui={tab:'train',week:1,day:0,ctx:'me'};
+}
+/* wczytuje plan właściwej osoby; force: użytkownik sam wkleił kod, więc nakładamy go, nawet jeśli był już użyty */
+function openPlan(p,force){
+  if(S.joined&&!sameOwner(p)){if(!openProf(keyOf(p)))newProf(p);}
+  if(force||(S.codes||[]).indexOf(p.code)<0)applyPlan(p);
+  S.ui.tab='train';
+}
+function othersHtml(){
+  var m=savedMap(S),k=Object.keys(m);if(!S.joined||!k.length)return '';
+  return '<section class="panel"><h2>Inne plany na tym urządzeniu</h2><p class="muted">Każdy plan ma osobne wpisy i maksy.</p><div class="liblist">'+k.map(function(q){return '<button class="libitem" data-act="openprof" data-id="'+esc(q)+'"><span class="ln">'+esc(m[q].plan.name)+'</span></button>';}).join('')+'</div></section>';
+}
 function applyPlan(p){
   S.lib=demoLib(p.demo);
   if(p.maxes.length)S.maxes=S.joined?mergeMaxes(p.maxes):p.maxes;
@@ -1061,20 +1108,20 @@ function restoreRes(code){
 function fromLink(){
   var h=location.hash.slice(1);try{h=decodeURIComponent(h);}catch(e){}
   if(!/^PLAN[123]:/.test(h))return;
-  if((S.codes||[]).indexOf(codeHash(h))>=0)return;
   try{
-    var p=decPlan(h);
-    if(S.joined&&S.cl&&p.cl&&S.cl.id!==p.cl.id){pending=p;S.ui.tab='send';shareMsg={t:'Ten link zawiera plan innej osoby. Wczytaj go tylko, jeśli jest dla Ciebie.',k:'err'};render();return;}
-    applyPlan(p);save();render();
+    var p=decPlan(h),was=keyOf(S),seen=S.joined&&sameOwner(p)&&(S.codes||[]).indexOf(p.code)>=0;
+    if(seen)return;
+    pending=null;shareMsg={t:'',k:''};openPlan(p);save();render();if(was!==keyOf(S))window.scrollTo(0,0);
   }catch(e){shareMsg={t:'Link do planu jest uszkodzony lub ucięty. Poproś trenera o nowy albo wklej kod.',k:'err'};if(S.joined)S.ui.tab='send';render();}
 }
+var booting=/^#(PLAN|%50LAN)[123](:|%3A)/i.test(location.hash);
 function clientStart(){
   var fin=false;
   function done(json){
     if(fin)return;fin=true;
     if(json&&!keep.touched){try{var o=JSON.parse(json);if(o.joined&&(!S.joined||(o.at||0)>(S.at||0))&&adopt(json))render();}catch(e){}}
     if(!S.joined&&String(window.name).indexOf('PLANS:')===0&&adopt(window.name.slice(6)))render();
-    fromLink();
+    if(booting){booting=false;fromLink();render();}else fromLink();
     if(S.joined){save();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});}catch(e){}}
   }
   setTimeout(function(){done(null);},2000);
@@ -1085,6 +1132,7 @@ document.addEventListener('input',function(){keep.touched=true;},true);
 
 /* ---------- tryb podopiecznego ---------- */
 function renderClient(){
+  if(booting){$('#pn').textContent='';$('#modes').innerHTML='';$('#tabs').style.display='none';$('#view').innerHTML='<section class="panel"><p class="muted" role="status">Wczytuję plan…</p></section>';return;}
   var tabs=S.joined?[['train','Trening'],['prog','Postępy'],['max','Maksy'],['send','Wyślij']]:[];
   if(!S.joined)S.ui.tab='join';else if(['train','prog','max','send'].indexOf(S.ui.tab)<0)S.ui.tab='train';
   $('#pn').textContent=S.joined?S.plan.name:'';
@@ -1096,7 +1144,7 @@ function renderClient(){
 function importPanelC(){
   var h='<section class="panel share'+(S.joined?' imp':'')+'"><h2>'+(S.joined?'Wczytaj zaktualizowany plan':'Wczytaj swój plan')+'</h2><p>'+(S.joined?'Wklej link lub kod od trenera albo swój kod wyników („WYN”), żeby odzyskać wpisy.':'Wklej link lub kod planu od trenera. Zanim cokolwiek zmienię, zobaczysz podsumowanie.')+'</p>'
   +'<textarea id="importCode" placeholder="PLAN3:…" aria-label="Wklej kod planu"></textarea><div class="row"><button class="btn" data-act="import">Sprawdź kod</button></div>';
-  if(pending)h+='<p class="msg ok">Plan „'+esc(pending.plan.name)+'”: '+pending.plan.days.length+' dni, '+pending.plan.days.reduce(function(a,d){return a+d.items.length;},0)+' ćwiczeń.'+(S.joined?' Twoje dotychczasowe wpisy zostają.':'')+'</p><div class="row"><button class="btn primary" data-act="applyimport">Wczytaj plan</button><button class="btn" data-act="cancelimport">Anuluj</button></div>';
+  if(pending)h+='<p class="msg ok">Plan „'+esc(pending.plan.name)+'”: '+pending.plan.days.length+' '+plural(pending.plan.days.length,'dzień','dni','dni')+', '+planItems(pending.plan).length+' '+plural(planItems(pending.plan).length,'ćwiczenie','ćwiczenia','ćwiczeń')+'.'+(!S.joined?'':sameOwner(pending)?' Twoje dotychczasowe wpisy zostają.':' To plan innej osoby. Otworzy się osobno, a obecny plan z wpisami zostanie zapisany.')+'</p><div class="row"><button class="btn primary" data-act="applyimport">Wczytaj plan</button><button class="btn" data-act="cancelimport">Anuluj</button></div>';
   if(shareMsg.t)h+='<p class="msg '+shareMsg.k+'">'+esc(shareMsg.t)+'</p>';
   return h+'</section>';
 }
@@ -1135,7 +1183,7 @@ function viewSend(){
   +sendBtns()+'<a class="mzcta" href="rezerwacje.html" target="_blank" rel="noopener">'+ic('mas')+'Umów na masaż</a><p class="note">Możesz też skopiować kod i wkleić go samodzielnie:</p>'
   +'<textarea id="shareCode" readonly aria-label="Kod wyników">'+esc(encRes())+'</textarea>'
   +'<div class="row"><button class="btn" data-act="copycode">Kopiuj kod</button></div>'+(S.cl?'':'<p class="msg err">Ten plan nie ma identyfikatora od trenera. Poproś o nowy kod planu, żeby wyniki trafiły we właściwe miejsce.</p>')+'</section>';
-  return importPanelC()+h;
+  return importPanelC()+h+othersHtml();
 }
 
 /* ---------- widok: wyniki podopiecznych ---------- */
@@ -1384,7 +1432,8 @@ document.addEventListener('click',function(e){
     catch(err){pending=null;shareMsg={t:'Nie udało się odczytać kodu. Skopiuj go w całości, razem z początkiem „PLAN”.',k:'err'};}
     render();return;
   }
-  if(a==='applyimport'&&pending&&CLIENT){applyPlan(pending);pending=null;shareMsg={t:'',k:''};save();render();window.scrollTo(0,0);return;}
+  if(a==='openprof'){if(openProf(b.dataset.id)){S.ui.tab='train';pending=null;shareMsg={t:'',k:''};if(location.hash)try{history.replaceState(null,'',location.pathname+location.search);}catch(he){}save();render();window.scrollTo(0,0);}return;}
+  if(a==='applyimport'&&pending&&CLIENT){openPlan(pending,true);pending=null;shareMsg={t:'',k:''};save();render();window.scrollTo(0,0);return;}
   if(a==='applyimport'&&pending){S.plan=pending.plan;pending.maxes.forEach(function(m){var ex=maxById(m.id);if(!ex)S.maxes.push(m);else if(m.w!=null){ex.w=m.w;ex.r=m.r;}});if(!ctxEntry()){S.logs={};S.done={};S.ui.day=0;S.ui.week=1;}pending=null;shareMsg={t:ctxEntry()?'Plan wczytany do planu tej osoby.':'Plan wczytany. Znajdziesz go w zakładce Trening.',k:'ok'};save();render();return;}
   if(a==='cancelimport'){pending=null;shareMsg={t:'',k:''};render();return;}
 });

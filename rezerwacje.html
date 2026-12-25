@@ -77,7 +77,7 @@ function load(msg){
     D=r;$('demo').hidden=!!API;
     if(!D.dni.length){$('state').textContent='Teraz nie ma wolnych terminów. Zajrzyj tu za kilka dni.';$('s1').hidden=$('s2').hidden=$('s3').hidden=true;if(msg){$('state').textContent=msg+' Innych wolnych terminów teraz nie ma.';}return;}
     if(msg){$('state').textContent=msg;$('state').className='err';}else $('state').hidden=true;
-    svc=svc||D.uslugi[0].id;slot=null;draw();
+    if(!cur())svc=D.uslugi[0].id;slot=null;draw();
   }).catch(function(){$('state').className='err';$('state').textContent='Nie udało się wczytać terminów. Sprawdź połączenie z internetem.';$('retry').hidden=false;});
 }
 function btn(box,on,parts,fn){var b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',on);parts.forEach(function(p){var e=document.createElement(p[0]);e.textContent=p[1];b.appendChild(e);});b.onclick=fn;box.appendChild(b);}

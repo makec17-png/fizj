@@ -344,6 +344,7 @@ label.l{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mu
 /* zaproszenie na masaż przy wysyłaniu wyników */
 .mzcta{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:10px 20px;border-radius:999px;background:var(--cardio);color:#14120a;font-weight:700;font-size:17px;text-decoration:none}
 .mzcta:hover{filter:brightness(1.08)}.mzcta .ic{width:24px;height:24px;flex:none}
+.upd{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.upd .msg{flex:1 1 180px}.upd .msg:empty{display:none}.upd .btn:disabled{opacity:.5}
 .imp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}.imp>*{grid-column:1/-1}.imp>textarea{grid-column:1;min-height:48px;height:48px;resize:none}.imp>textarea+.row{grid-column:2}
 </style>
 
@@ -1033,7 +1034,7 @@ function demoLib(list){
   return lib;
 }
 /* Kilka osób na jednym urządzeniu: S to otwarty plan, a S.saved[id] trzyma plany i wpisy pozostałych. Klucz to identyfikator podopiecznego z linku. */
-var PROF=['plan','maxes','lib','cl','ct','logs','done','codes','ui'],lastJs=null;
+var PROF=['plan','maxes','lib','cl','ct','logs','done','codes','ui','sh'],lastJs=null;
 function keyOf(o){return o.cl?o.cl.id:'_';}
 function pack(o){var x={at:o.at||0};PROF.forEach(function(k){x[k]=o[k];});return x;}
 function savedMap(o){var m=o.saved;return m&&typeof m==='object'&&!Array.isArray(m)?m:{};}
@@ -1067,7 +1068,7 @@ function newProf(p){
     var x=m[q],own=planIds(x.plan);
     [['logs',logs],['done',done]].forEach(function(t){var src=x[t[0]]||{};Object.keys(src).forEach(function(k){var id=k.slice(k.indexOf('|')+1);if(ids[id]&&!own[id]&&!(k in t[1]))t[1][k]=clone(src[k]);});});
   });
-  S.logs=logs;S.done=done;S.codes=[];S.maxes=p.maxes.length?p.maxes:emptyMaxes();S.ui={tab:'train',week:1,day:0,ctx:'me'};
+  S.logs=logs;S.done=done;S.codes=[];S.sh='';S.maxes=p.maxes.length?p.maxes:emptyMaxes();S.ui={tab:'train',week:1,day:0,ctx:'me'};
 }
 /* wczytuje plan właściwej osoby; force: użytkownik sam wkleił kod, więc nakładamy go, nawet jeśli był już użyty */
 function openPlan(p,force){
@@ -1123,12 +1124,43 @@ function clientStart(){
     if(!S.joined&&String(window.name).indexOf('PLANS:')===0&&adopt(window.name.slice(6)))render();
     if(booting){booting=false;fromLink();render();}else fromLink();
     if(S.joined){save();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});}catch(e){}}
+    checkPlan(false);
   }
   setTimeout(function(){done(null);},2000);
   try{idbDo('readonly',function(s){return s.get(KEY);}).then(done,function(){keep.idb=false;done(null);});}catch(e){keep.idb=false;done(null);}
   window.addEventListener('hashchange',fromLink);
 }
 document.addEventListener('input',function(){keep.touched=true;},true);
+
+/* ---------- aktualizacja planu od trenera ----------
+   Trener udostępnia plan w swoim kalendarzu, a skrypt (ten sam co w rezerwacje.html) oddaje go pod ?plan=<id>.
+   S.sh = skrót ostatnio widzianej wersji: tej samej nie nakładamy drugi raz, żeby nie cofnąć planu z nowszego linku. */
+var PLAN_API='https://script.google.com/macros/s/AKfycby0ZZi7_vej7xNEWgznQ9N-Iblba6YqjHPMfnld4eVOF_LlUx_o3snQL6mlShY9NNPz/exec';
+var up={busy:false,t:'',k:''},hidAt=0;
+function upHtml(){
+  if(!S.joined||!S.cl)return '';
+  return '<div class="upd"><button class="btn" data-act="upd"'+(up.busy?' disabled':'')+'>Zaktualizuj plan</button><p class="msg '+up.k+'" role="status" id="updst">'+esc(up.t)+'</p></div>';
+}
+function upDraw(){var n=$('#updst'),b=document.querySelector('[data-act="upd"]');if(n){n.textContent=up.t;n.className='msg '+up.k;}if(b)b.disabled=up.busy;}
+function checkPlan(manual){
+  if(up.busy||booting||!S.joined||!S.cl)return;
+  var id=S.cl.id,ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort();},20000);
+  function end(t,k){clearTimeout(tm);up={busy:false,t:t,k:k||''};upDraw();}
+  up={busy:true,t:manual?'Sprawdzam…':'',k:''};upDraw();
+  fetch(PLAN_API+'?plan='+encodeURIComponent(id),ac?{signal:ac.signal}:{}).then(function(r){return r.json();}).then(function(r){
+    if(!S.cl||S.cl.id!==id){end('');return;}
+    if(!r||!r.ok)throw 0;
+    if(!r.plan){end(manual?'Trener nie udostępnił jeszcze zmian w ten sposób. Masz plan z linku.':'');return;}
+    var p=decPlan(String(r.plan).trim());if(!p.cl||p.cl.id!==id)throw 0;
+    var now=new Date().toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}),c=S.codes||[];
+    if(S.sh===p.code||c[c.length-1]===p.code){if(S.sh!==p.code){S.sh=p.code;save();}end(manual?'Masz aktualny plan (sprawdzono o '+now+').':'','ok');return;}
+    if(!manual&&busyEditing()){end('Jest nowa wersja planu. Naciśnij „Zaktualizuj plan”.','ok');return;}
+    var tab=S.ui.tab;applyPlan(p);S.ui.tab=tab;S.sh=p.code;save();
+    end('Plan zaktualizowany o '+now+'. Twoje wpisy zostały.','ok');render();
+  }).catch(function(){end(manual?'Nie udało się sprawdzić planu. Sprawdź internet i spróbuj ponownie.':'',manual?'err':'');});
+}
+/* strona dodana do ekranu głównego często się nie przeładowuje: po dłuższej przerwie sprawdzamy sami */
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>18e5)checkPlan(false);});
 
 /* ---------- tryb podopiecznego ---------- */
 function renderClient(){
@@ -1139,7 +1171,7 @@ function renderClient(){
   $('#modes').innerHTML=tabs.map(function(t){return navBtn('tab',t[0],{train:'lift'}[t[0]]||t[0],t[1],S.ui.tab===t[0]);}).join('');
   $('#tabs').style.display='none';
   var v={join:viewJoin,train:viewTrain,prog:viewProg,max:viewMax,send:viewSend}[S.ui.tab]||viewTrain;
-  $('#view').innerHTML=v()+'<div id="keepst">'+keepHtml()+'</div>';updProg();
+  $('#view').innerHTML=(S.ui.tab==='train'?upHtml():'')+v()+'<div id="keepst">'+keepHtml()+'</div>';updProg();
 }
 function importPanelC(){
   var h='<section class="panel share'+(S.joined?' imp':'')+'"><h2>'+(S.joined?'Wczytaj zaktualizowany plan':'Wczytaj swój plan')+'</h2><p>'+(S.joined?'Wklej link lub kod od trenera albo swój kod wyników („WYN”), żeby odzyskać wpisy.':'Wklej link lub kod planu od trenera. Zanim cokolwiek zmienię, zobaczysz podsumowanie.')+'</p>'
@@ -1266,6 +1298,7 @@ document.addEventListener('click',function(e){
   var a=b.dataset.act,d=+b.dataset.d,k=+b.dataset.k;
   if(!KEEP[a])confirmKey=null;
   if(a==='tab'){S.ui.tab=b.dataset.v;save();render();window.scrollTo(0,0);return;}
+  if(a==='upd'){checkPlan(true);return;}
   if(a==='week'){S.ui.week=+b.dataset.v;save();render();return;}
   if(a==='day'){S.ui.day=+b.dataset.v;save();render();return;}
   if(a==='fill'){
@@ -1432,7 +1465,7 @@ document.addEventListener('click',function(e){
     catch(err){pending=null;shareMsg={t:'Nie udało się odczytać kodu. Skopiuj go w całości, razem z początkiem „PLAN”.',k:'err'};}
     render();return;
   }
-  if(a==='openprof'){if(openProf(b.dataset.id)){S.ui.tab='train';pending=null;shareMsg={t:'',k:''};if(location.hash)try{history.replaceState(null,'',location.pathname+location.search);}catch(he){}save();render();window.scrollTo(0,0);}return;}
+  if(a==='openprof'){if(openProf(b.dataset.id)){S.ui.tab='train';pending=null;shareMsg={t:'',k:''};if(location.hash)try{history.replaceState(null,'',location.pathname+location.search);}catch(he){}up={busy:false,t:'',k:''};save();render();window.scrollTo(0,0);checkPlan(false);}return;}
   if(a==='applyimport'&&pending&&CLIENT){openPlan(pending,true);pending=null;shareMsg={t:'',k:''};save();render();window.scrollTo(0,0);return;}
   if(a==='applyimport'&&pending){S.plan=pending.plan;pending.maxes.forEach(function(m){var ex=maxById(m.id);if(!ex)S.maxes.push(m);else if(m.w!=null){ex.w=m.w;ex.r=m.r;}});if(!ctxEntry()){S.logs={};S.done={};S.ui.day=0;S.ui.week=1;}pending=null;shareMsg={t:ctxEntry()?'Plan wczytany do planu tej osoby.':'Plan wczytany. Znajdziesz go w zakładce Trening.',k:'ok'};save();render();return;}
   if(a==='cancelimport'){pending=null;shareMsg={t:'',k:''};render();return;}

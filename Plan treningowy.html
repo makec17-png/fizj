@@ -344,6 +344,7 @@ label.l{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mu
 /* zaproszenie na masaż przy wysyłaniu wyników */
 .mzcta{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:10px 20px;border-radius:999px;background:var(--cardio);color:#14120a;font-weight:700;font-size:17px;text-decoration:none}
 .mzcta:hover{filter:brightness(1.08)}.mzcta .ic{width:24px;height:24px;flex:none}
+.imp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}.imp>*{grid-column:1/-1}.imp>textarea{grid-column:1;min-height:48px;height:48px;resize:none}.imp>textarea+.row{grid-column:2}
 </style>
 
 <div class="top"><div class="wrap">
@@ -1093,7 +1094,7 @@ function renderClient(){
   $('#view').innerHTML=v()+'<div id="keepst">'+keepHtml()+'</div>';updProg();
 }
 function importPanelC(){
-  var h='<section class="panel share"><h2>'+(S.joined?'Wczytaj zaktualizowany plan':'Wczytaj swój plan')+'</h2><p>Wklej link lub kod planu od trenera. Zanim cokolwiek zmienię, zobaczysz podsumowanie.'+(S.joined?' Możesz tu też wkleić swój kod wyników („WYN”), żeby przywrócić utracone wpisy.':'')+'</p>'
+  var h='<section class="panel share'+(S.joined?' imp':'')+'"><h2>'+(S.joined?'Wczytaj zaktualizowany plan':'Wczytaj swój plan')+'</h2><p>'+(S.joined?'Wklej link lub kod od trenera albo swój kod wyników („WYN”), żeby odzyskać wpisy.':'Wklej link lub kod planu od trenera. Zanim cokolwiek zmienię, zobaczysz podsumowanie.')+'</p>'
   +'<textarea id="importCode" placeholder="PLAN3:…" aria-label="Wklej kod planu"></textarea><div class="row"><button class="btn" data-act="import">Sprawdź kod</button></div>';
   if(pending)h+='<p class="msg ok">Plan „'+esc(pending.plan.name)+'”: '+pending.plan.days.length+' dni, '+pending.plan.days.reduce(function(a,d){return a+d.items.length;},0)+' ćwiczeń.'+(S.joined?' Twoje dotychczasowe wpisy zostają.':'')+'</p><div class="row"><button class="btn primary" data-act="applyimport">Wczytaj plan</button><button class="btn" data-act="cancelimport">Anuluj</button></div>';
   if(shareMsg.t)h+='<p class="msg '+shareMsg.k+'">'+esc(shareMsg.t)+'</p>';
@@ -1134,7 +1135,7 @@ function viewSend(){
   +sendBtns()+'<a class="mzcta" href="rezerwacje.html" target="_blank" rel="noopener">'+ic('mas')+'Umów na masaż</a><p class="note">Możesz też skopiować kod i wkleić go samodzielnie:</p>'
   +'<textarea id="shareCode" readonly aria-label="Kod wyników">'+esc(encRes())+'</textarea>'
   +'<div class="row"><button class="btn" data-act="copycode">Kopiuj kod</button></div>'+(S.cl?'':'<p class="msg err">Ten plan nie ma identyfikatora od trenera. Poproś o nowy kod planu, żeby wyniki trafiły we właściwe miejsce.</p>')+'</section>';
-  return h+importPanelC();
+  return importPanelC()+h;
 }
 
 /* ---------- widok: wyniki podopiecznych ---------- */

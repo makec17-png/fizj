@@ -1386,9 +1386,12 @@ function checkPlan(manual){
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>18e5)checkPlan(false);});
 
 /* ---------- oprowadzenie po stronie ----------
-   Krok: [zakładka lub '', selektor, tytuł, opis, miejsce kursora w tabeli serii 0–1]. Krok, którego elementu nie ma w planie, jest pomijany.
+   Krok: [zakładka lub '', selektor, tytuł, opis, miejsce kursora w tabeli serii 0–1, znaczniki]. Krok, którego elementu nie ma w planie, jest pomijany;
+   jeśli jest tylko w innym dniu, oprowadzenie przełącza dzień. Znaczniki: n = nowość (pokaz „Co nowego”; przy kolejnych nowościach zwiększ NEWSV i oznacz tylko je), f = kafelek pulsuje na próbę.
    Kursor tylko pokazuje: w trakcie strona jest nieaktywna (inert), a na końcu wraca zakładka, dzień i miejsce sprzed startu. */
 var LC='.card[data-id]:not(.rehab)';
+var TMS='.tgrid .card:is(:not(.plyo),.cardio) .tmr';
+var TME='.tgrid .card .tmr';
 var TOUR=[
   ['','','Pokażę Ci, co gdzie jest','Kursor przejdzie po stronie i wskaże najważniejsze miejsca. To tylko pokaz: nic się nie zapisze ani nie zmieni w Twoich wynikach.'],
   ['train','#modes','Menu','Tu przełączasz się między czterema częściami strony: Trening, Postępy, Maksy i Wyślij.'],
@@ -1398,12 +1401,18 @@ var TOUR=[
   ['train','#dayhero','Ile zostało','Tu widzisz, ile ćwiczeń z tego dnia jest zaliczonych, a czego jeszcze brakuje.'],
   ['train','.tdrow label','Data treningu','Data wpisze się sama przy pierwszym wpisie. Zmień ją, jeśli uzupełniasz trening później.'],
   ['train','.tgrid [data-act="demo"]','Pokaz ćwiczenia','Nie pamiętasz, jak zrobić ćwiczenie? Tu są wskazówki, a jeśli trener je dodał, także film.'],
+  ['train','.tgrid .sshead','Superseria','Ćwiczenia w jednej ramce robisz na zmianę: jedna seria A1, potem jedna seria A2 i od początku, aż skończysz wszystkie serie. Między nimi widzisz, ile odpocząć.',0,'n'],
   ['train','.card.plyo:not(.cardio) [data-pchk]','Plyometria: odhacz','Przy skokach i rzutach nie wpisujesz ciężaru. Po wykonaniu wszystkich serii zaznacz kółko.'],
+  ['train','.card.plyo:not(.cardio) .tmr','Minutnik przy plyometrii','Każda seria ma swój przycisk. Naciśnij S1 po pierwszej serii, S2 po drugiej i tak dalej, a ruszy odliczanie przerwy. ✓ pokazuje, po których seriach był już włączony.',0,'n'],
   ['train','.card.cardio','Wydolność','Zaznacz kółko po wykonaniu. Jeśli jest pole „Wykonane”, wpisz swój czas lub dystans.'],
-  ['train','.card.rehab .fields','Rehabilitacja i rozciąganie','Wpisz wykonane serie i oceń, jak bardzo było to wymagające. Jeśli jest pole „Ból podczas ćwiczenia”, zaznacz ból od 0 do 10.'],
+  ['train','.card.cardio .ivl','Stoper interwałowy','Ustaw czas pracy, czas przerwy i liczbę rund, potem naciśnij „Start”. Masz 5 sekund na przygotowanie, a dalej stoper sam zmienia pracę i przerwę i daje sygnał. Ustawienia zostają w tym telefonie.',0,'n'],
+  ['train','.card.rehab .hds','Stopery serii na czas','Każda seria ma swój stoper. Ustaw czas przyciskami −5 i +5 albo wpisz go i naciśnij „Start”. Po 5 sekundach na przygotowanie zacznie się odliczanie. Wykonany czas zapisze się sam, także gdy zatrzymasz stoper wcześniej.',0,'n'],
+  ['train','.card.rehab .fields','Rehabilitacja i rozciąganie','Jeśli są pola serii, wpisz, ile powtórzeń udało się zrobić. Potem oceń, jak bardzo było to wymagające. Jeśli jest pole „Ból podczas ćwiczenia”, zaznacz ból od 0 do 10.'],
   ['train',LC+' :is(label.kg,.dsets)','Ciężar','Wpisz, ile kilogramów było na sztandze, hantlu lub maszynie. Szara liczba w polu to podpowiedź, a nie Twój wpis.',.6],
   ['train',LC+' :is(.setsrow,.dsets)','Powtórzenia','Wpisz, ile powtórzeń udało się zrobić w każdej serii. S1 to pierwsza seria, S2 druga i tak dalej.',.9],
   ['train',LC+' label.rir','RIR, czyli zapas','Ile powtórzeń dałoby się jeszcze zrobić na końcu ostatniej serii? 0 to żadnego, 2 to jeszcze dwa. Na tej podstawie trener dobiera kolejny ciężar.'],
+  ['train',TMS,'Minutnik przerwy','Naciśnij po każdej zrobionej serii. Na dole ekranu ruszy odliczanie. Przyciskami −15 i +15 skrócisz lub wydłużysz przerwę, a ✕ ją zatrzyma.',0,'n'],
+  ['train',TME,'Koniec odliczania','Gdy czas minie, kafelek zmienia kolory, tak jak teraz, razem z paskiem na dole, i słychać sygnał. Naciśnij „OK” albo dotknij kafelka. Nie blokuj telefonu w trakcie przerwy, bo sygnał może się nie odezwać.',0,'nf'],
   ['train','.tgrid .cm','Komentarz','Coś bolało albo poszło wyjątkowo dobrze? Dopisz to tutaj. Trener przeczyta to razem z wynikami.'],
   ['prog','#prog','Postępy','Tu zobaczysz, jak rosną Twoje ciężary, i sprawdzisz, które treningi są zrobione. Wykresy pojawiają się po wpisaniu ciężaru i powtórzeń.'],
   ['max','.mxlist','Maksy','Wpisz swój najlepszy ciężar i liczbę powtórzeń. Z tego liczą się ciężary startowe. Nie znasz ich? Zostaw puste pola.'],
@@ -1417,20 +1426,48 @@ var TOUR0=[
   ['','[data-act="import"]','Sprawdź kod','Po wklejeniu naciśnij ten przycisk. Zobaczysz podsumowanie planu i dopiero wtedy go wczytasz.'],
   ['','.hlp','Po wczytaniu planu','Naciśnij „Pomoc” jeszcze raz, a pokażę Ci cały trening krok po kroku.']
 ];
+var NEWS0=['','','Co nowego','Pokażę Ci tylko to, czego wcześniej tu nie było. To pokaz: nic się nie zapisze ani nie zmieni w Twoich wynikach.'];
 var tour=null;
+/* „Co nowego”: raz na urządzeniu dla osób, które widziały już pytanie o oprowadzenie */
+var NEWSK='plan-silowy-nowosci',NEWSV=1,newsOk=false;try{newsOk=+localStorage.getItem(NEWSK)>=NEWSV;}catch(e){}
+function newsDone(){newsOk=true;try{localStorage.setItem(NEWSK,String(NEWSV));}catch(e){}}
 /* pytanie „Pokazać Ci stronę?”: raz na urządzeniu, aż do odpowiedzi albo do pierwszego użycia „Pomoc” */
 var ASKK='plan-silowy-pomoc',asked=false;try{asked=localStorage.getItem(ASKK)==='1';}catch(e){}
-function askDone(){asked=true;try{localStorage.setItem(ASKK,'1');}catch(e){}}
+function askDone(){newsDone();asked=true;try{localStorage.setItem(ASKK,'1');}catch(e){}}
 function askHtml(){
-  return asked?'':'<section class="panel ask" aria-labelledby="askt"><div><h2 id="askt">Pokazać Ci stronę?</h2><p>Krótko pokażę, co gdzie jest i jak wpisywać trening.</p></div><div class="row"><button class="btn primary" data-act="tour">Pokaż</button><button class="btn" data-act="asknot">Nie teraz</button></div></section>';
+  if(asked)return newsOk||!tourSteps(true).length?'':'<section class="panel ask" aria-labelledby="askt"><div><h2 id="askt">Nowości na stronie</h2><p>Doszły minutniki i kilka innych rzeczy. Pokażę Ci, jak działają.</p></div><div class="row"><button class="btn primary" data-act="tournew">Pokaż</button><button class="btn" data-act="asknot">Nie teraz</button></div></section>';
+  return '<section class="panel ask" aria-labelledby="askt"><div><h2 id="askt">Pokazać Ci stronę?</h2><p>Krótko pokażę, co gdzie jest i jak wpisywać trening.</p></div><div class="row"><button class="btn primary" data-act="tour">Pokaż</button><button class="btn" data-act="asknot">Nie teraz</button></div></section>';
 }
 function tourDay(){
   function kinds(d){var m={};d.items.forEach(function(i){m[i.type]=1;});return Object.keys(m).length+(m.lift?10:0);}
   var best=Math.min(S.ui.day||0,S.plan.days.length-1);S.plan.days.forEach(function(d,i){if(kinds(d)>kinds(S.plan.days[best]))best=i;});return best;
 }
-function tourHas(t){
-  var it=[].concat.apply([],[S.plan.days[tour.day].items]),q=t[1];
+/* kroki dla tego planu; k.d = dzień, w którym jest pokazywany element: najlepiej day, a jeśli go tam nie ma, pierwszy pasujący */
+function tourSteps(news){
+  var day=tourDay(),ds=S.plan.days.map(function(d,i){return i;}).filter(function(i){return i!==day;});ds.unshift(day);
+  return TOUR.filter(function(t){return !news||/n/.test(t[5]||'');}).map(function(t){var k=t.slice(),d=ds.filter(function(i){return tourHas(t,i);});k.d=d.length?d[0]:-1;tourTxt(k);return k;}).filter(function(k){return k.d>=0;});
+}
+/* opisy wspólne dla kilku rodzajów ćwiczeń: zostaje tylko to, co jest w planie */
+function tourTxt(k){
+  var its=planItems(S.plan),w=Math.max(1,Math.min(S.ui.week||1,S.plan.weeks));
+  function any(ty,f){return its.some(function(i){return i.type===ty&&(!f||f(i));});}
+  if(k[1]==='.card.rehab .fields'){
+    var rh=any('rehab',function(i){return !i.mob;}),mb=any('rehab',function(i){return i.mob;}),rp=any('rehab',function(i){return cfg(i,w).u!=='s';});
+    k[2]=rh&&mb?'Rehabilitacja i rozciąganie':rh?'Rehabilitacja':'Rozciąganie i mobilność';
+    k[3]=(rp?(any('rehab',function(i){return cfg(i,w).u==='s';})?'Przy seriach na powtórzenia wpisz':'Wpisz')+', ile powtórzeń udało się zrobić. Potem oceń':'Po ćwiczeniu oceń')+', jak bardzo było to wymagające.'+(rh?(mb?' Przy rehabilitacji zaznacz':' Zaznacz')+' też ból od 0 do 10.':'');
+  }
+  if(k[1]==='.card.cardio')k[3]='Zaznacz kółko po wykonaniu.'+(any('cardio',function(i){return cfg(i,w).u!=='c';})?' W polu „Wykonane” wpisz swój czas lub dystans.':'');
+  if(k[1]==='#prog'&&!any('lift'))k[3]='Tu sprawdzisz, które treningi są zrobione i jak regularnie ćwiczysz.';
+}
+function tourHas(t,di){
+  var it=S.plan.days[di].items,q=t[1],w=Math.max(1,Math.min(S.ui.week||1,S.plan.weeks));
   function any(f){return it.some(f);}
+  if(q==='.tgrid .sshead')return any(function(i){return ssMem(it,i).length>1;});
+  if(q===TME)return any(function(i){return !!tmRow(i,w);});
+  if(q==='.mxlist')return planItems(S.plan).some(function(i){return i.type==='lift';});
+  if(q===TMS)return any(function(i){return i.type!=='plyo'&&!!tmRow(i,w);});
+  if(q==='.card.cardio .ivl')return any(isIvl);
+  if(q==='.card.rehab .hds')return any(function(i){return i.type==='rehab'&&cfg(i,w).u==='s';});
   if(q==='.upd .btn')return !!S.cl;
   if(q.indexOf(LC)===0)return any(function(i){return i.type==='lift';});
   if(q.indexOf('.card.plyo')===0)return any(function(i){return i.type==='plyo';});
@@ -1439,11 +1476,11 @@ function tourHas(t){
   if(q.indexOf('.tgrid')===0||q.indexOf('.tdrow')===0)return it.length>0;
   return true;
 }
-function tourStart(btn){
+function tourStart(news){
   if(tour||booting)return;
-  var j=S.joined;if(j)askDone();
+  var j=S.joined;if(j){if(news)newsDone();else askDone();}
   tour={i:0,n:0,y:window.scrollY,tab:S.ui.tab,d:S.ui.day,w:S.ui.week,day:0,steps:TOUR0,tm:[],slow:!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)};
-  if(j){tour.day=tourDay();S.ui.day=tour.day;tour.steps=TOUR.filter(tourHas);render();}
+  if(j){tour.steps=tourSteps(news);if(news)tour.steps=[NEWS0].concat(tour.steps,[TOUR[TOUR.length-1]]);tour.day=tourDay();S.ui.day=tour.day;render();}
   var o=document.createElement('div');o.id='tour';
   o.innerHTML='<div class="spot off"></div><div class="cur" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 2l7.200 18.500 2.700-7.600 7.600-2.700z" fill="#fff" stroke="#0a0c14" stroke-width="1.500" stroke-linejoin="round"/></svg></div>'
   +'<div class="tc" role="dialog" aria-modal="true" aria-labelledby="tct" aria-describedby="tcp" tabindex="-1"></div>';
@@ -1468,11 +1505,13 @@ function tourEnd(){
 function tourShow(){
   var t=tour,s=t.steps[t.i],n=t.steps.length,c=t.el.querySelector('.tc'),last=t.i===n-1;
   t.tm.forEach(clearTimeout);t.tm=[];
+  document.querySelectorAll('.card.tmf').forEach(function(x){x.classList.remove('tmf');});
   c.innerHTML='<div class="tn">'+(t.i+1)+' z '+n+'</div><div class="bar2"><i style="width:'+Math.round((t.i+1)/n*100)+'%"></i></div><h2 id="tct">'+esc(s[2])+'</h2><p id="tcp">'+esc(s[3])+'</p><div class="tb">'+(last?'':'<button class="btn" data-t="end">Zakończ</button>')+(t.i?'<button class="btn" data-t="back">Wstecz</button>':'')+'<button class="btn primary" data-t="next">'+(last?'Zamknij':t.i?'Dalej':'Zaczynamy')+'</button></div>';
   c.scrollTop=0;c.focus({preventScroll:true});
   function land(){
     if(s[0]&&S.ui.tab!==s[0]){S.ui.tab=s[0];render();window.scrollTo(0,0);}
-    t.q=s[1];tourScroll();tourPlace();
+    if(s[0]==='train'&&s.d!=null&&S.ui.day!==s.d){S.ui.day=s.d;render();}
+    t.q=s[1];if(/f/.test(s[5]||'')){var fc=$(s[1]);fc=fc&&fc.closest('.card');if(fc){fc.classList.add('tmf');t.q='.card.tmf';}}tourScroll();tourPlace();
     if(s[1])t.tm.push(setTimeout(tourTap,t.slow?650:0));
   }
   /* zmiana zakładki: kursor najpierw naciska ją w menu */
@@ -1644,6 +1683,7 @@ document.addEventListener('click',function(e){
   if(!KEEP[a])confirmKey=null;
   if(a==='tab'){S.ui.tab=b.dataset.v;save();render();window.scrollTo(0,0);return;}
   if(a==='tour'){tourStart();return;}
+  if(a==='tournew'){tourStart(true);return;}
   if(a==='asknot'){askDone();render();var hb=$('.hlp');if(hb)hb.focus({preventScroll:true});return;}
   if(a==='upd'){checkPlan(true);return;}
   if(a==='week'){S.ui.week=+b.dataset.v;save();render();return;}

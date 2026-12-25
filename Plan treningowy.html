@@ -203,6 +203,7 @@ option,optgroup{background:#151824;color:var(--fg)}
 /* pomoc: oprowadzenie po stronie */
 .hlp{display:flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:0 14px 0 8px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(255,255,255,.07);color:var(--fg);font-weight:600;cursor:pointer}
 .hlp i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-fg);font-style:normal;font-weight:700}
+.panel.ask{display:flex;flex-direction:row;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;border-color:var(--accent)}.panel.ask>div:first-child{flex:1 1 220px}.ask p{margin:4px 0 0;color:var(--muted)}.ask .btn{min-height:44px}
 #tour{position:fixed;inset:0;z-index:60;touch-action:none;overflow:hidden}
 #tour .spot{position:absolute;border-radius:16px;border:2px solid var(--accent);box-shadow:0 0 0 9999px rgba(3,4,10,.74)}
 #tour .spot.off{border-color:transparent}
@@ -1213,6 +1214,12 @@ var TOUR0=[
   ['','.hlp','Po wczytaniu planu','Naciśnij „Pomoc” jeszcze raz, a pokażę Ci cały trening krok po kroku.']
 ];
 var tour=null;
+/* pytanie „Pokazać Ci stronę?”: raz na urządzeniu, aż do odpowiedzi albo do pierwszego użycia „Pomoc” */
+var ASKK='plan-silowy-pomoc',asked=false;try{asked=localStorage.getItem(ASKK)==='1';}catch(e){}
+function askDone(){asked=true;try{localStorage.setItem(ASKK,'1');}catch(e){}}
+function askHtml(){
+  return asked?'':'<section class="panel ask" aria-labelledby="askt"><div><h2 id="askt">Pokazać Ci stronę?</h2><p>Krótko pokażę, co gdzie jest i jak wpisywać trening.</p></div><div class="row"><button class="btn primary" data-act="tour">Pokaż</button><button class="btn" data-act="asknot">Nie teraz</button></div></section>';
+}
 function tourDay(){
   function kinds(d){var m={};d.items.forEach(function(i){m[i.type]=1;});return Object.keys(m).length+(m.lift?10:0);}
   var best=Math.min(S.ui.day||0,S.plan.days.length-1);S.plan.days.forEach(function(d,i){if(kinds(d)>kinds(S.plan.days[best]))best=i;});return best;
@@ -1230,9 +1237,9 @@ function tourHas(t){
 }
 function tourStart(btn){
   if(tour||booting)return;
-  var j=S.joined;
+  var j=S.joined;if(j)askDone();
   tour={i:0,n:0,y:window.scrollY,tab:S.ui.tab,d:S.ui.day,w:S.ui.week,day:0,steps:TOUR0,tm:[],slow:!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)};
-  if(j){tour.day=tourDay();S.ui.day=tour.day;tour.steps=TOUR.filter(tourHas);}
+  if(j){tour.day=tourDay();S.ui.day=tour.day;tour.steps=TOUR.filter(tourHas);render();}
   var o=document.createElement('div');o.id='tour';
   o.innerHTML='<div class="spot off"></div><div class="cur" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 2l7.200 18.500 2.700-7.600 7.600-2.700z" fill="#fff" stroke="#0a0c14" stroke-width="1.500" stroke-linejoin="round"/></svg></div>'
   +'<div class="tc" role="dialog" aria-modal="true" aria-labelledby="tct" aria-describedby="tcp" tabindex="-1"></div>';
@@ -1305,7 +1312,7 @@ function renderClient(){
   $('#modes').innerHTML=tabs.map(function(t){return navBtn('tab',t[0],{train:'lift'}[t[0]]||t[0],t[1],S.ui.tab===t[0]);}).join('');
   $('#tabs').style.display='none';
   var v={join:viewJoin,train:viewTrain,prog:viewProg,max:viewMax,send:viewSend}[S.ui.tab]||viewTrain;
-  $('#view').innerHTML=(S.ui.tab==='train'?upHtml():'')+v()+'<div id="keepst">'+keepHtml()+'</div>';updProg();
+  $('#view').innerHTML=(S.ui.tab==='train'?askHtml()+upHtml():'')+v()+'<div id="keepst">'+keepHtml()+'</div>';updProg();
 }
 function importPanelC(){
   var h='<section class="panel share'+(S.joined?' imp':'')+'"><h2>'+(S.joined?'Wczytaj zaktualizowany plan':'Wczytaj swój plan')+'</h2><p>'+(S.joined?'Wklej link lub kod od trenera albo swój kod wyników („WYN”), żeby odzyskać wpisy.':'Wklej link lub kod planu od trenera. Zanim cokolwiek zmienię, zobaczysz podsumowanie.')+'</p>'
@@ -1433,6 +1440,7 @@ document.addEventListener('click',function(e){
   if(!KEEP[a])confirmKey=null;
   if(a==='tab'){S.ui.tab=b.dataset.v;save();render();window.scrollTo(0,0);return;}
   if(a==='tour'){tourStart();return;}
+  if(a==='asknot'){askDone();render();var hb=$('.hlp');if(hb)hb.focus({preventScroll:true});return;}
   if(a==='upd'){checkPlan(true);return;}
   if(a==='week'){S.ui.week=+b.dataset.v;save();render();return;}
   if(a==='day'){S.ui.day=+b.dataset.v;save();render();return;}

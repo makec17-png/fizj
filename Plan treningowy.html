@@ -245,6 +245,28 @@ option,optgroup{background:#151824;color:var(--fg)}
 .plyo .vol,.rehab .vol{font-size:19px}
 .ss{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);border-radius:22px;padding:14px}
 .sshead b{font-size:17px;letter-spacing:0;text-transform:none}
+/* minutnik przerw */
+.tmr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13.5px}.tmr>span{flex-basis:100%}
+.tmb{min-height:44px;min-width:62px;padding:0 14px;border-radius:999px;border:1px solid var(--c,var(--accent));background:rgba(0,0,0,.35);color:#fff;font-weight:600;cursor:pointer}
+.tmb.on{background:var(--c,var(--accent));color:#0a0c14}
+.tmbar{position:fixed;z-index:26;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:10px 10px 14px 16px;border-radius:20px;border:1px solid var(--accent);background:#0c2a34;box-shadow:0 10px 34px rgba(0,0,0,.6);overflow:hidden}
+.tmbar i{position:absolute;left:0;bottom:0;height:5px;background:var(--accent)}
+.tmbar .tmt{font-size:32px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;color:#fff}
+.tmbar .tmi{flex:1 1 0;min-width:0;display:flex;flex-direction:column;font-size:13px;line-height:1.25}.tmbar .tmi small{font-size:12px;color:#b9bfce}.tmbar .tmi>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tmbar button{flex:none;min-width:44px;min-height:44px;padding:0 6px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;font-weight:600;cursor:pointer}
+.tmbar.lo{background:#4a3205;border-color:#ffcb3d}.tmbar.lo i{background:#ffcb3d}.tmbar.lo .tmt{color:#ffcb3d}
+.tmbar.wk{background:#0f3d22;border-color:#4ade80}.tmbar.wk i{background:#4ade80}.tmbar.wk .tmt{color:#4ade80}
+.hds,.ivl{display:flex;flex-direction:column;gap:10px}.setsrow:empty{display:none}
+.hd{display:grid;grid-template-columns:30px 44px minmax(56px,84px) 44px minmax(0,1fr);gap:4px 6px;align-items:center}.hd.iv{grid-template-columns:minmax(0,1fr) 44px 84px 44px;max-width:360px}
+.hd .hnm{font-size:15px}.hd.iv .hnm{font-size:13.5px}.hd button:not(.tmb){min-height:44px;padding:0;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:#fff;font-weight:600;cursor:pointer}
+.hd label{position:relative;display:block}.hd label span{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:13px;color:#b9bfce;pointer-events:none}
+.hd input{width:100%;min-height:44px;padding:8px 18px 8px 8px;text-align:center;font-size:17px;font-weight:600;border-radius:11px;border:1px solid rgba(255,255,255,.15);background:rgba(6,8,15,.72);color:#fff}.hd.iv input{padding:8px}
+.hd .tmb{padding:0 6px;min-width:0;font-variant-numeric:tabular-nums;white-space:nowrap}.hd.run .tmb{background:var(--c);color:#0a0c14}.hd small{grid-column:2/-1;font-size:12.5px;color:#d5dae6}.hd small:empty{display:none}.hd.ok .hnm{color:#4ade80}
+.ivl{margin-top:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,.15)}.ivg{display:flex;align-items:center;gap:12px;font-size:13.5px}
+.tmbar.end{background:#4ade80;border-color:#fff;color:#06210f}.tmbar.end .tmt,.tmbar.end .tmi small{color:#06210f}.tmbar.end .tmi small{font-size:15px;font-weight:700}.tmbar.end button{background:#06210f;border-color:#06210f;color:#fff;min-width:52px}
+.card.tmf.tmf.tmf{background:#17683a;border-color:#4ade80;box-shadow:0 0 0 3px #4ade80}
+@media (max-width:899px){.tmbar{bottom:calc(88px + env(safe-area-inset-bottom,0px))}body.tmon{padding-bottom:calc(180px + env(safe-area-inset-bottom,0px))}}
+@media (prefers-reduced-motion:no-preference){.tmbar.end{animation:tmb 1.2s ease-in-out infinite}.card.tmf.tmf.tmf{animation:tmc 1.2s ease-in-out infinite}@keyframes tmb{50%{background:#ffd829}}@keyframes tmc{50%{background-color:#7a5c00;border-color:#ffd829;box-shadow:0 0 0 3px #ffd829}}}
 /* przerwy i kolejność w superserii */
 .rest{margin:0;display:flex;align-items:center;gap:7px;font-size:13.5px}.rest .ic{width:17px;height:17px;color:var(--c,var(--accent))}.rest b{font-variant-numeric:tabular-nums}
 .ssq{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:2px;font-size:14px}
@@ -564,9 +586,163 @@ function ssMem(items,it){return it&&it.ss?items.filter(function(x){return x.ss==
 function restTxt(s){s=Math.round(s);return s<=0?'bez przerwy':s<60?s+' s':Math.floor(s/60)+' min'+(s%60?' '+s%60+' s':'');}
 function setsOf(it,w){return it.type==='cardio'?0:it.type==='lift'?cfg(it,w).n:cfg(it,w).sets;}
 function restRow(l,t){return '<p class="rest"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.500" r="7.500"/><path d="M12 9.500v4l2.500 1.500M9.500 2.500h5"/></svg><span>'+esc(l)+' <b>'+esc(t)+'</b></span></p>';}
-function restHtml(it,w){return it.rest==null?'':restRow(setsOf(it,w)>1?'Przerwa między seriami:':'Przerwa po ćwiczeniu:',restTxt(it.rest));}
+function restHtml(it,w){return (it.rest==null?'':restRow(setsOf(it,w)>1?'Przerwa między seriami:':'Przerwa po ćwiczeniu:',restTxt(it.rest)))+tmRow(it,w);}
 function sstTag(t){return t?'<span class="tag ss">'+esc(t)+'</span>':'';}
 function anyCard(it,w,t,rl){return (it.type==='plyo'?plyoCard:it.type==='cardio'?cardioCard:it.type==='rehab'?rehabCard:liftCard)(it,w,t,rl);}
+/* ---------- minutnik przerw ----------
+   tm.k: r = przerwa (plyometria: przycisk po każdej serii, reszta: jeden na ćwiczenie), h = stoper serii na czas (wynik trafia do logs.reps),
+   v = interwały. tm.ph = kolejne fazy {l nazwa, d sekundy, c 'w' praca | 'r' przerwa}, tm.p = bieżąca. (tm.end = chwila końca, więc zablokowany ekran go nie psuje). Na koniec pasek i kafelek
+   ćwiczenia (tm.id, tm.w) pulsują kolorem do dotknięcia, do tego dźwięk i wibracja. Działające odliczanie jest w localStorage, więc przeżywa przeładowanie strony. */
+var TMK='plan-silowy-minutnik',tm=null,tmDone={},tmAu=null,tmLock=null,tmSec=-1,tmRing=0,tmLast=0,tmTit='';
+function tmFmt(s){s=Math.max(0,s);return Math.floor(s/60)+':'+(s%60<10?'0':'')+s%60;}
+function tmDay(it){return S.plan.days.filter(function(d){return d.items.indexOf(it)>=0;})[0]||{items:[it]};}
+function tmDur(it){
+  if(it.rest)return it.rest;
+  var m=ssMem(tmDay(it).items,it),g=m.length>1;
+  if(g&&m.indexOf(it)<m.length-1)return 30;
+  if((g?m:[it]).some(function(x){return x.main;}))return 150;
+  return it.mob&&!g?30:it.type==='rehab'&&!g?60:90;
+}
+function isIvl(it){return it.type==='cardio'&&/interwa|interval|hiit|tabata|podbieg|sprint|marszobieg|obwodow/i.test(it.n);}
+function tmDid(it,w){var p=(S.logs[w+'|'+it.id]||{}).reps||[],n=setsOf(it,w),c=0;for(var i=0;i<n;i++)if(num(p[i])!=null)c++;return c;}
+function tmRow(it,w){
+  if(isIvl(it)&&!it.rest&&ssMem(tmDay(it).items,it).length<2)return '';
+  var n=setsOf(it,w)||1,dt=restTxt(tmDur(it)),h;
+  if(it.type!=='plyo')return '<div class="tmr"><button class="tmb" data-tm="go" data-i="'+esc(it.id)+'" data-w="'+w+'" data-s="0" aria-label="Start przerwy '+dt+': '+esc(it.n)+'">▶\uFE0E Przerwa '+dt+'</button></div>';
+  h='<div class="tmr"><span>Odlicz '+(it.rest?'przerwę':dt)+(n>1?' po serii:':' po ćwiczeniu:')+'</span>';
+  for(var i=1;i<=n;i++){var d=tmDone[w+'|'+it.id+'|'+i];h+='<button class="tmb'+(d?' on':'')+'" data-tm="go" data-i="'+esc(it.id)+'" data-w="'+w+'" data-s="'+i+'" aria-label="Start przerwy '+dt+(n>1?' po serii '+i:'')+': '+esc(it.n)+'">'+(d?'✓ ':'▶\uFE0E ')+(n>1?'S'+i:'Start')+'</button>';}
+  return h+'</div>';
+}
+/* stopery serii na czas: czas ustawiony przez ćwiczącego (hdSet) nie jest wynikiem; wynik zapisuje się po odliczeniu albo po Stop */
+var hdSet={};
+function hdVal(it,w,s){var k=w+'|'+it.id,v=hdSet[k+'|'+s];if(v==null)v=num(((S.logs[k]||{}).reps||[])[s-1]);return v>0?Math.min(3600,Math.round(v)):cfg(it,w).v;}
+function holdHtml(it,w){
+  var h='<div class="hds">';
+  for(var i=1;i<=cfg(it,w).sets;i++)h+='<div class="hd" data-hs="'+i+'"><b class="hnm">S'+i+'</b><button data-tm="hsub" aria-label="Seria '+i+': 5 sekund mniej">−5</button><label><input data-th="1" inputmode="numeric" autocomplete="off" aria-label="Seria '+i+', czas stopera w sekundach" value="'+hdVal(it,w,i)+'"><span>s</span></label><button data-tm="hadd" aria-label="Seria '+i+': 5 sekund więcej">+5</button><button class="tmb" data-tm="hold" aria-label="Stoper serii '+i+'">▶\uFE0E Start</button><small></small></div>';
+  setTimeout(tmMark,0);return h+'</div>';
+}
+/* stoper interwałowy: ustawienia ćwiczącego zapamiętane w tej przeglądarce */
+var IVK='plan-silowy-interwaly',ivS={};try{ivS=JSON.parse(localStorage.getItem(IVK))||{};}catch(e){}
+function ivOf(it){var x=ivS[it.id]||{},q=/hiit|tabata|obwodow/i.test(it.n);function v(a,lo,hi,d){a=num(a);return a==null?d:Math.round(Math.max(lo,Math.min(hi,a)));}return {w:v(x.w,5,3600,q?40:60),r:v(x.r,0,3600,q?20:60),n:v(x.n,1,50,8)};}
+function ivTot(v){return 'Razem '+restTxt(v.w*v.n+v.r*(v.n-1));}
+function ivlHtml(it){
+  if(!isIvl(it))return '';var v=ivOf(it),h='<div class="ivl"><b>Stoper interwałowy</b>';
+  [['w','Praca, s',5],['r','Przerwa, s',5],['n','Rundy',1]].forEach(function(f){h+='<div class="hd iv"><span class="hnm">'+f[1]+'</span><button data-tm="ivs" data-k0="'+f[0]+'" data-q="-'+f[2]+'" aria-label="'+f[1]+': mniej">−'+f[2]+'</button><label><input data-iv="'+f[0]+'" inputmode="numeric" autocomplete="off" aria-label="'+f[1]+'" value="'+v[f[0]]+'"></label><button data-tm="ivs" data-k0="'+f[0]+'" data-q="'+f[2]+'" aria-label="'+f[1]+': więcej">+'+f[2]+'</button></div>';});
+  return h+'<div class="ivg"><button class="tmb" data-tm="ivgo">▶\uFE0E Start</button><span class="ivt">'+ivTot(v)+'</span></div></div>';
+}
+function ivSet(card,k,v){var it=findItem(card.dataset.pid);if(!it)return null;var o=ivOf(it);o[k]=v;ivS[it.id]=o;o=ivS[it.id]=ivOf(it);try{localStorage.setItem(IVK,JSON.stringify(ivS));}catch(e){}card.querySelector('.ivt').textContent=ivTot(o);return o;}
+function tmRec(v){
+  if(!tm||tm.k!=='h'||!(v>=1))return;var it=findItem(tm.id);if(!it)return;stamp(tm.w,it.id);
+  var k=tm.w+'|'+it.id,l=S.logs[k]=S.logs[k]||{};if(!Array.isArray(l.reps))l.reps=[];l.reps[tm.s-1]=String(Math.round(v));save();updProg();
+}
+/* przerwany stoper serii: zapisuje tyle, ile było ćwiczone */
+function tmLeave(){
+  if(!tm||tm.k!=='h'||tm.fin)return;var p=tm.ph[tm.p],b=tm.ph[tm.p-1];
+  if(p.c==='w')tmRec(p.d-(tm.pz||tm.end-Date.now())/1000);else if(b&&b.c==='w')tmRec(b.d);
+}
+/* co robić po przerwie: kolejna seria, następne ćwiczenie superserii albo następne ćwiczenie dnia */
+function tmNext(it,w,s){
+  var its=tmDay(it).items,m=ssMem(its,it),i,q;function nm(x){return x.type==='plyo'?plyoAt(x,w).n:x.n;}
+  if(m.length<2)m=[it];
+  function t(x,k){var n=setsOf(x,w);if(!s&&m.length<2&&n>1)return 'kolejna seria';if(!s)n=0;return (m.length>1?x.ss+(m.indexOf(x)+1)+' ':'')+nm(x)+(n>1?', seria '+k+' z '+n:'');}
+  for(i=m.indexOf(it)+1;i<m.length;i++)if((setsOf(m[i],w)||1)>=s)return t(m[i],s);
+  for(i=0;i<m.length;i++)if((setsOf(m[i],w)||1)>s)return t(m[i],s+1);
+  for(q=its.indexOf(m[m.length-1])+1;q>0&&q<its.length;q++)if(m.indexOf(its[q])<0)return nm(its[q]);
+  return '';
+}
+function tmEl(){var e=$('#tm');if(!e){e=document.createElement('div');e.id='tm';document.body.appendChild(e);}return e;}
+function tmSave(){try{if(tm)localStorage.setItem(TMK,JSON.stringify(tm));else localStorage.removeItem(TMK);}catch(e){}}
+function tmAudio(){try{var A=window.AudioContext||window.webkitAudioContext;if(!tmAu&&A)tmAu=new A();if(tmAu&&tmAu.state!=='running')tmAu.resume().catch(function(){});}catch(e){}}
+function tmBeep(f,at,len,v){
+  if(!tmAu||tmAu.state!=='running')return;
+  try{var o=tmAu.createOscillator(),g=tmAu.createGain(),t=tmAu.currentTime+at;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.setValueAtTime(v,t+len-.04);g.gain.exponentialRampToValueAtTime(0.0001,t+len);o.connect(g);g.connect(tmAu.destination);o.start(t);o.stop(t+len+.02);}catch(e){}
+}
+function tmBuzz(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
+function tmWake(on){
+  try{
+    if(!on){if(tmLock)tmLock.release().catch(function(){});tmLock=null;return;}
+    if(navigator.wakeLock&&!document.hidden)navigator.wakeLock.request('screen').then(function(l){if(tm){if(tmLock&&tmLock!==l)tmLock.release().catch(function(){});tmLock=l;}else l.release();}).catch(function(){});
+  }catch(e){}
+}
+function tmDraw(){
+  var e=tmEl();document.body.classList.toggle('tmon',!!tm);tmMark();
+  if(!tm){e.innerHTML='';return;}
+  var p=tm.ph[tm.p],it=findItem(tm.id),rs=tm.k==='r';
+  if(tm.fin){
+    e.innerHTML='<div class="tmbar end" role="alert"><b class="tmt">0:00</b><span class="tmi"><small>'+(rs?'Koniec przerwy!':tm.k==='h'?'Koniec serii '+tm.s+'!':'Koniec interwałów!')+'</small><span>'+esc(rs?tm.next||'To była ostatnia seria':it?it.n:'')+'</span></span>'
+      +(rs?'<button data-tm="more" aria-label="Jeszcze 30 sekund">+30</button>':tm.k==='h'?'<button data-tm="rest">Przerwa</button>':'')+'<button data-tm="stop">OK</button></div>';
+  }else e.innerHTML='<div class="tmbar'+(rs?'':p.c==='w'?' wk':' br')+'" role="group" aria-label="Minutnik"><i></i><b class="tmt" role="timer"></b><span class="tmi"><small>'+(rs?'Przerwa'+(tm.next?', potem:':''):esc(it?it.n:''))+'</small><span>'+esc(rs?tm.next:p.l)+'</span></span>'
+    +(rs?'<button data-tm="sub" aria-label="Skróć o 15 sekund">−15</button><button data-tm="add" aria-label="Wydłuż o 15 sekund">+15</button>':'<button data-tm="pause">'+(tm.pz?'Wznów':'Pauza')+'</button>')+'<button data-tm="stop" aria-label="Zatrzymaj minutnik">✕</button></div>';
+  tmSec=-1;
+}
+/* kafelek, przy którym skończyła się przerwa; sprawdzany co takt, bo widok może się przerysować */
+function tmMark(){
+  document.querySelectorAll('.card[data-w]').forEach(function(c){var on=!!(tm&&tm.fin&&tm.id===(c.dataset.id||c.dataset.pid)&&tm.w===+c.dataset.w);if(on!==c.classList.contains('tmf'))c.classList.toggle('tmf',on);
+    if(!c.querySelector('.hd[data-hs]'))return;var lg=(S.logs[c.dataset.w+'|'+c.dataset.id]||{}).reps||[];
+    c.querySelectorAll('.hd[data-hs]').forEach(function(x){
+      var s=+x.dataset.hs,run=!!(tm&&!tm.fin&&tm.k==='h'&&tm.id===c.dataset.id&&tm.w===+c.dataset.w&&tm.s===s),v=num(lg[s-1]),b=x.querySelector('.tmb');
+      var t=run?'■\uFE0E '+tmFmt(Math.ceil((tm.pz||tm.end-Date.now())/1000)):v!=null?'Od nowa':'▶\uFE0E Start',q=run?tm.ph[tm.p].l:v!=null?'✓ wykonane '+rehabVal('s',v):'';
+      if(b.textContent!==t)b.textContent=t;var o=x.querySelector('small');if(o.textContent!==q)o.textContent=q;x.classList.toggle('run',run);x.classList.toggle('ok',!run&&v!=null);
+    });
+  });
+}
+function tmTick(){
+  if(!tm)return;
+  var ms=tm.pz||tm.end-Date.now(),ch=0;
+  while(!tm.fin&&!tm.pz&&ms<=0&&tm.p<tm.ph.length-1){tm.p++;tm.dur=tm.ph[tm.p].d;tm.end+=tm.dur*1000;ms=tm.end-Date.now();ch=1;}
+  if(ch){tmSave();tmDraw();if(tm.ph[tm.p].c==='w'){tmBeep(1100,0,.45,.35);tmBuzz(500);}else{tmBeep(620,0,.16,.35);tmBeep(620,.24,.16,.35);tmBuzz([200,120,200]);}}
+  var s=Math.ceil(ms/1000);
+  if(!tm.fin&&ms<=0){tm.fin=1;tmRec(tm.ph[tm.p].d);tmRing=0;tmLast=0;tmSave();tmTit=tmTit||document.title;document.title='Koniec przerwy!';tmDraw();}
+  if(tm.fin){
+    tmMark();
+    if(tmRing<(tm.k==='h'?3:10)&&Date.now()-tmLast>2000){tmRing++;tmLast=Date.now();tmBeep(880,0,.18,.35);tmBeep(880,.26,.18,.35);tmBeep(1320,.52,.5,.4);tmBuzz([300,120,300,120,600]);}
+    return;
+  }
+  if(s!==tmSec){
+    tmSec=s;var t=document.querySelector('.tmt'),b=document.querySelector('.tmbar');
+    if(t){t.textContent=tmFmt(s);b.classList.toggle('lo',tm.k==='r'&&s<=10);b.querySelector('i').style.width=Math.max(0,Math.min(100,(s-1)/tm.dur*100))+'%';}
+    if(tm.k==='h')tmMark();
+    if(s<=3&&!tm.pz)tmBeep(660,0,.09,.2);
+  }
+}
+function tmStop(){tmLeave();tm=null;if(tmTit){document.title=tmTit;tmTit='';}tmBuzz(0);tmWake(false);tmSave();tmDraw();}
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-tm]');if(!b)return;var a=b.dataset.tm;tmAudio();
+  var cd=b.closest('.card[data-w]'),hd=b.closest('.hd'),ci=cd&&findItem(cd.dataset.id||cd.dataset.pid),PRE={l:'Przygotuj się',d:5,c:'r'};
+  function begin(k,it,w,s,ph,nx){tmLeave();if(tmTit){document.title=tmTit;tmTit='';}tm={k:k,id:it.id,w:w,s:s,ph:ph,p:0,dur:ph[0].d,end:Date.now()+ph[0].d*1000,next:nx||''};}
+  function rest(it,w,s){begin('r',it,w,s,[{l:'Przerwa',d:tmDur(it),c:'r'}],tmNext(it,w,s));}
+  if(a==='ivs'){var o1=ivOf(ci),k1=b.dataset.k0;o1=ivSet(cd,k1,o1[k1]+ +b.dataset.q);if(o1)hd.querySelector('input').value=o1[k1];return;}
+  if(a==='hsub'||a==='hadd'){var hi=hd.querySelector('input'),hv=hdVal(ci,+cd.dataset.w,+hd.dataset.hs);hv=Math.max(5,Math.min(3600,hv+(a==='hadd'?5:-5)));hdSet[cd.dataset.w+'|'+ci.id+'|'+hd.dataset.hs]=hv;hi.value=hv;return;}
+  if(a==='hold'){
+    if(hd.classList.contains('run')){tmStop();return;}
+    var hw=+cd.dataset.w,hs=+hd.dataset.hs,hd0=hdVal(ci,hw,hs);
+    begin('h',ci,hw,hs,ci.side?[PRE,{l:'Seria '+hs+', pierwsza strona',d:hd0,c:'w'},{l:'Zmień stronę',d:5,c:'r'},{l:'Seria '+hs+', druga strona',d:hd0,c:'w'}]:[PRE,{l:'Seria '+hs,d:hd0,c:'w'}]);
+  }else if(a==='ivgo'){
+    var iv=ivOf(ci),ps=[PRE];for(var q=1;q<=iv.n;q++){ps.push({l:'Praca, runda '+q+' z '+iv.n,d:iv.w,c:'w'});if(iv.r&&q<iv.n)ps.push({l:'Przerwa, runda '+q+' z '+iv.n,d:iv.r,c:'r'});}
+    begin('v',ci,+cd.dataset.w,0,ps);
+  }else if(a==='go'){
+    var it=findItem(b.dataset.i),w=+b.dataset.w,s=+b.dataset.s;if(!it)return;
+    if(it.type==='cardio')s=1;
+    if(!s){var dn=tmDid(it,w);if((it.type==='rehab'&&cfg(it,w).u==='s')||dn>=setsOf(it,w))s=dn;}
+    rest(it,w,s);
+    if(it.type==='plyo'){tmDone[w+'|'+it.id+'|'+s]=1;b.classList.add('on');b.textContent=b.textContent.replace(/^\S+/,'✓');}
+  }else if(!tm)return;
+  else if(a==='stop'){tmStop();return;}
+  else if(a==='rest'){var ri=findItem(tm.id);if(!ri){tmStop();return;}rest(ri,tm.w,tmDid(ri,tm.w));}
+  else if(a==='pause'){if(tm.pz){tm.end=Date.now()+tm.pz;tm.pz=0;}else tm.pz=Math.max(1,tm.end-Date.now());}
+  else if(a==='more'){if(tmTit){document.title=tmTit;tmTit='';}tmBuzz(0);tm.fin=0;tm.dur=30;tm.end=Date.now()+30000;}
+  else{tm.end+=a==='add'?15000:-15000;tm.dur=Math.max(tm.dur,Math.ceil((tm.end-Date.now())/1000));tmSave();tmSec=-1;tmTick();return;}
+  tmWake(true);tmSave();tmDraw();tmTick();
+});
+document.addEventListener('input',function(e){
+  var t=e.target,c=t.dataset&&(t.dataset.th||t.dataset.iv)&&t.closest('.card[data-w]'),v=c?num(t.value):null;if(v==null)return;
+  if(t.dataset.iv)ivSet(c,t.dataset.iv,v);else hdSet[c.dataset.w+'|'+c.dataset.id+'|'+t.closest('.hd').dataset.hs]=Math.max(1,Math.min(3600,Math.round(v)));
+});
+/* po przeładowaniu przeglądarka oddaje dźwięk dopiero po dotknięciu strony */
+document.addEventListener('click',function(e){if(!tm)return;tmAudio();if(tm.fin&&e.target.closest('.card.tmf')&&!e.target.closest('[data-tm]'))tmStop();},true);
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&tm){tmAudio();if(!tm.fin)tmWake(true);tmTick();}});
+try{tm=JSON.parse(localStorage.getItem(TMK));if(!tm||!Array.isArray(tm.ph)||!tm.ph[tm.p]||!(tm.pz||tm.end>Date.now()-6e5)||!(tm.dur>0))tm=null;else{tm.fin=0;tm.next=String(tm.next||'');}}catch(e){tm=null;}
+setTimeout(function(){if(tm){tmDraw();tmTick();}},0);setInterval(tmTick,200);
 function liftCard(it,w,sst,rl){
   var c=calc(it,w),lg=c.lg,rpe=10-c.t,h='';
   var tgt=c.sc
@@ -605,8 +781,9 @@ function rehabCard(it,w,sst,rl){
   var c=cfg(it,w),lg=S.logs[w+'|'+it.id]||{},aim=rehabAim(c),h='<article class="card rehab'+(it.mob?' mob':'')+'" data-id="'+esc(it.id)+'" data-w="'+w+'"><div class="thead"><h3>'+sstTag(sst)+esc(it.n)+kindTag(it)+'</h3>'+demoBtn(it)+'</div><div class="demo" hidden></div><div class="vol">'+esc(rehabGoal(it,w))+'</div>'+(rl==null?restHtml(it,w):rl);
   if(aim)h+='<p class="target">Cel: '+esc(aim)+'</p>';
   if(it.note)h+='<p class="note">'+esc(it.note)+'</p>';
+  if(c.u==='s')h+=holdHtml(it,w);
   h+='<div class="fields"><div class="setsrow">';
-  for(var i=0;i<c.sets;i++)h+='<label class="f sm"><span>S'+(i+1)+(c.u==='s'?', s':'')+'</span><input data-f="reps" data-i="'+i+'" inputmode="numeric" autocomplete="off" aria-label="Seria '+(i+1)+(c.u==='s'?', czas w sekundach':', powtórzenia')+'" value="'+esc(lg.reps&&lg.reps[i]!=null?lg.reps[i]:'')+'" placeholder="'+c.v+'"></label>';
+  if(c.u!=='s')for(var i=0;i<c.sets;i++)h+='<label class="f sm"><span>S'+(i+1)+(c.u==='s'?', s':'')+'</span><input data-f="reps" data-i="'+i+'" inputmode="numeric" autocomplete="off" aria-label="Seria '+(i+1)+(c.u==='s'?', czas w sekundach':', powtórzenia')+'" value="'+esc(lg.reps&&lg.reps[i]!=null?lg.reps[i]:'')+'" placeholder="'+c.v+'"></label>';
   h+='</div>'+(it.mob?'':'<label class="f rir"><span>RIR ost. serii</span><input data-f="rir" inputmode="numeric" autocomplete="off" value="'+esc(lg.rir==null?'':lg.rir)+'" placeholder="'+(c.rir==null?'':c.rir)+'"></label>')
   +'<label class="f hard"><span>Jak bardzo wymagające?</span><select data-f="rpe"><option value="">wybierz 1–10</option>';
   for(var q=1;q<=10;q++)h+='<option value="'+q+'"'+(String(lg.rpe)===String(q)?' selected':'')+'>'+q+' – '+HARD[q]+'</option>';
@@ -617,7 +794,7 @@ function cardioCard(it,w,sst,rl){
   return '<article class="card plyo cardio'+(done?' done':'')+'" data-pid="'+esc(it.id)+'" data-w="'+w+'"><input type="checkbox" data-pchk="1" aria-label="Zrobione: '+esc(it.n)+'"'+(done?' checked':'')+'>'
     +'<div class="pbody"><div class="thead"><h3>'+sstTag(sst)+esc(it.n)+'<span class="tag">wydolność</span></h3>'+demoBtn(it)+'</div><div class="demo" hidden></div>'+(goal?'<div class="vol">'+esc(goal)+'</div>':'')+(rl==null?restHtml(it,w):rl)
     +(it.note?'<p class="note">'+esc(it.note)+'</p>':'')
-    +(c.u==='c'?'':'<label class="f kg"><span>Wykonane, '+(c.u==='d'?'km':'min')+'</span><input data-cv="1" inputmode="'+(c.u==='d'?'decimal':'numeric')+'" autocomplete="off" value="'+esc(lg.reps&&lg.reps[0]!=null?lg.reps[0]:'')+'" placeholder="'+esc(fmt(c.v))+'"></label>')+cmHtml(it,w)+'</div></article>';
+    +(c.u==='c'?'':'<label class="f kg"><span>Wykonane, '+(c.u==='d'?'km':'min')+'</span><input data-cv="1" inputmode="'+(c.u==='d'?'decimal':'numeric')+'" autocomplete="off" value="'+esc(lg.reps&&lg.reps[0]!=null?lg.reps[0]:'')+'" placeholder="'+esc(fmt(c.v))+'"></label>')+ivlHtml(it)+cmHtml(it,w)+'</div></article>';
 }
 function ssBlock(mem,letter,w){
   var hard=mem.filter(function(x){return x.type==='lift'||x.type==='plyo';}),lf=mem.filter(function(x){return x.type==='lift';}),z=mem.length-1;
@@ -636,7 +813,7 @@ function ssBlock(mem,letter,w){
   if(same)h+='<p class="note ssw">Te ćwiczenia obciążają tę samą partię ('+esc(gs[0])+'). Zmęczenie może zaniżyć wynik drugiego, więc lepiej łączyć partie przeciwstawne.</p>';
   if(main&&hard.length>1&&(lr==null||lr<120))h+='<p class="note ssw">W superserii jest ćwiczenie główne. Przy ciężkich seriach lepiej zachować pełną przerwę 2–3 min.</p>';
   h+='<div class="ssg">';
-  mem.forEach(function(x,i){h+=anyCard(x,w,letter+(i+1),restRow(i<z?'Przed '+letter+(i+2)+':':'Po rundzie:',gap(x,i)));});
+  mem.forEach(function(x,i){h+=anyCard(x,w,letter+(i+1),restRow(i<z?'Przed '+letter+(i+2)+':':'Po rundzie:',gap(x,i))+tmRow(x,w));});
   return h+'</div></div>';
 }
 function viewTrain(){
@@ -1483,6 +1660,7 @@ document.addEventListener('click',function(e){
     stamp(+rc.dataset.w,ri.id);
     var rk=rc.dataset.w+'|'+ri.id,rl=S.logs[rk]=S.logs[rk]||{};rl.reps=rl.reps||[];
     rc.querySelectorAll('input[data-f="reps"]').forEach(function(x,q){if(x.value===''){x.value=String(cfg(ri,+rc.dataset.w).v);rl.reps[q]=x.value;}});
+    var rf=cfg(ri,+rc.dataset.w);if(rf.u==='s'){for(var rq=0;rq<rf.sets;rq++)if(num(rl.reps[rq])==null)rl.reps[rq]=String(rf.v);tmMark();}
     save();return;
   }
   if(a==='demo'){

@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#07080f;color:#f4f6fb}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Plan treningowy</title>
 <meta name="theme-color" content="#07080f">
-<meta name="claude:search" content="Dziennik treningowy podopiecznego: wpisy z treningów, maksy i kod wyników dla trenera">
+<meta name="claude:search" content="Dziennik treningowy podopiecznego: wpisy z treningów, maksy, kod wyników dla trenera i oprowadzenie po stronie pod przyciskiem Pomoc">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -200,6 +200,24 @@ option,optgroup{background:#151824;color:var(--fg)}
 #tabs{margin:18px 0 0;gap:4px;width:max-content;max-width:100%;padding:4px;border-radius:999px;border:1px solid var(--line);background:rgba(20,22,32,.8)}
 #tabs button{border:0;border-radius:999px;min-height:40px;padding:0 16px;flex:none}
 #tabs button[aria-selected="true"]{background:#0c3540;color:var(--accent)}
+/* pomoc: oprowadzenie po stronie */
+.hlp{display:flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:0 14px 0 8px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(255,255,255,.07);color:var(--fg);font-weight:600;cursor:pointer}
+.hlp i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-fg);font-style:normal;font-weight:700}
+#tour{position:fixed;inset:0;z-index:60;touch-action:none;overflow:hidden}
+#tour .spot{position:absolute;border-radius:16px;border:2px solid var(--accent);box-shadow:0 0 0 9999px rgba(3,4,10,.74)}
+#tour .spot.off{border-color:transparent}
+#tour .cur{position:absolute;left:0;top:0;width:38px;height:38px;pointer-events:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.7))}
+#tour .cur svg{display:block;width:100%;height:100%}
+#tour .cur::before{content:"";position:absolute;left:-17px;top:-17px;width:42px;height:42px;border-radius:50%;border:3px solid var(--accent);opacity:0}
+#tour .tc{position:absolute;width:min(390px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;padding:18px;border-radius:20px;border:1px solid rgba(255,255,255,.2);background:#1b1e2c;box-shadow:0 14px 44px rgba(0,0,0,.65);outline:0}
+#tour .tc h2{font-size:19px;line-height:1.25}#tour .tc p{margin:8px 0 0;font-size:16px;line-height:1.5}
+#tour .tn{color:var(--muted);font-size:13px}#tour .tb{display:flex;gap:8px;margin-top:16px}#tour .tb .btn{min-height:44px}#tour .tb [data-t="end"]{margin-right:auto}
+#tour .bar2{height:4px;border-radius:4px;background:rgba(255,255,255,.12);margin:8px 0 12px;overflow:hidden}#tour .bar2 i{display:block;height:100%;background:var(--accent)}
+@media (prefers-reduced-motion:no-preference){
+  #tour .spot{transition:left .45s,top .45s,width .45s,height .45s}#tour .cur{transition:transform .6s cubic-bezier(.3,.8,.3,1)}
+  #tour .cur.tap::before{animation:tourtap .55s ease-out}
+}
+@keyframes tourtap{0%{opacity:.95;transform:scale(.3)}100%{opacity:0;transform:scale(1.25)}}
 /* powierzchnie */
 .panel,.wkbox,.gl{border-radius:20px;border:1px solid rgba(255,255,255,.11);background:linear-gradient(165deg,rgba(38,41,56,.86),rgba(19,21,31,.88))}
 .panel{padding:18px}
@@ -351,7 +369,7 @@ label.l{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mu
 <div class="top"><div class="wrap">
   <div class="bar"><div class="brand"><span class="logo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 12h7M6 6.500v11M8.500 8v8M18 6.500v11M15.500 8v8M3 10v4M21 10v4"/></svg></span><b>Plan siłowy</b><span id="pn"></span></div>
   <nav id="modes" aria-label="Menu główne"></nav>
-  <div class="barend"></div></div>
+  <div class="barend"><button class="hlp" data-act="tour" aria-label="Pomoc: oprowadzenie po stronie"><i aria-hidden="true">?</i>Pomoc</button></div></div>
 </div></div>
 <div class="wrap"><nav id="tabs" role="tablist" aria-label="Sekcje"></nav><main id="view"></main></div>
 
@@ -1162,6 +1180,122 @@ function checkPlan(manual){
 /* strona dodana do ekranu głównego często się nie przeładowuje: po dłuższej przerwie sprawdzamy sami */
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>18e5)checkPlan(false);});
 
+/* ---------- oprowadzenie po stronie ----------
+   Krok: [zakładka lub '', selektor, tytuł, opis, miejsce kursora w tabeli serii 0–1]. Krok, którego elementu nie ma w planie, jest pomijany.
+   Kursor tylko pokazuje: w trakcie strona jest nieaktywna (inert), a na końcu wraca zakładka, dzień i miejsce sprzed startu. */
+var LC='.card[data-id]:not(.rehab)';
+var TOUR=[
+  ['','','Pokażę Ci, co gdzie jest','Kursor przejdzie po stronie i wskaże najważniejsze miejsca. To tylko pokaz: nic się nie zapisze ani nie zmieni w Twoich wynikach.'],
+  ['train','#modes','Menu','Tu przełączasz się między czterema częściami strony: Trening, Postępy, Maksy i Wyślij.'],
+  ['train','.upd .btn','Zaktualizuj plan','Naciśnij, gdy trener zmieni plan. Strona sprawdza to też sama przy każdym otwarciu. Twoje wpisy zostają.'],
+  ['train','.trainlay .weeks','Tydzień','Wybierz tydzień, który teraz robisz. Kółko pokazuje, ile z niego masz już wpisane.'],
+  ['train','.days','Dzień treningowy','Wybierz trening na dziś. Pod spodem pojawią się jego ćwiczenia, w kolejności od trenera.'],
+  ['train','#dayhero','Ile zostało','Tu widzisz, ile ćwiczeń z tego dnia jest zaliczonych, a czego jeszcze brakuje.'],
+  ['train','.tdrow label','Data treningu','Data wpisze się sama przy pierwszym wpisie. Zmień ją, jeśli uzupełniasz trening później.'],
+  ['train','.tgrid [data-act="demo"]','Pokaz ćwiczenia','Nie pamiętasz, jak zrobić ćwiczenie? Tu są wskazówki, a jeśli trener je dodał, także film.'],
+  ['train','.card.plyo:not(.cardio) [data-pchk]','Plyometria: odhacz','Przy skokach i rzutach nie wpisujesz ciężaru. Po wykonaniu wszystkich serii zaznacz kółko.'],
+  ['train','.card.cardio','Wydolność','Zaznacz kółko po wykonaniu. Jeśli jest pole „Wykonane”, wpisz swój czas lub dystans.'],
+  ['train','.card.rehab .fields','Rehabilitacja i rozciąganie','Wpisz wykonane serie i oceń, jak bardzo było to wymagające. Jeśli jest pole „Ból podczas ćwiczenia”, zaznacz ból od 0 do 10.'],
+  ['train',LC+' :is(label.kg,.dsets)','Ciężar','Wpisz, ile kilogramów było na sztandze, hantlu lub maszynie. Szara liczba w polu to podpowiedź, a nie Twój wpis.',.6],
+  ['train',LC+' :is(.setsrow,.dsets)','Powtórzenia','Wpisz, ile powtórzeń udało się zrobić w każdej serii. S1 to pierwsza seria, S2 druga i tak dalej.',.9],
+  ['train',LC+' label.rir','RIR, czyli zapas','Ile powtórzeń dałoby się jeszcze zrobić na końcu ostatniej serii? 0 to żadnego, 2 to jeszcze dwa. Na tej podstawie trener dobiera kolejny ciężar.'],
+  ['train','.tgrid .cm','Komentarz','Coś bolało albo poszło wyjątkowo dobrze? Dopisz to tutaj. Trener przeczyta to razem z wynikami.'],
+  ['prog','#prog','Postępy','Tu zobaczysz, jak rosną Twoje ciężary, i sprawdzisz, które treningi są zrobione. Wykresy pojawiają się po wpisaniu ciężaru i powtórzeń.'],
+  ['max','.mxlist','Maksy','Wpisz swój najlepszy ciężar i liczbę powtórzeń. Z tego liczą się ciężary startowe. Nie znasz ich? Zostaw puste pola.'],
+  ['send','.sendbtns','Wyślij wyniki','Po treningu wyślij wyniki trenerowi. Otworzy się gotowa wiadomość, wystarczy ją wysłać. Trener nie widzi wpisów, dopóki tego nie zrobisz.'],
+  ['send','.imp','Wczytaj plan lub wpisy','Tu wklejasz link lub kod od trenera. Możesz też wkleić swój kod wyników, żeby odzyskać wpisy na nowym telefonie.'],
+  ['send','.mzcta','Umów na masaż','Otwiera stronę z wolnymi terminami. Wybierasz rodzaj masażu i godzinę.'],
+  ['','.hlp','To wszystko','Jeśli czegoś zapomnisz, naciśnij „Pomoc” i przejdź oprowadzenie jeszcze raz.']
+];
+var TOUR0=[
+  ['','#importCode','Zacznij tutaj','Najprościej otworzyć link od trenera, wtedy plan wczyta się sam. Jeśli masz kod, wklej go w to pole.'],
+  ['','[data-act="import"]','Sprawdź kod','Po wklejeniu naciśnij ten przycisk. Zobaczysz podsumowanie planu i dopiero wtedy go wczytasz.'],
+  ['','.hlp','Po wczytaniu planu','Naciśnij „Pomoc” jeszcze raz, a pokażę Ci cały trening krok po kroku.']
+];
+var tour=null;
+function tourDay(){
+  function kinds(d){var m={};d.items.forEach(function(i){m[i.type]=1;});return Object.keys(m).length+(m.lift?10:0);}
+  var best=Math.min(S.ui.day||0,S.plan.days.length-1);S.plan.days.forEach(function(d,i){if(kinds(d)>kinds(S.plan.days[best]))best=i;});return best;
+}
+function tourHas(t){
+  var it=[].concat.apply([],[S.plan.days[tour.day].items]),q=t[1];
+  function any(f){return it.some(f);}
+  if(q==='.upd .btn')return !!S.cl;
+  if(q.indexOf(LC)===0)return any(function(i){return i.type==='lift';});
+  if(q.indexOf('.card.plyo')===0)return any(function(i){return i.type==='plyo';});
+  if(q==='.card.cardio')return any(function(i){return i.type==='cardio';});
+  if(q.indexOf('.card.rehab')===0)return any(function(i){return i.type==='rehab';});
+  if(q.indexOf('.tgrid')===0||q.indexOf('.tdrow')===0)return it.length>0;
+  return true;
+}
+function tourStart(btn){
+  if(tour||booting)return;
+  var j=S.joined;
+  tour={i:0,n:0,y:window.scrollY,tab:S.ui.tab,d:S.ui.day,w:S.ui.week,day:0,steps:TOUR0,tm:[],slow:!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)};
+  if(j){tour.day=tourDay();S.ui.day=tour.day;tour.steps=TOUR.filter(tourHas);}
+  var o=document.createElement('div');o.id='tour';
+  o.innerHTML='<div class="spot off"></div><div class="cur" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 2l7.200 18.500 2.700-7.600 7.600-2.700z" fill="#fff" stroke="#0a0c14" stroke-width="1.500" stroke-linejoin="round"/></svg></div>'
+  +'<div class="tc" role="dialog" aria-modal="true" aria-labelledby="tct" aria-describedby="tcp" tabindex="-1"></div>';
+  tour.el=o;tour.off=[].filter.call(document.body.children,function(x){return !x.inert&&!/^(SCRIPT|STYLE|LINK|META|TITLE)$/.test(x.tagName);});
+  tour.off.forEach(function(x){x.inert=true;});document.body.appendChild(o);
+  o.addEventListener('wheel',function(e){if(!e.target.closest('.tc'))e.preventDefault();},{passive:false});
+  o.addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(b)tourGo(b.dataset.t);});
+  tour.cx=innerWidth/2;tour.cy=innerHeight*.3;
+  tour.iv=setInterval(tourPlace,250);tourShow();
+}
+function tourGo(t){
+  if(!tour)return;
+  if(t==='end'||(t==='next'&&tour.i===tour.steps.length-1)){tourEnd();return;}
+  tour.i=Math.max(0,tour.i+(t==='next'?1:-1));tourShow();
+}
+function tourEnd(){
+  var t=tour;if(!t)return;tour=null;clearInterval(t.iv);t.tm.forEach(clearTimeout);
+  t.off.forEach(function(x){x.inert=false;});t.el.remove();
+  if(S.joined){S.ui.tab=t.tab;S.ui.day=t.d;S.ui.week=t.w;save();render();}
+  window.scrollTo(0,t.y);var b=$('.hlp');if(b)b.focus({preventScroll:true});
+}
+function tourShow(){
+  var t=tour,s=t.steps[t.i],n=t.steps.length,c=t.el.querySelector('.tc'),last=t.i===n-1;
+  t.tm.forEach(clearTimeout);t.tm=[];
+  c.innerHTML='<div class="tn">'+(t.i+1)+' z '+n+'</div><div class="bar2"><i style="width:'+Math.round((t.i+1)/n*100)+'%"></i></div><h2 id="tct">'+esc(s[2])+'</h2><p id="tcp">'+esc(s[3])+'</p><div class="tb">'+(last?'':'<button class="btn" data-t="end">Zakończ</button>')+(t.i?'<button class="btn" data-t="back">Wstecz</button>':'')+'<button class="btn primary" data-t="next">'+(last?'Zamknij':t.i?'Dalej':'Zaczynamy')+'</button></div>';
+  c.scrollTop=0;c.focus({preventScroll:true});
+  function land(){
+    if(s[0]&&S.ui.tab!==s[0]){S.ui.tab=s[0];render();window.scrollTo(0,0);}
+    t.q=s[1];tourScroll();tourPlace();
+    if(s[1])t.tm.push(setTimeout(tourTap,t.slow?650:0));
+  }
+  /* zmiana zakładki: kursor najpierw naciska ją w menu */
+  if(s[0]&&S.ui.tab!==s[0]&&t.slow){t.q='#modes [data-v="'+s[0]+'"]';tourPlace();t.tm.push(setTimeout(tourTap,650),setTimeout(land,1050));}
+  else land();
+}
+function tourTap(){if(!tour)return;var c=tour.el.querySelector('.cur');c.classList.remove('tap');void c.offsetWidth;c.classList.add('tap');}
+function tourTop(){var b=$('.top');return b?Math.max(0,b.getBoundingClientRect().bottom)+14:14;}
+function tourScroll(){
+  var e=tour.q&&$(tour.q);if(!e||e.closest('.top')||e.closest('#modes'))return;
+  window.scrollTo(0,Math.max(0,window.scrollY+e.getBoundingClientRect().top-tourTop()-8));
+}
+function tourPlace(){
+  var t=tour;if(!t)return;
+  var sp=t.el.querySelector('.spot'),cu=t.el.querySelector('.cur'),c=t.el.querySelector('.tc'),vw=document.documentElement.clientWidth,vh=innerHeight,ch=c.offsetHeight,cw=c.offsetWidth,e=t.q?$(t.q):null,r=e&&e.getBoundingClientRect();
+  if(!r||!r.width){
+    sp.className='spot off';sp.style.cssText='left:'+vw/2+'px;top:'+vh/2+'px;width:0;height:0';
+    c.style.left=(vw-cw)/2+'px';c.style.top=Math.max(12,(vh-ch)/2)+'px';
+    cu.style.transform='translate('+vw/2+'px,'+Math.max(20,(vh-ch)/2-60)+'px)';return;
+  }
+  var p=6,x=Math.max(4,r.left-p),y=Math.max(4,r.top-p),w=Math.min(vw-4,r.right+p)-x,h=Math.min(vh-4,r.bottom+p)-y,room=vh-ch-24-y;
+  if(y<vh*.45&&h>room&&room>90)h=room;
+  sp.className='spot';sp.style.cssText='left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+Math.max(0,h)+'px';
+  var ty=y+h+12+ch<=vh-8?y+h+12:y-12-ch>=8?y-12-ch:vh-ch-10;
+  c.style.top=ty+'px';c.style.left=Math.max(12,Math.min(vw-cw-12,x+w/2-cw/2))+'px';
+  cu.style.transform='translate('+Math.min(vw-34,x+w*(e.matches('.dsets')&&t.steps[t.i][4]||(w>160?.72:.6)))+'px,'+(y+Math.min(h*.6,150))+'px)';
+}
+document.addEventListener('keydown',function(e){
+  if(!tour)return;var k=e.key;
+  if(k==='Escape')tourGo('end');else if(k==='ArrowRight')tourGo('next');else if(k==='ArrowLeft')tourGo('back');else return;
+  e.preventDefault();
+});
+addEventListener('resize',function(){if(tour){tourScroll();tourPlace();}});
+
 /* ---------- tryb podopiecznego ---------- */
 function renderClient(){
   if(booting){$('#pn').textContent='';$('#modes').innerHTML='';$('#tabs').style.display='none';$('#view').innerHTML='<section class="panel"><p class="muted" role="status">Wczytuję plan…</p></section>';return;}
@@ -1298,6 +1432,7 @@ document.addEventListener('click',function(e){
   var a=b.dataset.act,d=+b.dataset.d,k=+b.dataset.k;
   if(!KEEP[a])confirmKey=null;
   if(a==='tab'){S.ui.tab=b.dataset.v;save();render();window.scrollTo(0,0);return;}
+  if(a==='tour'){tourStart();return;}
   if(a==='upd'){checkPlan(true);return;}
   if(a==='week'){S.ui.week=+b.dataset.v;save();render();return;}
   if(a==='day'){S.ui.day=+b.dataset.v;save();render();return;}

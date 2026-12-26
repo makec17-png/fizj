@@ -29,6 +29,10 @@ jobs:
         with:
           enablement: true
 
+      # CSP: w opublikowanych plikach skrypty działają tylko z zapisanym skrótem, więc obcy skrypt się nie uruchomi
+      - name: Lock scripts to their hashes
+        run: python3 .github/csp.py
+
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:

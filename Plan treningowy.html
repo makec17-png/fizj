@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#07080f;color:#f4f6fb}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#07080f;color:#f4f6fb}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Plan treningowy</title>
 <meta name="theme-color" content="#07080f">
 <meta name="claude:search" content="Dziennik treningowy podopiecznego: wpisy z treningów, maksy, kod wyników dla trenera i oprowadzenie po stronie pod przyciskiem Pomoc">
@@ -200,6 +200,7 @@ option,optgroup{background:#151824;color:var(--fg)}
 #tabs{margin:18px 0 0;gap:4px;width:max-content;max-width:100%;padding:4px;border-radius:999px;border:1px solid var(--line);background:rgba(20,22,32,.8)}
 #tabs button{border:0;border-radius:999px;min-height:40px;padding:0 16px;flex:none}
 #tabs button[aria-selected="true"]{background:#0c3540;color:var(--accent)}
+.lnk{border:0;background:none;padding:6px 2px;color:var(--accent);font:inherit;text-decoration:underline;cursor:pointer}.priv summary{min-height:44px;display:flex;align-items:center;font-weight:600;font-size:17px;cursor:pointer}.priv summary::before{content:"▸";margin-right:8px;color:var(--accent)}.priv[open] summary::before{content:"▾"}.priv p{margin:0 0 10px;line-height:1.5}
 /* pomoc: oprowadzenie po stronie */
 .hlp{display:flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:0 14px 0 8px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(255,255,255,.07);color:var(--fg);font-weight:600;cursor:pointer}
 .hlp i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accent-fg);font-style:normal;font-weight:700}
@@ -477,7 +478,8 @@ function setCtx(id){
 }
 function setDayUi(i){if(!ctxEntry())S.ui.day=i;}
 function emptyMaxes(){return [{id:'sq',name:'Przysiad',w:null,r:1},{id:'dl',name:'Martwy ciąg',w:null,r:1},{id:'bn',name:'Ławka płaska',w:null,r:1}];}
-function save(){try{var out={},k;for(k in S)out[k]=S[k];var e=ctxEntry();if(e&&S.mine){e.plan=S.plan;e.maxes=S.maxes;out.plan=S.mine.plan;out.maxes=S.mine.maxes;}delete out.mine;out.at=S.at=Date.now();out.ui=JSON.parse(JSON.stringify(S.ui));out.ui.ctx='me';syncProf(out);var js=JSON.stringify(out),lsOk=false;try{localStorage.setItem(KEY,js);lsOk=localStorage.getItem(KEY)===js;if(lsOk)lastJs=js;}catch(le){}keepSave(js,lsOk);}catch(ce){}}
+var wiped=false;
+function save(){if(wiped)return;try{var out={},k;for(k in S)out[k]=S[k];var e=ctxEntry();if(e&&S.mine){e.plan=S.plan;e.maxes=S.maxes;out.plan=S.mine.plan;out.maxes=S.mine.maxes;}delete out.mine;out.at=S.at=Date.now();out.ui=JSON.parse(JSON.stringify(S.ui));out.ui.ctx='me';syncProf(out);var js=JSON.stringify(out),lsOk=false;try{localStorage.setItem(KEY,js);lsOk=localStorage.getItem(KEY)===js;if(lsOk)lastJs=js;}catch(le){}keepSave(js,lsOk);}catch(ce){}}
 
 /* ---------- tygodnie: każde ćwiczenie ma w wk[] osobne ustawienia na każdy tydzień ---------- */
 /* siłowe: {m:'p' progresja | 'd' malejące, n serie, lo, hi, rir, pct, kg, s:[{r,kg}] serie malejące}; plyo: {n inna nazwa, sets, reps} */
@@ -651,7 +653,7 @@ function tmNext(it,w,s){
   return '';
 }
 function tmEl(){var e=$('#tm');if(!e){e=document.createElement('div');e.id='tm';document.body.appendChild(e);}return e;}
-function tmSave(){try{if(tm)localStorage.setItem(TMK,JSON.stringify(tm));else localStorage.removeItem(TMK);}catch(e){}}
+function tmSave(){if(wiped)return;try{if(tm)localStorage.setItem(TMK,JSON.stringify(tm));else localStorage.removeItem(TMK);}catch(e){}}
 function tmAudio(){try{var A=window.AudioContext||window.webkitAudioContext;if(!tmAu&&A)tmAu=new A();if(tmAu&&tmAu.state!=='running')tmAu.resume().catch(function(){});}catch(e){}}
 function tmBeep(f,at,len,v){
   if(!tmAu||tmAu.state!=='running')return;
@@ -1060,7 +1062,7 @@ function decPlan3(code){
     return {type:'lift',id:id,n:x[2],step:x[4],main:!!x[5],lift:x[6]||'',lib:x[7]||'',ss:x[8]||'',note:x[9]||'',rest:rs(x[10]),wk:wk.map(function(c){
       var s=null;if(c[0]){s=[];for(var i=0;i<c[0].length;i+=2)s.push({r:c[0][i],kg:c[0][i+1]});}
       return {m:s?'d':'p',n:c[1],lo:c[2],hi:c[3],rir:c[4]||0,pct:c[5]||null,kg:c[6]==null?null:c[6],s:s};})};
-  })};})},maxes:maxUnpack(a[3]),cl:a[2]?{id:a[2]}:undefined,ct:a[5]?{wa:a[5][0],ms:a[5][1]}:null,demo:a[6]};
+  })};})},maxes:maxUnpack(a[3]),cl:a[2]?{id:a[2]}:undefined,ct:a[5]?{wa:a[5][0],ms:a[5][1]}:null,demo:a[6],k:a[7]};
 }
 /* wyniki: wpisy zgrupowane po ćwiczeniu; [tydzień, kg, powtórzenia, rir] */
 function encRows(cl,name,maxes,rows){
@@ -1139,7 +1141,7 @@ function viewShare(){return '';}
 
 /* ---------- biblioteka ćwiczeń ---------- */
 var assetsApi=null,dbRef=null,pushTimer=null,seeded=false,dirtyLib=false,libQ='',libG='',libOpen=null,libMsg={t:'',k:''};
-var KEEP={clearlogs:1,reset:1,delmax:1,delmedia:1,delentry:1,insplan:1,delplan:1,delother:1,delday:1,delweek:1};
+var KEEP={wipe:1,clearlogs:1,reset:1,delmax:1,delmedia:1,delentry:1,insplan:1,delplan:1,delother:1,delday:1,delweek:1};
 var GROUPS=['Klatka','Plecy','Barki','Biceps','Triceps','Nogi','Brzuch','Plyometria',RGROUP,MGROUP,CGROUP,'Inne'];
 function libById(id){for(var i=0;i<S.lib.length;i++)if(S.lib[i].id===id)return S.lib[i];return null;}
 function libOf(it){return libById(it.lib||it.id);}
@@ -1227,7 +1229,7 @@ function inApp(){return /FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|TikTok|Snap
 function keepHtml(){
   if(!S.joined)return '';
   if(!keep.ls&&!keep.idb)return '<p class="msg err">Ta przeglądarka nie zapisuje danych na stałe. Po zamknięciu karty wpisy zginą. Otwórz ten link w Chrome lub Safari, poza trybem prywatnym.</p>';
-  return '<p class="note">Wpisy zapisują się same na tym urządzeniu.'+(inApp()?' <b>Jesteś w przeglądarce wbudowanej w komunikator.</b> Otwórz ten link w Chrome lub Safari, bo wpisy stąd nie będą tam widoczne.':'')+'</p>';
+  return '<p class="note">Wpisy zapisują się same na tym urządzeniu. <button class="lnk" data-act="priv">Twoje dane</button>'+(inApp()?' <b>Jesteś w przeglądarce wbudowanej w komunikator.</b> Otwórz ten link w Chrome lub Safari, bo wpisy stąd nie będą tam widoczne.':'')+'</p>';
 }
 function keepSt(){var e=document.getElementById('keepst');if(e){var h=keepHtml();if(e.innerHTML!==h)e.innerHTML=h;}}
 function adopt(json){
@@ -1239,7 +1241,7 @@ function codeHash(s){var a=5381;for(var i=0;i<s.length;i++)a=(a*33^s.charCodeAt(
 function decPlan(ic){
   var o=ic.indexOf('PLAN3:')===0?decPlan3(ic):b64dec(ic,ic.indexOf('PLAN2:')===0?'PLAN2:':'PLAN1:'),im=normMaxes(o.maxes);
   if(!im.length&&o.rm&&typeof o.rm==='object')im=normMaxes([{id:'sq',name:'Przysiad',w:o.rm.sq,r:1},{id:'dl',name:'Martwy ciąg',w:o.rm.dl,r:1},{id:'bn',name:'Ławka płaska',w:o.rm.bw,r:o.rm.br}]);
-  return {code:codeHash(ic),demo:o.demo,ct:normCt(o.ct),cl:(o.cl&&/^[A-Za-z0-9_-]{1,24}$/.test(String(o.cl.id)))?{id:String(o.cl.id)}:null,plan:normPlan(o.plan,im.map(function(m){return m.id;}).concat(S.maxes.map(function(m){return m.id;}))),maxes:im};
+  return {code:codeHash(ic),demo:o.demo,ct:normCt(o.ct),cl:(o.cl&&/^[A-Za-z0-9_-]{1,24}$/.test(String(o.cl.id)))?(/^[A-Za-z0-9]{22}$/.test(String(o.k))?{id:String(o.cl.id),k:String(o.k)}:{id:String(o.cl.id)}):null,plan:normPlan(o.plan,im.map(function(m){return m.id;}).concat(S.maxes.map(function(m){return m.id;}))),maxes:im};
 }
 /* pokazy z biblioteki trenera; każdy nowy plan podmienia poprzednie */
 function demoLib(list){
@@ -1299,6 +1301,28 @@ function openPlan(p,force){
   if(force||(S.codes||[]).indexOf(p.code)<0)applyPlan(p);
   S.ui.tab='train';
 }
+/* informacja o danych i usuwanie ich z urządzenia */
+var privOpen=false;
+function privHtml(){
+  var ask=confirmKey==='wipe';
+  return '<section class="panel" id="dane"><details class="priv"'+(privOpen?' open':'')+'><summary>Twoje dane</summary>'
+  +'<p><b>Co i gdzie.</b> Ciężary, powtórzenia, oceny, ból i komentarze zapisują się tylko w tej przeglądarce, na tym urządzeniu. Każdy, kto z niego korzysta, może je zobaczyć.</p>'
+  +'<p><b>Kto je dostaje.</b> Twój trener, i to dopiero wtedy, gdy wyślesz mu wyniki. Idą przez wybraną przez Ciebie aplikację, na przykład WhatsApp. Trener używa ich do prowadzenia Twojego planu.</p>'
+  +'<p><b>Informacje o zdrowiu.</b> Ocena bólu i komentarze są dobrowolne. Możesz zostawić je puste albo powiedzieć o tym trenerowi osobiście.</p>'
+  +'<p><b>Link do planu.</b> Kto ma Twój link, widzi plan, ale nie widzi Twoich wpisów. Nie przekazuj go dalej.</p>'
+  +'<p><b>Inne firmy.</b> Strona działa na GitHubie, a czcionkę i nowe wersje planu pobiera z Google. Film w pokazie ćwiczenia wczytuje się z YouTube. Te firmy widzą wtedy Twój adres IP.</p>'
+  +'<p><b>Usuwanie.</b> Przycisk poniżej usuwa dane z tego urządzenia. Jeśli wyniki są już u trenera, poproś go o ich usunięcie.</p></details>'
+  +'<div class="row"><button class="btn danger" data-act="wipe">'+(ask?'Na pewno? Usuń wszystko':'Usuń moje dane z tego urządzenia')+'</button>'+(ask?'<button class="btn" data-act="wipeno">Anuluj</button>':'')+'</div>'
+  +(ask?'<p class="msg err" role="alert">Znikną wszystkie plany, wpisy i maksy z tego urządzenia. Nie da się tego cofnąć. Jeśli chcesz je zachować, najpierw wyślij wyniki trenerowi.</p>':'')+'</section>';
+}
+function wipeAll(){
+  wiped=true;tm=null;
+  try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('plan-silowy')===0)localStorage.removeItem(k);});}catch(e){}
+  try{window.name='';}catch(e){}
+  function go(){try{history.replaceState(null,'',location.pathname);}catch(e){}location.reload();}
+  var t=setTimeout(go,2500);
+  try{idbDo('readwrite',function(s){return s.clear();}).then(function(){clearTimeout(t);go();},function(){clearTimeout(t);go();});}catch(e){clearTimeout(t);go();}
+}
 function othersHtml(){
   var m=savedMap(S),k=Object.keys(m);if(!S.joined||!k.length)return '';
   return '<section class="panel"><h2>Inne plany na tym urządzeniu</h2><p class="muted">Każdy plan ma osobne wpisy i maksy.</p><div class="liblist">'+k.map(function(q){return '<button class="libitem" data-act="openprof" data-id="'+esc(q)+'"><span class="ln">'+esc(m[q].plan.name)+'</span></button>';}).join('')+'</div></section>';
@@ -1306,6 +1330,7 @@ function othersHtml(){
 function applyPlan(p){
   S.lib=demoLib(p.demo);
   if(p.maxes.length)S.maxes=S.joined?mergeMaxes(p.maxes):p.maxes;
+  if(p.cl&&!p.cl.k&&S.cl&&S.cl.id===p.cl.id&&S.cl.k)p.cl.k=S.cl.k;
   S.plan=p.plan;S.cl=p.cl;S.ct=p.ct;S.joined=true;S.codes=(S.codes||[]).filter(function(c){return c!==p.code;}).concat(p.code).slice(-40);
   S.ui.tab='train';S.ui.day=Math.min(S.ui.day||0,S.plan.days.length-1);
 }
@@ -1370,10 +1395,10 @@ function checkPlan(manual){
   var id=S.cl.id,ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort();},20000);
   function end(t,k){clearTimeout(tm);up={busy:false,t:t,k:k||''};upDraw();}
   up={busy:true,t:manual?'Sprawdzam…':'',k:''};upDraw();
-  fetch(PLAN_API+'?plan='+encodeURIComponent(id),ac?{signal:ac.signal}:{}).then(function(r){return r.json();}).then(function(r){
+  fetch(PLAN_API+'?plan='+encodeURIComponent(S.cl.k||id),ac?{signal:ac.signal}:{}).then(function(r){return r.json();}).then(function(r){
     if(!S.cl||S.cl.id!==id){end('');return;}
     if(!r||!r.ok)throw 0;
-    if(!r.plan){end(manual?'Trener nie udostępnił jeszcze zmian w ten sposób. Masz plan z linku.':'');return;}
+    if(!r.plan){end(manual?S.cl.k?'Trener nie udostępnił jeszcze zmian w ten sposób. Masz plan z linku.':'Nie widzę tu nowszej wersji. Jeśli trener zmienił plan, poproś go o nowy link. Twoje wpisy zostaną.':'');return;}
     var p=decPlan(String(r.plan).trim());if(!p.cl||p.cl.id!==id)throw 0;
     var now=new Date().toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}),c=S.codes||[];
     if(S.sh===p.code||c[c.length-1]===p.code){if(S.sh!==p.code){S.sh=p.code;save();}end(manual?'Masz aktualny plan (sprawdzono o '+now+').':'','ok');return;}
@@ -1599,7 +1624,7 @@ function viewSend(){
   +sendBtns()+'<p class="note">Możesz też skopiować kod i wkleić go samodzielnie:</p>'
   +'<textarea id="shareCode" readonly aria-label="Kod wyników">'+esc(encRes())+'</textarea>'
   +'<div class="row"><button class="btn" data-act="copycode">Kopiuj kod</button></div>'+(S.cl?'':'<p class="msg err">Ten plan nie ma identyfikatora od trenera. Poproś o nowy kod planu, żeby wyniki trafiły we właściwe miejsce.</p>')+'</section>';
-  return importPanelC()+'<a class="mzcta" href="rezerwacje.html" target="_blank" rel="noopener">'+ic('mas')+'Umów na masaż</a>'+h+othersHtml();
+  return importPanelC()+'<a class="mzcta" href="rezerwacje.html" target="_blank" rel="noopener">'+ic('mas')+'Umów na masaż</a>'+h+othersHtml()+privHtml();
 }
 
 /* ---------- widok: wyniki podopiecznych ---------- */
@@ -1686,6 +1711,9 @@ document.addEventListener('click',function(e){
   if(a==='tournew'){tourStart(true);return;}
   if(a==='asknot'){askDone();render();var hb=$('.hlp');if(hb)hb.focus({preventScroll:true});return;}
   if(a==='upd'){checkPlan(true);return;}
+  if(a==='priv'){privOpen=true;S.ui.tab='send';save();render();var pd=$('#dane');if(pd){pd.scrollIntoView({block:'center'});pd.querySelector('summary').focus({preventScroll:true});}return;}
+  if(a==='wipeno'){confirmKey=null;render();var wb=document.querySelector('[data-act="wipe"]');if(wb)wb.focus();return;}
+  if(a==='wipe'){if(confirmKey==='wipe'){wipeAll();return;}var pdd=document.querySelector('.priv');privOpen=!!(pdd&&pdd.open);confirmKey='wipe';render();var wc=document.querySelector('[data-act="wipeno"]');if(wc){wc.scrollIntoView({block:'center'});wc.focus({preventScroll:true});}return;}
   if(a==='week'){S.ui.week=+b.dataset.v;save();render();return;}
   if(a==='day'){S.ui.day=+b.dataset.v;save();render();return;}
   if(a==='fill'){

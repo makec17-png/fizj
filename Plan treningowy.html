@@ -842,7 +842,7 @@ function viewTrain(){
   });
   h+='</div>';
   if(!day.items.length)h+='<p class="muted">Ten dzień nie ma jeszcze ćwiczeń.</p>';
-  h+='<p class="note">Jeśli przy ćwiczeniu nie ma podanej przerwy: plyometria 60–120 s, ćwiczenie główne 2–3 min, akcesoria 60–90 s, superseria 90–120 s po rundzie. Kończ serię plyometryczną, gdy spada wysokość lub szybkość.</p></div></div>';
+  h+='<p class="note">Jeśli przy ćwiczeniu nie ma podanej przerwy: plyometria 60–120 s, ćwiczenie główne 2–3 min, akcesoria 60–90 s, superseria 90–120 s po rundzie. Kończ serię plyometryczną, gdy spada wysokość lub szybkość.</p>'+(CLIENT&&day.items.length?'<div id="sndbox">'+sndHtml()+'</div>':'')+'</div></div>';
   return h;
 }
 function refreshCard(card){
@@ -1259,7 +1259,7 @@ function demoLib(list){
   return lib;
 }
 /* Kilka osób na jednym urządzeniu: S to otwarty plan, a S.saved[id] trzyma plany i wpisy pozostałych. Klucz to identyfikator podopiecznego z linku. */
-var PROF=['plan','maxes','lib','cl','ct','logs','done','codes','ui','sh'],lastJs=null;
+var PROF=['plan','maxes','lib','cl','ct','logs','done','codes','ui','sh','snt'],lastJs=null;
 function keyOf(o){return o.cl?o.cl.id:'_';}
 function pack(o){var x={at:o.at||0};PROF.forEach(function(k){x[k]=o[k];});return x;}
 function savedMap(o){var m=o.saved;return m&&typeof m==='object'&&!Array.isArray(m)?m:{};}
@@ -1293,7 +1293,7 @@ function newProf(p){
     var x=m[q],own=planIds(x.plan);
     [['logs',logs],['done',done]].forEach(function(t){var src=x[t[0]]||{};Object.keys(src).forEach(function(k){var id=k.slice(k.indexOf('|')+1);if(ids[id]&&!own[id]&&!(k in t[1]))t[1][k]=clone(src[k]);});});
   });
-  S.logs=logs;S.done=done;S.codes=[];S.sh='';S.maxes=p.maxes.length?p.maxes:emptyMaxes();S.ui={tab:'train',week:1,day:0,ctx:'me'};
+  S.logs=logs;S.done=done;S.codes=[];S.sh='';S.snt=null;S.maxes=p.maxes.length?p.maxes:emptyMaxes();S.ui={tab:'train',week:1,day:0,ctx:'me'};
 }
 /* wczytuje plan właściwej osoby; force: użytkownik sam wkleił kod, więc nakładamy go, nawet jeśli był już użyty */
 function openPlan(p,force){
@@ -1307,7 +1307,7 @@ function privHtml(){
   var ask=confirmKey==='wipe';
   return '<section class="panel" id="dane"><details class="priv"'+(privOpen?' open':'')+'><summary>Twoje dane</summary>'
   +'<p><b>Co i gdzie.</b> Ciężary, powtórzenia, oceny, ból i komentarze zapisują się tylko w tej przeglądarce, na tym urządzeniu. Każdy, kto z niego korzysta, może je zobaczyć.</p>'
-  +'<p><b>Kto je dostaje.</b> Twój trener, i to dopiero wtedy, gdy wyślesz mu wyniki. Idą przez wybraną przez Ciebie aplikację, na przykład WhatsApp. Trener używa ich do prowadzenia Twojego planu.</p>'
+  +'<p><b>Kto je dostaje.</b> Twój trener, i to dopiero wtedy, gdy wyślesz mu wyniki. Przycisk „Wyślij wyniki trenerowi” zapisuje je w prywatnym Kalendarzu Google trenera. Z zakładki Wyślij idą przez wybraną przez Ciebie aplikację, na przykład WhatsApp. Trener używa ich do prowadzenia Twojego planu.</p>'
   +'<p><b>Informacje o zdrowiu.</b> Ocena bólu i komentarze są dobrowolne. Możesz zostawić je puste albo powiedzieć o tym trenerowi osobiście.</p>'
   +'<p><b>Link do planu.</b> Kto ma Twój link, widzi plan, ale nie widzi Twoich wpisów. Nie przekazuj go dalej.</p>'
   +'<p><b>Inne firmy.</b> Strona działa na GitHubie, a czcionkę i nowe wersje planu pobiera z Google. Film w pokazie ćwiczenia wczytuje się z YouTube. Te firmy widzą wtedy Twój adres IP.</p>'
@@ -1398,6 +1398,7 @@ function checkPlan(manual){
   fetch(PLAN_API+'?plan='+encodeURIComponent(S.cl.k||id),ac?{signal:ac.signal}:{}).then(function(r){return r.json();}).then(function(r){
     if(!S.cl||S.cl.id!==id){end('');return;}
     if(!r||!r.ok)throw 0;
+    if(r.wyniki)sndOn();
     if(!r.plan){end(manual?S.cl.k?'Trener nie udostępnił jeszcze zmian w ten sposób. Masz plan z linku.':'Nie widzę tu nowszej wersji. Jeśli trener zmienił plan, poproś go o nowy link. Twoje wpisy zostaną.':'');return;}
     var p=decPlan(String(r.plan).trim());if(!p.cl||p.cl.id!==id)throw 0;
     var now=new Date().toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}),c=S.codes||[];
@@ -1406,6 +1407,53 @@ function checkPlan(manual){
     var tab=S.ui.tab;applyPlan(p);S.ui.tab=tab;S.sh=p.code;save();
     end('Plan zaktualizowany o '+now+'. Twoje wpisy zostały.','ok');render();
   }).catch(function(){end(manual?'Nie udało się sprawdzić planu. Sprawdź internet i spróbuj ponownie.':'',manual?'err':'');});
+}
+/* ---------- wysyłka wyników prosto do panelu trenera ----------
+   Kod WYN2 idzie do tego samego skryptu, który zapisuje go w kalendarzu trenera. Przycisk pojawia się dopiero, gdy skrypt zgłosi, że umie przyjąć wyniki (sndOk).
+   S.snt = {h: skrót wysłanych wpisów, at}: dzięki temu widać, czy są niewysłane zmiany. */
+var SNDK='plan-silowy-wysylka',sndOk=false,snd={busy:false,t:'',k:'',h:''};try{sndOk=localStorage.getItem(SNDK)==='1';}catch(e){}
+function sndOn(){
+  if(sndOk)return;sndOk=true;try{localStorage.setItem(SNDK,'1');}catch(e){}
+  var n=$('#sndbox');if(n)n.innerHTML=sndHtml();
+}
+function sndHash(){
+  var s=JSON.stringify([S.cl&&S.cl.id,resRows(),S.maxes]),a=0xdeadbeef,b=0x41c6ce57;
+  for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);}
+  return (a>>>0).toString(36)+(b>>>0).toString(36)+s.length.toString(36);
+}
+function sndText(){
+  if(snd.busy)return ['Wysyłam…',''];
+  var h=sndHash();
+  if(snd.t&&snd.h===h)return [snd.t,snd.k];
+  if(!S.snt)return ['Naciśnij po skończonym treningu.',''];
+  var d=new Date(S.snt.at),w=(d.toDateString()===new Date().toDateString()?'dziś':d.toLocaleDateString('pl-PL',{day:'numeric',month:'long'}))+' o '+d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
+  return S.snt.h===h?['Wyniki wysłane '+w+'.','ok']:['Masz niewysłane zmiany. Ostatnio wysłano '+w+'.',''];
+}
+function sndHtml(){
+  if(!sndOk||!S.joined||!S.cl)return '';var t=sndText();
+  return '<div class="upd snd"><button class="btn" data-act="snd"'+(snd.busy?' disabled':'')+'>Wyślij wyniki trenerowi</button><p class="msg '+t[1]+'" role="status" id="sndst">'+esc(t[0])+'</p></div>';
+}
+function sndDraw(){
+  var n=$('#sndst'),b=document.querySelector('[data-act="snd"]');if(b)b.disabled=snd.busy;if(!n)return;
+  var t=sndText();if(n.textContent!==t[0])n.textContent=t[0];n.className='msg '+t[1];
+}
+var SNDE={plan:'Trener musi najpierw udostępnić Ci ten plan przyciskiem „Udostępnij zmiany”. Teraz możesz wysłać wyniki z zakładki Wyślij.',
+  klucz:'Ten plan jest ze starego linku. Poproś trenera o nowy, Twoje wpisy zostaną. Teraz możesz wysłać wyniki z zakładki Wyślij.',
+  net:'Nie udało się potwierdzić wysłania. Wpisy są zapisane w telefonie. Sprawdź internet i naciśnij jeszcze raz albo użyj zakładki Wyślij.'};
+function sendRes(){
+  if(snd.busy||!S.joined||!S.cl)return;
+  var h=sndHash(),id=S.cl.id,ac=window.AbortController?new AbortController():null,tm=0;
+  function end(t){clearTimeout(tm);snd={busy:false,t:t||'',k:t?'err':'',h:h};sndDraw();}
+  if(!resRows().length){end('Nie ma jeszcze czego wysłać. Najpierw wpisz trening.');return;}
+  if(!S.cl.k){end(SNDE.klucz);return;}
+  snd={busy:true,t:'',k:'',h:h};sndDraw();
+  tm=setTimeout(function(){if(ac)ac.abort();},40000);
+  /* text/plain, bo Apps Script nie obsługuje zapytań wstępnych CORS */
+  fetch(PLAN_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({plan:S.cl.k,wyniki:encRes()}),signal:ac?ac.signal:undefined}).then(function(r){return r.json();}).then(function(r){
+    if(!r||!r.ok){end(SNDE[r&&r.blad]||SNDE.net);return;}
+    if(S.cl&&S.cl.id===id){S.snt={h:h,at:Date.now()};save();}
+    end('');
+  }).catch(function(){end(SNDE.net);});
 }
 /* strona dodana do ekranu głównego często się nie przeładowuje: po dłuższej przerwie sprawdzamy sami */
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>18e5)checkPlan(false);});
@@ -1426,22 +1474,23 @@ var TOUR=[
   ['train','#dayhero','Ile zostało','Tu widzisz, ile ćwiczeń z tego dnia jest zaliczonych, a czego jeszcze brakuje.'],
   ['train','.tdrow label','Data treningu','Data wpisze się sama przy pierwszym wpisie. Zmień ją, jeśli uzupełniasz trening później.'],
   ['train','.tgrid [data-act="demo"]','Pokaz ćwiczenia','Nie pamiętasz, jak zrobić ćwiczenie? Tu są wskazówki, a jeśli trener je dodał, także film.'],
-  ['train','.tgrid .sshead','Superseria','Ćwiczenia w jednej ramce robisz na zmianę: jedna seria A1, potem jedna seria A2 i od początku, aż skończysz wszystkie serie. Między nimi widzisz, ile odpocząć.',0,'n'],
+  ['train','.tgrid .sshead','Superseria','Ćwiczenia w jednej ramce robisz na zmianę: jedna seria A1, potem jedna seria A2 i od początku, aż skończysz wszystkie serie. Między nimi widzisz, ile odpocząć.',0],
   ['train','.card.plyo:not(.cardio) [data-pchk]','Plyometria: odhacz','Przy skokach i rzutach nie wpisujesz ciężaru. Po wykonaniu wszystkich serii zaznacz kółko.'],
-  ['train','.card.plyo:not(.cardio) .tmr','Minutnik przy plyometrii','Każda seria ma swój przycisk. Naciśnij S1 po pierwszej serii, S2 po drugiej i tak dalej, a ruszy odliczanie przerwy. ✓ pokazuje, po których seriach był już włączony.',0,'n'],
+  ['train','.card.plyo:not(.cardio) .tmr','Minutnik przy plyometrii','Każda seria ma swój przycisk. Naciśnij S1 po pierwszej serii, S2 po drugiej i tak dalej, a ruszy odliczanie przerwy. ✓ pokazuje, po których seriach był już włączony.',0],
   ['train','.card.cardio','Wydolność','Zaznacz kółko po wykonaniu. Jeśli jest pole „Wykonane”, wpisz swój czas lub dystans.'],
-  ['train','.card.cardio .ivl','Stoper interwałowy','Ustaw czas pracy, czas przerwy i liczbę rund, potem naciśnij „Start”. Masz 5 sekund na przygotowanie, a dalej stoper sam zmienia pracę i przerwę i daje sygnał. Ustawienia zostają w tym telefonie.',0,'n'],
-  ['train','.card.rehab .hds','Stopery serii na czas','Każda seria ma swój stoper. Ustaw czas przyciskami −5 i +5 albo wpisz go i naciśnij „Start”. Po 5 sekundach na przygotowanie zacznie się odliczanie. Wykonany czas zapisze się sam, także gdy zatrzymasz stoper wcześniej.',0,'n'],
+  ['train','.card.cardio .ivl','Stoper interwałowy','Ustaw czas pracy, czas przerwy i liczbę rund, potem naciśnij „Start”. Masz 5 sekund na przygotowanie, a dalej stoper sam zmienia pracę i przerwę i daje sygnał. Ustawienia zostają w tym telefonie.',0],
+  ['train','.card.rehab .hds','Stopery serii na czas','Każda seria ma swój stoper. Ustaw czas przyciskami −5 i +5 albo wpisz go i naciśnij „Start”. Po 5 sekundach na przygotowanie zacznie się odliczanie. Wykonany czas zapisze się sam, także gdy zatrzymasz stoper wcześniej.',0],
   ['train','.card.rehab .fields','Rehabilitacja i rozciąganie','Jeśli są pola serii, wpisz, ile powtórzeń udało się zrobić. Potem oceń, jak bardzo było to wymagające. Jeśli jest pole „Ból podczas ćwiczenia”, zaznacz ból od 0 do 10.'],
   ['train',LC+' :is(label.kg,.dsets)','Ciężar','Wpisz, ile kilogramów było na sztandze, hantlu lub maszynie. Szara liczba w polu to podpowiedź, a nie Twój wpis.',.6],
   ['train',LC+' :is(.setsrow,.dsets)','Powtórzenia','Wpisz, ile powtórzeń udało się zrobić w każdej serii. S1 to pierwsza seria, S2 druga i tak dalej.',.9],
   ['train',LC+' label.rir','RIR, czyli zapas','Ile powtórzeń dałoby się jeszcze zrobić na końcu ostatniej serii? 0 to żadnego, 2 to jeszcze dwa. Na tej podstawie trener dobiera kolejny ciężar.'],
-  ['train',TMS,'Minutnik przerwy','Naciśnij po każdej zrobionej serii. Na dole ekranu ruszy odliczanie. Przyciskami −15 i +15 skrócisz lub wydłużysz przerwę, a ✕ ją zatrzyma.',0,'n'],
-  ['train',TME,'Koniec odliczania','Gdy czas minie, kafelek zmienia kolory, tak jak teraz, razem z paskiem na dole, i słychać sygnał. Naciśnij „OK” albo dotknij kafelka. Nie blokuj telefonu w trakcie przerwy, bo sygnał może się nie odezwać.',0,'nf'],
+  ['train',TMS,'Minutnik przerwy','Naciśnij po każdej zrobionej serii. Na dole ekranu ruszy odliczanie. Przyciskami −15 i +15 skrócisz lub wydłużysz przerwę, a ✕ ją zatrzyma.',0],
+  ['train',TME,'Koniec odliczania','Gdy czas minie, kafelek zmienia kolory, tak jak teraz, razem z paskiem na dole, i słychać sygnał. Naciśnij „OK” albo dotknij kafelka. Nie blokuj telefonu w trakcie przerwy, bo sygnał może się nie odezwać.',0,'f'],
   ['train','.tgrid .cm','Komentarz','Coś bolało albo poszło wyjątkowo dobrze? Dopisz to tutaj. Trener przeczyta to razem z wynikami.'],
+  ['train','.snd .btn','Wyślij wyniki trenerowi','Naciśnij na koniec treningu, gdy wszystko jest wpisane. Wyniki od razu trafią do trenera, bez kopiowania i pisania wiadomości.',0,'n'],
   ['prog','#prog','Postępy','Tu zobaczysz, jak rosną Twoje ciężary, i sprawdzisz, które treningi są zrobione. Wykresy pojawiają się po wpisaniu ciężaru i powtórzeń.'],
   ['max','.mxlist','Maksy','Wpisz swój najlepszy ciężar i liczbę powtórzeń. Z tego liczą się ciężary startowe. Nie znasz ich? Zostaw puste pola.'],
-  ['send','.sendbtns','Wyślij wyniki','Po treningu wyślij wyniki trenerowi. Otworzy się gotowa wiadomość, wystarczy ją wysłać. Trener nie widzi wpisów, dopóki tego nie zrobisz.'],
+  ['send','.sendbtns','Wyślij wyniki','Stąd wyślesz wyniki wiadomością, na przykład przez WhatsApp. Otworzy się gotowa treść, wystarczy ją wysłać. Trener nie widzi wpisów, dopóki ich nie wyślesz.'],
   ['send','.imp','Wczytaj plan lub wpisy','Tu wklejasz link lub kod od trenera. Możesz też wkleić swój kod wyników, żeby odzyskać wpisy na nowym telefonie.'],
   ['send','.mzcta','Umów na masaż','Otwiera stronę z wolnymi terminami. Wybierasz rodzaj masażu i godzinę.'],
   ['','.hlp','To wszystko','Jeśli czegoś zapomnisz, naciśnij „Pomoc” i przejdź oprowadzenie jeszcze raz.']
@@ -1454,13 +1503,13 @@ var TOUR0=[
 var NEWS0=['','','Co nowego','Pokażę Ci tylko to, czego wcześniej tu nie było. To pokaz: nic się nie zapisze ani nie zmieni w Twoich wynikach.'];
 var tour=null;
 /* „Co nowego”: raz na urządzeniu dla osób, które widziały już pytanie o oprowadzenie */
-var NEWSK='plan-silowy-nowosci',NEWSV=1,newsOk=false;try{newsOk=+localStorage.getItem(NEWSK)>=NEWSV;}catch(e){}
+var NEWSK='plan-silowy-nowosci',NEWSV=2,newsOk=false;try{newsOk=+localStorage.getItem(NEWSK)>=NEWSV;}catch(e){}
 function newsDone(){newsOk=true;try{localStorage.setItem(NEWSK,String(NEWSV));}catch(e){}}
 /* pytanie „Pokazać Ci stronę?”: raz na urządzeniu, aż do odpowiedzi albo do pierwszego użycia „Pomoc” */
 var ASKK='plan-silowy-pomoc',asked=false;try{asked=localStorage.getItem(ASKK)==='1';}catch(e){}
 function askDone(){newsDone();asked=true;try{localStorage.setItem(ASKK,'1');}catch(e){}}
 function askHtml(){
-  if(asked)return newsOk||!tourSteps(true).length?'':'<section class="panel ask" aria-labelledby="askt"><div><h2 id="askt">Nowości na stronie</h2><p>Doszły minutniki i kilka innych rzeczy. Pokażę Ci, jak działają.</p></div><div class="row"><button class="btn primary" data-act="tournew">Pokaż</button><button class="btn" data-act="asknot">Nie teraz</button></div></section>';
+  if(asked)return newsOk||!tourSteps(true).length?'':'<section class="panel ask" aria-labelledby="askt"><div><h2 id="askt">Nowości na stronie</h2><p>Wyniki możesz teraz wysłać trenerowi jednym przyciskiem pod treningiem. Pokażę Ci, gdzie on jest.</p></div><div class="row"><button class="btn primary" data-act="tournew">Pokaż</button><button class="btn" data-act="asknot">Nie teraz</button></div></section>';
   return '<section class="panel ask" aria-labelledby="askt"><div><h2 id="askt">Pokazać Ci stronę?</h2><p>Krótko pokażę, co gdzie jest i jak wpisywać trening.</p></div><div class="row"><button class="btn primary" data-act="tour">Pokaż</button><button class="btn" data-act="asknot">Nie teraz</button></div></section>';
 }
 function tourDay(){
@@ -1494,6 +1543,7 @@ function tourHas(t,di){
   if(q==='.card.cardio .ivl')return any(isIvl);
   if(q==='.card.rehab .hds')return any(function(i){return i.type==='rehab'&&cfg(i,w).u==='s';});
   if(q==='.upd .btn')return !!S.cl;
+  if(q==='.snd .btn')return !!S.cl&&sndOk&&it.length>0;
   if(q.indexOf(LC)===0)return any(function(i){return i.type==='lift';});
   if(q.indexOf('.card.plyo')===0)return any(function(i){return i.type==='plyo';});
   if(q==='.card.cardio')return any(function(i){return i.type==='cardio';});
@@ -1671,6 +1721,7 @@ function weekBtns(w){
 }
 /* odświeża pierścienie i paski bez przerysowania pól, w których ktoś właśnie pisze */
 function updProg(){
+  sndDraw();
   var hero=$('#dayhero');if(!hero)return;
   var w=S.ui.week,day=S.plan.days[Math.min(S.ui.day,S.plan.days.length-1)];
   hero.innerHTML=heroHtml(day,w);
@@ -1711,6 +1762,7 @@ document.addEventListener('click',function(e){
   if(a==='tournew'){tourStart(true);return;}
   if(a==='asknot'){askDone();render();var hb=$('.hlp');if(hb)hb.focus({preventScroll:true});return;}
   if(a==='upd'){checkPlan(true);return;}
+  if(a==='snd'){sendRes();return;}
   if(a==='priv'){privOpen=true;S.ui.tab='send';save();render();var pd=$('#dane');if(pd){pd.scrollIntoView({block:'center'});pd.querySelector('summary').focus({preventScroll:true});}return;}
   if(a==='wipeno'){confirmKey=null;render();var wb=document.querySelector('[data-act="wipe"]');if(wb)wb.focus();return;}
   if(a==='wipe'){if(confirmKey==='wipe'){wipeAll();return;}var pdd=document.querySelector('.priv');privOpen=!!(pdd&&pdd.open);confirmKey='wipe';render();var wc=document.querySelector('[data-act="wipeno"]');if(wc){wc.scrollIntoView({block:'center'});wc.focus({preventScroll:true});}return;}

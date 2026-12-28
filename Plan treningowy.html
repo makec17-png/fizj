@@ -86,7 +86,7 @@ input{font-variant-numeric:tabular-nums}
 .dsets{display:flex;flex-direction:column;gap:8px}
 .dset{display:grid;grid-template-columns:34px 78px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
 .dset.cap{font-size:12px;color:var(--muted)}
-.dcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:14px 10px;max-width:calc(var(--n)*124px)}
+.dcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:14px 10px;max-width:calc(var(--n)*124px)}
 .dcol{display:flex;flex-direction:column;gap:7px;min-width:0;text-align:center}.dcol b{font-family:var(--font-head);font-size:16px;line-height:1.2}.dcol b small{display:block;font-family:var(--font-body);font-size:13px;font-weight:400;color:var(--muted)}
 .dcol label{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted)}.dcol .f input{text-align:center;padding-inline:4px}.dcol .rir{width:auto}.dcol .rir input{width:52px}
 .dset .sn{font-family:var(--font-head);font-size:20px;font-weight:600}
@@ -853,7 +853,7 @@ document.addEventListener('click',function(e){if(!tm)return;tmAudio();if(tm.fin&
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&tm){tmAudio();if(!tm.fin)tmWake(true);tmTick();}});
 try{tm=JSON.parse(localStorage.getItem(TMK));if(!tm||!Array.isArray(tm.ph)||!tm.ph[tm.p]||!(tm.pz||tm.end>Date.now()-6e5)||!(tm.dur>0))tm=null;else{tm.fin=0;tm.next=String(tm.next||'');}}catch(e){tm=null;}
 setTimeout(function(){if(tm){tmDraw();tmTick();}},0);setInterval(tmTick,200);
-/* RIR: lg.rir to zawsze ostatnia seria, lg.rs[i] to wcześniejsze serie (w progresji tylko S1, w malejących każda) */
+/* RIR: lg.rir to zawsze ostatnia seria, lg.rs[i] to wcześniejsze serie  */
 function rirAt(x,i,n){var v=i===n-1?x.rir:(Array.isArray(x.rs)?x.rs[i]:null);return num(v);}
 function rirPack(x){return hasv(x.rs)?[x.rir==null?'':x.rir].concat(Array.from(x.rs,function(v){return v==null?'':v;})):x.rir;}
 function rirInp(lg,i,n,t,lab,f){var v=i===n-1?lg.rir:(Array.isArray(lg.rs)?lg.rs[i]:null);return '<label class="'+(f?'f ':'')+'rir"><span>'+lab+'</span><input data-f="rir" data-i="'+i+'" data-n="'+n+'" maxlength="3" inputmode="decimal" autocomplete="off" aria-label="RIR serii '+(i+1)+'" value="'+esc(v==null?'':v)+'" placeholder="'+t+'"></label>';}
@@ -867,10 +867,10 @@ function liftCard(it,w,sst,rl){
   if(it.note)h+='<p class="note">'+esc(it.note)+'</p>';
   h+='<p class="sugg">'+suggHtml(c,it,w)+'</p>';
   if(!c.sc){
-    h+='<div class="fields"><label class="f kg"><span>Ciężar, kg</span><input data-f="kg" inputmode="decimal" autocomplete="off" value="'+esc(Array.isArray(lg.kg)?(lg.kg[0]||''):(lg.kg==null?'':lg.kg))+'" placeholder="'+esc(fmt(c.start))+'"></label>';
-    h+='<div class="setsrow">';
-    for(var i=0;i<c.n;i++)h+='<label class="f sm"><span>S'+(i+1)+'</span><input data-f="reps" data-i="'+i+'" inputmode="numeric" autocomplete="off" value="'+esc(lg.reps&&lg.reps[i]!=null?lg.reps[i]:'')+'" placeholder="'+c.hi+'"></label>';
-    h+='</div>'+(c.n>1?rirInp(lg,0,c.n,c.t,'RIR S1',1):'')+rirInp(lg,c.n-1,c.n,c.t,c.n>1?'RIR ost. serii':'RIR',1)+'</div>';
+    h+='<div class="fields"><label class="f kg"><span>Ciężar, kg</span><input data-f="kg" inputmode="decimal" autocomplete="off" value="'+esc(Array.isArray(lg.kg)?(lg.kg[0]||''):(lg.kg==null?'':lg.kg))+'" placeholder="'+esc(fmt(c.start))+'"></label></div>';
+    h+='<div class="dsets dcols" style="--n:'+c.n+'">';
+    for(var i=0;i<c.n;i++)h+='<div class="dcol"><b>S'+(i+1)+'</b><label class="f"><span>powt.</span><input data-f="reps" data-i="'+i+'" inputmode="numeric" autocomplete="off" aria-label="Powtórzenia serii '+(i+1)+'" value="'+esc(lg.reps&&lg.reps[i]!=null?lg.reps[i]:'')+'" placeholder="'+c.hi+'"></label>'+rirInp(lg,i,c.n,c.t,'RIR',1)+'</div>';
+    h+='</div>';
   }else{
     h+='<div class="dsets dcols" style="--n:'+c.n+'">';
     for(var j=0;j<c.n;j++)h+='<div class="dcol"><b>S'+(j+1)+'<small>cel: '+c.sc[j]+'</small></b>'
@@ -949,7 +949,7 @@ function viewTrain(){
   S.plan.days.forEach(function(d,i){h+='<button data-act="day" data-v="'+i+'" aria-pressed="'+(i===di)+'">'+esc(d.name)+'</button>';});
   h+='</div>';
   h+='<section class="panel hero" id="dayhero">'+heroHtml(day,w)+'</section>';
-  if(kind)h+='<details class="cm"><summary>Jak prowadzić ten tydzień</summary><p class="method">'+(kind==='malejące'?'':'<b>Progresja.</b> Ten sam ciężar we wszystkich seriach, powtórzenia w podanym zakresie.')+(kind==='mieszany'?'<br>':'')+(kind==='progresja'?'':'<b>Malejące powtórzenia.</b> W każdej kolejnej serii mniej powtórzeń i więcej kilogramów.')+(kind==='progresja'?' Wpisz ciężar, powtórzenia oraz RIR pierwszej i ostatniej serii.':kind==='malejące'?' Wpisz ciężar, powtórzenia i RIR każdej serii.':' Wpisz ciężar, powtórzenia i RIR.')+' Ciężar na kolejny tydzień ustala trener po Twoich wynikach.</p></details>';
+  if(kind)h+='<details class="cm"><summary>Jak prowadzić ten tydzień</summary><p class="method">'+(kind==='malejące'?'':'<b>Progresja.</b> Ten sam ciężar we wszystkich seriach, powtórzenia w podanym zakresie.')+(kind==='mieszany'?'<br>':'')+(kind==='progresja'?'':'<b>Malejące powtórzenia.</b> W każdej kolejnej serii mniej powtórzeń i więcej kilogramów.')+' Wpisz ciężar, powtórzenia i RIR każdej serii. Ciężar na kolejny tydzień ustala trener po Twoich wynikach.</p></details>';
   h+='</div><div class="mainc">';
   var pt=plyoTotals(day,w);
   h+='<div class="dayhead"><h2>'+esc(day.name)+(day.sub?'<small>'+esc(day.sub)+'</small>':'')+'</h2>'+(pt?'<span class="plyosum">Plyometria dziś: '+esc(pt)+'</span>':'')+'</div>'+dateRow(day,di,w);

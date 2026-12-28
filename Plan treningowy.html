@@ -456,12 +456,29 @@ input::placeholder,textarea::placeholder{color:#8d756d}
 .tile::before{-webkit-mask-size:170px auto!important;mask-size:170px auto!important}
 .card.rt::before{display:none}
 .tile .ring{background:#fff;border-radius:50%}
+/* superseria: bordowy nagłówek, rundy z kółkami, karty spięte linią */
+.ss{padding:0 12px 14px;gap:14px;border:2px solid #a6192e;border-radius:8px;background:#fbf6f1}
+.ss .sshead{margin:0 -12px;color:var(--fg);font-size:14px}.sst{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 14px;padding:11px 14px;background:#a6192e;color:#fff;border-radius:5px 5px 0 0}
+.ss .sst b{font-size:20px;margin:0}.sst span{font-weight:600;font-size:14px}.sshow{padding:12px 14px 0}
+.ssq{gap:0;margin-top:10px;font-size:15px}.ssq li:not(.gap){font-weight:600;align-items:center}
+.ssq .tag,.card .tag.ss.ss{background:#a6192e;color:#fff;border-radius:4px;font-size:13px;font-weight:700;padding:3px 8px}.card .tag.ss.ss{font-size:15px;padding:3px 9px;vertical-align:baseline}
+.ssq .gap{margin:2px 0 2px 15px;padding:3px 0 3px 22px;border-left:3px solid #a6192e;color:#a6192e}
+.ssr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:0 2px}.ssr>b{font-family:var(--font-head);font-size:16px}.ssr .rn{position:relative;display:grid;place-items:center}.ssr .ring{width:38px;height:38px}.ssr .rn b{position:absolute;inset:0;display:grid;place-items:center;font-size:14px}.ssr small{font-size:13.5px;color:var(--muted);flex:1 1 130px}
+.ssg{gap:18px;background:linear-gradient(#a6192e,#a6192e) 24px 0/4px 100% no-repeat}.ssg>.card{border-color:#d9a9a5}
+.tile .tt em{font-style:normal;font-weight:700;font-size:13px;background:#a6192e;color:#fff;border-radius:4px;padding:2px 7px;margin:0 auto 0 8px}
+.edrow.inss{box-shadow:-5px 0 0 #a6192e}.sstag{background:#a6192e;border-radius:4px}
+@media (min-width:900px){.ssg{background:linear-gradient(#a6192e,#a6192e) 0 30px/100% 4px no-repeat}.ssg>.card{height:100%}}
+/* podopieczny: masaż obok pomocy, zapasowe wysyłanie, strona „Plan i dane” */
+.barend{gap:8px}.mzt{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:4px;background:#a6192e;color:#fff;font-weight:600;text-decoration:none;white-space:nowrap}.mzt:hover{background:#86132a}
+.snd.alt{display:flex;flex-direction:column;align-items:stretch;gap:10px}.snd .btn[data-act="snd"]{background:#a6192e;border-color:#a6192e;color:#fff;font-weight:600}.sndalt{display:flex;flex-direction:column;gap:8px;flex:1 1 100%}
+@media (max-width:480px){.hlp span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.hlp{width:44px;padding:0;justify-content:center}.mzt{padding:0 12px}}
+button.lnk{border:0;display:inline-block;padding:8px 14px 8px 0;min-height:40px}
 </style>
 
 <div class="top"><div class="wrap">
   <div class="bar"><div class="brand"><span class="logo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 12h7M6 6.500v11M8.500 8v8M18 6.500v11M15.500 8v8M3 10v4M21 10v4"/></svg></span><b>Plan siłowy</b><span id="pn"></span></div>
   <nav id="modes" aria-label="Menu główne"></nav>
-  <div class="barend"><button class="hlp" data-act="tour" aria-label="Pomoc: oprowadzenie po stronie"><i aria-hidden="true">?</i>Pomoc</button></div></div>
+  <div class="barend"><a class="mzt" href="rezerwacje.html" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8.5 3v4M15.5 3v4M9 15.2l2.2 2.2 4-4.400"/></svg>Umów na masaż</a><button class="hlp" data-act="tour" aria-label="Pomoc: oprowadzenie po stronie"><i aria-hidden="true">?</i><span>Pomoc</span></button></div></div>
 </div></div>
 <div class="wrap"><nav id="tabs" role="tablist" aria-label="Sekcje"></nav><main id="view"></main></div>
 
@@ -859,18 +876,29 @@ function cardioCard(it,w,sst,rl){
     +(it.note?'<p class="note">'+esc(it.note)+'</p>':'')
     +(c.u==='c'?'':'<label class="f kg"><span>Wykonane, '+(c.u==='d'?'km':'min')+'</span><input data-cv="1" inputmode="'+(c.u==='d'?'decimal':'numeric')+'" autocomplete="off" value="'+esc(lg.reps&&lg.reps[0]!=null?lg.reps[0]:'')+'" placeholder="'+esc(fmt(c.v))+'"></label>')+ivlHtml(it)+cmHtml(it,w)+'</div></article>';
 }
+/* rundy superserii: ile ćwiczeń ma już wpisaną serię nr i */
+function ssRounds(m,w){return Math.max.apply(null,m.map(function(x){return setsOf(x,w);}).concat(0));}
+function ssRFrac(m,w,i){
+  var l=m.filter(function(x){return setsOf(x,w)>i;});if(!l.length)return 0;
+  return l.filter(function(x){var k=w+'|'+x.id,r=(S.logs[k]||{}).reps;return x.type==='plyo'?!!S.done[k]:Array.isArray(r)&&num(r[i])!=null;}).length/l.length;
+}
+function ssRow(m,w){
+  var n=ssRounds(m,w),h='',d=0;if(!n)return '';
+  for(var i=0;i<n;i++){var f=ssRFrac(m,w,i);if(f>=1)d++;h+='<span class="rn">'+ring(f)+'<b>'+(i+1)+'</b></span>';}
+  return '<b>Rundy</b>'+h+'<small>'+(d>=n?'Superseria skończona':d+' z '+n+' '+(n===1?'zrobiona':'zrobionych'))+'</small>';
+}
 function ssBlock(mem,letter,w){
   var hard=mem.filter(function(x){return x.type==='lift'||x.type==='plyo';}),lf=mem.filter(function(x){return x.type==='lift';}),z=mem.length-1;
   var gs=lf.map(function(x){var e=libOf(x);return e?e.group:'';}).filter(Boolean);
   var same=lf.length>1&&gs.length===lf.length&&gs.every(function(g){return g===gs[0]&&g!=='Inne';});
   var main=mem.some(function(x){return x.main;}),lr=mem[z].rest;
   function gap(x,i){return x.rest!=null?restTxt(x.rest):i<z?'0–30 s':main?'2–3 min':'90–120 s';}
-  var h='<div class="ss"><div class="sshead"><b>Superseria '+letter+'</b> <span>Rób po jednej serii każdego ćwiczenia, po kolei. Potem wróć do początku, aż skończysz wszystkie serie.</span><ol class="ssq">';
+  var h='<div class="ss"><div class="sshead"><div class="sst"><b>Superseria '+letter+'</b><span>'+mem.length+' '+plural(mem.length,'ćwiczenie','ćwiczenia','ćwiczeń')+' na zmianę'+(ssRounds(mem,w)?' · '+ssRounds(mem,w)+' '+plural(ssRounds(mem,w),'runda','rundy','rund'):'')+'</span></div><div class="sshow">Rób po jednej serii każdego ćwiczenia, po kolei. Potem wróć do początku.<ol class="ssq">';
   mem.forEach(function(x,i){
     var g=gap(x,i),no=x.rest===0;
     h+='<li><span class="tag">'+letter+(i+1)+'</span><span>'+esc(x.type==='plyo'?plyoAt(x,w).n:x.n)+'</span></li><li class="gap">'+(i<z?(no?'od razu dalej':'przerwa '+g):(no?'od razu od nowa':'przerwa '+g+', potem od nowa'))+'</li>';
   });
-  h+='</ol></div>';
+  h+='</ol></div></div><div class="ssr" data-ssr="'+esc(mem.map(function(x){return x.id;}).join(' '))+'" data-sw="'+w+'">'+ssRow(mem,w)+'</div>';
   var ns=mem.filter(function(x){return x.type!=='cardio';}).map(function(x){return setsOf(x,w);});
   if(ns.some(function(n){return n!==ns[0];}))h+='<p class="note">Liczba serii się różni ('+mem.map(function(x,i){return x.type==='cardio'?'':letter+(i+1)+': '+setsOf(x,w);}).filter(Boolean).join(', ')+'). Gdy skończysz jedno ćwiczenie, rób dalej pozostałe.</p>';
   if(same)h+='<p class="note ssw">Te ćwiczenia obciążają tę samą partię ('+esc(gs[0])+'). Zmęczenie może zaniżyć wynik drugiego, więc lepiej łączyć partie przeciwstawne.</p>';
@@ -1039,7 +1067,7 @@ function maxRow(m){
 }
 function maxAddHtml(){return '';}
 function viewMax(){
-  var h='<section class="panel"><h2>'+(ctxEntry()?'Maksy: '+esc(S.plan.name):'Twoje maksy')+'</h2><p class="muted">Wpisz najlepszy ciężar i liczbę powtórzeń, tak jak przy ławce (70 kg × 2). Przy 1 powtórzeniu to prawdziwy 1RM, przy większej liczbie strona szacuje go wzorem Epleya: ciężar × (1 + powt./30). '+(CLIENT?'Na tej podstawie liczą się ciężary startowe w Twoim planie. Po zmianie maksów wyślij trenerowi nowy kod wyników.':'Maks przypiszesz do dowolnego ćwiczenia w zakładce Edycja.')+'</p><div class="mxlist">';
+  var h='<section class="panel"><h2>'+(ctxEntry()?'Maksy: '+esc(S.plan.name):'Twoje maksy')+'</h2><p class="muted">Wpisz najlepszy ciężar i liczbę powtórzeń, tak jak przy ławce (70 kg × 2). Przy 1 powtórzeniu to prawdziwy 1RM, przy większej liczbie strona szacuje go wzorem Epleya: ciężar × (1 + powt./30). '+(CLIENT?'Na tej podstawie liczą się ciężary startowe w Twoim planie. Po zmianie maksów wyślij trenerowi wyniki przyciskiem pod treningiem.':'Maks przypiszesz do dowolnego ćwiczenia w zakładce Edycja.')+'</p><div class="mxlist">';
   S.maxes.forEach(function(m){h+=maxRow(m);});
   h+='</div>'+(CLIENT?'':maxAddHtml())+'</section>';
   h+='<section class="panel"><h2>Ciężary startowe</h2><div class="tablewrap"><table><thead><tr><th>Ćwiczenie</th><th>Maks</th><th>Ciężar serii 1</th></tr></thead><tbody id="startBody">'+startRowsHtml()+'</tbody></table></div>'
@@ -1290,7 +1318,7 @@ function inApp(){return /FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|TikTok|Snap
 function keepHtml(){
   if(!S.joined)return '';
   if(!keep.ls&&!keep.idb)return '<p class="msg err">Ta przeglądarka nie zapisuje danych na stałe. Po zamknięciu karty wpisy zginą. Otwórz ten link w Chrome lub Safari, poza trybem prywatnym.</p>';
-  return '<p class="note">Wpisy zapisują się same na tym urządzeniu. <button class="lnk" data-act="priv">Twoje dane</button>'+(inApp()?' <b>Jesteś w przeglądarce wbudowanej w komunikator.</b> Otwórz ten link w Chrome lub Safari, bo wpisy stąd nie będą tam widoczne.':'')+'</p>';
+  return '<p class="note">Wpisy zapisują się same na tym urządzeniu. '+(S.ui.tab==='send'?'':'<button class="lnk" data-act="tab" data-v="send">Wczytaj plan lub wpisy</button> ')+'<button class="lnk" data-act="priv">Twoje dane</button>'+(inApp()?' <b>Jesteś w przeglądarce wbudowanej w komunikator.</b> Otwórz ten link w Chrome lub Safari, bo wpisy stąd nie będą tam widoczne.':'')+'</p>';
 }
 function keepSt(){var e=document.getElementById('keepst');if(e){var h=keepHtml();if(e.innerHTML!==h)e.innerHTML=h;}}
 function adopt(json){
@@ -1368,7 +1396,7 @@ function privHtml(){
   var ask=confirmKey==='wipe';
   return '<section class="panel" id="dane"><details class="priv"'+(privOpen?' open':'')+'><summary>Twoje dane</summary>'
   +'<p><b>Co i gdzie.</b> Ciężary, powtórzenia, oceny, ból i komentarze zapisują się tylko w tej przeglądarce, na tym urządzeniu. Każdy, kto z niego korzysta, może je zobaczyć.</p>'
-  +'<p><b>Kto je dostaje.</b> Twój trener, i to dopiero wtedy, gdy wyślesz mu wyniki. Przycisk „Wyślij wyniki trenerowi” zapisuje je w prywatnym Kalendarzu Google trenera. Z zakładki Wyślij idą przez wybraną przez Ciebie aplikację, na przykład WhatsApp. Trener używa ich do prowadzenia Twojego planu.</p>'
+  +'<p><b>Kto je dostaje.</b> Twój trener, i to dopiero wtedy, gdy wyślesz mu wyniki. Przycisk „Wyślij wyniki trenerowi” zapisuje je w prywatnym Kalendarzu Google trenera. Jeśli wyślesz je wiadomością, idą przez wybraną przez Ciebie aplikację, na przykład WhatsApp. Trener używa ich do prowadzenia Twojego planu.</p>'
   +'<p><b>Informacje o zdrowiu.</b> Ocena bólu i komentarze są dobrowolne. Możesz zostawić je puste albo powiedzieć o tym trenerowi osobiście.</p>'
   +'<p><b>Link do planu.</b> Kto ma Twój link, widzi plan, ale nie widzi Twoich wpisów. Nie przekazuj go dalej.</p>'
   +'<p><b>Inne firmy.</b> Strona działa na GitHubie, a czcionkę i nowe wersje planu pobiera z Google. Film w pokazie ćwiczenia wczytuje się z YouTube. Te firmy widzą wtedy Twój adres IP.</p>'
@@ -1490,31 +1518,40 @@ function sndText(){
   var d=new Date(S.snt.at),w=(d.toDateString()===new Date().toDateString()?'dziś':d.toLocaleDateString('pl-PL',{day:'numeric',month:'long'}))+' o '+d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});
   return S.snt.h===h?['Wyniki wysłane '+w+'.','ok']:['Masz niewysłane zmiany. Ostatnio wysłano '+w+'.',''];
 }
+function sndAlt(t){return '<div class="sndalt"><p class="note">'+t+'</p>'+sendBtns()+'</div>';}
 function sndHtml(){
-  if(!sndOk||!S.joined||!S.cl)return '';var t=sndText();
-  return '<div class="upd snd"><button class="btn" data-act="snd"'+(snd.busy?' disabled':'')+'>Wyślij wyniki trenerowi</button><p class="msg '+t[1]+'" role="status" id="sndst">'+esc(t[0])+'</p></div>';
+  if(!S.joined)return '';
+  if(!sndOk||!S.cl||!S.cl.k)return '<div class="upd snd alt"><h2>Wyślij wyniki trenerowi</h2>'+sndAlt(S.cl&&S.cl.k?'Wyślij wyniki wiadomością. Zawiera wszystkie Twoje wpisy.':'Ten plan jest ze starego linku, więc wyniki wyślij wiadomością. Gdy trener da Ci nowy link, wystarczy jeden przycisk, a wpisy zostaną.')+'</div>';
+  var t=sndText();
+  return '<div class="upd snd"><button class="btn" data-act="snd"'+(snd.busy?' disabled':'')+'>Wyślij wyniki trenerowi</button><p class="msg '+t[1]+'" role="status" id="sndst">'+esc(t[0])+'</p>'+(snd.alt&&!snd.busy?sndAlt('Możesz też wysłać je wiadomością:'):'')+'</div>';
 }
+/* treść wiadomości liczymy w chwili naciśnięcia, bo wpisy mogły się zmienić po narysowaniu strony */
+document.addEventListener('click',function(e){
+  var x=e.target.closest&&e.target.closest('.sendbtns a');if(!x)return;
+  var d=document.createElement('div');d.innerHTML=sendBtns();
+  var i=[].indexOf.call(x.parentNode.querySelectorAll('a'),x),n=d.querySelectorAll('a')[i];if(n)x.href=n.href;
+},true);
 function sndDraw(){
   var n=$('#sndst'),b=document.querySelector('[data-act="snd"]');if(b)b.disabled=snd.busy;if(!n)return;
   var t=sndText();if(n.textContent!==t[0])n.textContent=t[0];n.className='msg '+t[1];
 }
-var SNDE={plan:'Trener musi najpierw udostępnić Ci ten plan przyciskiem „Udostępnij zmiany”. Teraz możesz wysłać wyniki z zakładki Wyślij.',
-  klucz:'Ten plan jest ze starego linku. Poproś trenera o nowy, Twoje wpisy zostaną. Teraz możesz wysłać wyniki z zakładki Wyślij.',
-  net:'Nie udało się potwierdzić wysłania. Wpisy są zapisane w telefonie. Sprawdź internet i naciśnij jeszcze raz albo użyj zakładki Wyślij.'};
+var SNDE={plan:'Trener musi najpierw udostępnić Ci ten plan przyciskiem „Udostępnij zmiany”.',
+  klucz:'Ten plan jest ze starego linku. Poproś trenera o nowy, Twoje wpisy zostaną.',
+  net:'Nie udało się potwierdzić wysłania. Wpisy są zapisane w telefonie. Sprawdź internet i naciśnij jeszcze raz.'};
 function sendRes(){
   if(snd.busy||!S.joined||!S.cl)return;
   var h=sndHash(),id=S.cl.id,ac=window.AbortController?new AbortController():null,tm=0;
-  function end(t){clearTimeout(tm);snd={busy:false,t:t||'',k:t?'err':'',h:h};sndDraw();}
+  function end(t,alt){clearTimeout(tm);snd={busy:false,t:t||'',k:t?'err':'',h:h,alt:!!alt};var bx=$('#sndbox');if(bx){var fo=document.activeElement;fo=!fo||fo===document.body;bx.innerHTML=sndHtml();if(fo){var sb=bx.querySelector('[data-act="snd"]');if(sb)sb.focus({preventScroll:true});}}}
   if(!resRows().length){end('Nie ma jeszcze czego wysłać. Najpierw wpisz trening.');return;}
-  if(!S.cl.k){end(SNDE.klucz);return;}
+  if(!S.cl.k){end(SNDE.klucz,1);return;}
   snd={busy:true,t:'',k:'',h:h};sndDraw();
   tm=setTimeout(function(){if(ac)ac.abort();},40000);
   /* text/plain, bo Apps Script nie obsługuje zapytań wstępnych CORS */
   fetch(PLAN_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({plan:S.cl.k,wyniki:encRes()}),signal:ac?ac.signal:undefined}).then(function(r){return r.json();}).then(function(r){
-    if(!r||!r.ok){end(SNDE[r&&r.blad]||SNDE.net);return;}
+    if(!r||!r.ok){end(SNDE[r&&r.blad]||SNDE.net,1);return;}
     if(S.cl&&S.cl.id===id){S.snt={h:h,at:Date.now()};save();}
     end('');
-  }).catch(function(){end(SNDE.net);});
+  }).catch(function(){end(SNDE.net,1);});
 }
 /* strona dodana do ekranu głównego często się nie przeładowuje: po dłuższej przerwie sprawdzamy sami */
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>18e5)checkPlan(false);});
@@ -1528,14 +1565,14 @@ var TMS='.tgrid .card:is(:not(.plyo),.cardio) .tmr';
 var TME='.tgrid .card .tmr';
 var TOUR=[
   ['','','Pokażę Ci, co gdzie jest','Kursor przejdzie po stronie i wskaże najważniejsze miejsca. To tylko pokaz: nic się nie zapisze ani nie zmieni w Twoich wynikach.'],
-  ['train','#modes','Menu','Tu przełączasz się między czterema częściami strony: Trening, Postępy, Maksy i Wyślij.'],
+  ['train','#modes','Menu','Tu przełączasz się między trzema częściami strony: Trening, Postępy i Maksy.'],
   ['train','.upd .btn','Zaktualizuj plan','Naciśnij, gdy trener zmieni plan. Strona sprawdza to też sama przy każdym otwarciu. Twoje wpisy zostają.'],
   ['train','.trainlay .weeks','Tydzień','Wybierz tydzień, który teraz robisz. Kółko pokazuje, ile z niego masz już wpisane.'],
   ['train','.days','Dzień treningowy','Wybierz trening na dziś. Pod spodem pojawią się jego ćwiczenia, w kolejności od trenera.'],
   ['train','#dayhero','Ile zostało','Tu widzisz, ile ćwiczeń z tego dnia jest zaliczonych, a czego jeszcze brakuje.'],
   ['train','.tdrow label','Data treningu','Data wpisze się sama przy pierwszym wpisie. Zmień ją, jeśli uzupełniasz trening później.'],
   ['train','.tgrid [data-act="demo"]','Pokaz ćwiczenia','Nie pamiętasz, jak zrobić ćwiczenie? Tu są wskazówki, a jeśli trener je dodał, także film.'],
-  ['train','.tgrid .sshead','Superseria','Ćwiczenia w jednej ramce robisz na zmianę: jedna seria A1, potem jedna seria A2 i od początku, aż skończysz wszystkie serie. Między nimi widzisz, ile odpocząć.',0],
+  ['train','.tgrid .sshead','Superseria','Ćwiczenia w jednej ramce robisz na zmianę: jedna seria A1, potem jedna seria A2 i od początku, aż skończysz wszystkie rundy. Kółka „Rundy” wypełniają się po wpisaniu serii.',0],
   ['train','.card.plyo:not(.cardio) [data-pchk]','Plyometria: odhacz','Przy skokach i rzutach nie wpisujesz ciężaru. Po wykonaniu wszystkich serii zaznacz kółko.'],
   ['train','.card.plyo:not(.cardio) .tmr','Minutnik przy plyometrii','Każda seria ma swój przycisk. Naciśnij S1 po pierwszej serii, S2 po drugiej i tak dalej, a ruszy odliczanie przerwy. ✓ pokazuje, po których seriach był już włączony.',0],
   ['train','.card.cardio','Wydolność','Zaznacz kółko po wykonaniu. Jeśli jest pole „Wykonane”, wpisz swój czas lub dystans.'],
@@ -1551,9 +1588,8 @@ var TOUR=[
   ['train','.snd .btn','Wyślij wyniki trenerowi','Naciśnij na koniec treningu, gdy wszystko jest wpisane. Wyniki od razu trafią do trenera, bez kopiowania i pisania wiadomości.',0,'n'],
   ['prog','#prog','Postępy','Tu zobaczysz, jak rosną Twoje ciężary, i sprawdzisz, które treningi są zrobione. Wykresy pojawiają się po wpisaniu ciężaru i powtórzeń.'],
   ['max','.mxlist','Maksy','Wpisz swój najlepszy ciężar i liczbę powtórzeń. Z tego liczą się ciężary startowe. Nie znasz ich? Zostaw puste pola.'],
-  ['send','.sendbtns','Wyślij wyniki','Stąd wyślesz wyniki wiadomością, na przykład przez WhatsApp. Otworzy się gotowa treść, wystarczy ją wysłać. Trener nie widzi wpisów, dopóki ich nie wyślesz.'],
-  ['send','.imp','Wczytaj plan lub wpisy','Tu wklejasz link lub kod od trenera. Możesz też wkleić swój kod wyników, żeby odzyskać wpisy na nowym telefonie.'],
-  ['send','.mzcta','Umów na masaż','Otwiera stronę z wolnymi terminami. Wybierasz rodzaj masażu i godzinę.'],
+  ['train','#keepst .lnk','Wczytaj plan lub wpisy','Na dole każdej strony wkleisz link lub kod od trenera. Możesz tam też odzyskać swoje wpisy na nowym telefonie i sprawdzić, co dzieje się z Twoimi danymi.'],
+  ['','.mzt','Umów na masaż','Otwiera stronę z wolnymi terminami. Wybierasz rodzaj masażu i godzinę.',0,'n'],
   ['','.hlp','To wszystko','Jeśli czegoś zapomnisz, naciśnij „Pomoc” i przejdź oprowadzenie jeszcze raz.']
 ];
 var TOUR0=[
@@ -1564,13 +1600,13 @@ var TOUR0=[
 var NEWS0=['','','Co nowego','Pokażę Ci tylko to, czego wcześniej tu nie było. To pokaz: nic się nie zapisze ani nie zmieni w Twoich wynikach.'];
 var tour=null;
 /* „Co nowego”: raz na urządzeniu dla osób, które widziały już pytanie o oprowadzenie */
-var NEWSK='plan-silowy-nowosci',NEWSV=2,newsOk=false;try{newsOk=+localStorage.getItem(NEWSK)>=NEWSV;}catch(e){}
+var NEWSK='plan-silowy-nowosci',NEWSV=3,newsOk=false;try{newsOk=+localStorage.getItem(NEWSK)>=NEWSV;}catch(e){}
 function newsDone(){newsOk=true;try{localStorage.setItem(NEWSK,String(NEWSV));}catch(e){}}
 /* pytanie „Pokazać Ci stronę?”: raz na urządzeniu, aż do odpowiedzi albo do pierwszego użycia „Pomoc” */
 var ASKK='plan-silowy-pomoc',asked=false;try{asked=localStorage.getItem(ASKK)==='1';}catch(e){}
 function askDone(){newsDone();asked=true;try{localStorage.setItem(ASKK,'1');}catch(e){}}
 function askHtml(){
-  if(asked)return newsOk||!tourSteps(true).length?'':'<section class="panel ask" aria-labelledby="askt"><div><h2 id="askt">Nowości na stronie</h2><p>Wyniki możesz teraz wysłać trenerowi jednym przyciskiem pod treningiem. Pokażę Ci, gdzie on jest.</p></div><div class="row"><button class="btn primary" data-act="tournew">Pokaż</button><button class="btn" data-act="asknot">Nie teraz</button></div></section>';
+  if(asked)return newsOk||!tourSteps(true).length?'':'<section class="panel ask" aria-labelledby="askt"><div><h2 id="askt">Nowości na stronie</h2><p>Wyniki wysyłasz przyciskiem pod treningiem, więc zakładka Wyślij zniknęła. Masaż umówisz przyciskiem na górze.</p></div><div class="row"><button class="btn primary" data-act="tournew">Pokaż</button><button class="btn" data-act="asknot">Nie teraz</button></div></section>';
   return '<section class="panel ask" aria-labelledby="askt"><div><h2 id="askt">Pokazać Ci stronę?</h2><p>Krótko pokażę, co gdzie jest i jak wpisywać trening.</p></div><div class="row"><button class="btn primary" data-act="tour">Pokaż</button><button class="btn" data-act="asknot">Nie teraz</button></div></section>';
 }
 function tourDay(){
@@ -1685,7 +1721,7 @@ addEventListener('resize',function(){if(tour){tourScroll();tourPlace();}});
 /* ---------- tryb podopiecznego ---------- */
 function renderClient(){
   if(booting){$('#pn').textContent='';$('#modes').innerHTML='';$('#tabs').style.display='none';$('#view').innerHTML='<section class="panel"><p class="muted" role="status">Wczytuję plan…</p></section>';return;}
-  var tabs=S.joined?[['train','Trening'],['prog','Postępy'],['max','Maksy'],['send','Wyślij']]:[];
+  var tabs=S.joined?[['train','Trening'],['prog','Postępy'],['max','Maksy']]:[];
   if(!S.joined)S.ui.tab='join';else if(['train','prog','max','send'].indexOf(S.ui.tab)<0)S.ui.tab='train';
   $('#pn').textContent=S.joined?S.plan.name:'';
   $('#modes').innerHTML=tabs.map(function(t){return navBtn('tab',t[0],{train:'lift'}[t[0]]||t[0],t[1],S.ui.tab===t[0]);}).join('');
@@ -1701,7 +1737,7 @@ function importPanelC(){
   return h+'</section>';
 }
 function viewJoin(){
-  return '<section class="panel"><h2>Twój plan treningowy</h2><p class="muted">Tu wczytasz plan od trenera, wpisujesz ciężary, powtórzenia i RIR po każdej serii oraz swoje maksy. Ciężar na kolejny tydzień ustala trener po Twoich wynikach. Wyniki wysyłasz trenerowi jednym kodem. Wszystko zapisuje się w tej przeglądarce.</p></section>'+importPanelC();
+  return '<section class="panel"><h2>Twój plan treningowy</h2><p class="muted">Tu wczytasz plan od trenera, wpisujesz ciężary, powtórzenia i RIR po każdej serii oraz swoje maksy. Ciężar na kolejny tydzień ustala trener po Twoich wynikach. Wyniki wysyłasz trenerowi jednym przyciskiem. Wszystko zapisuje się w tej przeglądarce.</p></section>'+importPanelC();
 }
 function hasv(v){if(Array.isArray(v))return v.some(function(x){return x!=null&&x!=='';});return v!=null&&v!=='';}
 function resRows(){
@@ -1730,12 +1766,9 @@ function copyNow(text){
   x.remove();if(!ok)try{navigator.clipboard.writeText(text).catch(function(){});}catch(e){}
 }
 function viewSend(){
-  var n=resRows().length;
-  var h='<section class="panel share"><h2>Wyślij wyniki trenerowi</h2><p>Wybierz aplikację. Otworzy się wiadomość z wynikami, wystarczy ją wysłać. Zawiera wszystkie Twoje wpisy, komentarze i maksy, więc po treningu wysyłasz tylko najnowszą. Teraz: '+n+' '+plural(n,'wpis','wpisy','wpisów')+'.</p>'
-  +sendBtns()+'<p class="note">Możesz też skopiować kod i wkleić go samodzielnie:</p>'
-  +'<textarea id="shareCode" readonly aria-label="Kod wyników">'+esc(encRes())+'</textarea>'
-  +'<div class="row"><button class="btn" data-act="copycode">Kopiuj kod</button></div>'+(S.cl?'':'<p class="msg err">Ten plan nie ma identyfikatora od trenera. Poproś o nowy kod planu, żeby wyniki trafiły we właściwe miejsce.</p>')+'</section>';
-  return importPanelC()+'<a class="mzcta" href="rezerwacje.html" target="_blank" rel="noopener">'+ic('mas')+'Umów na masaż</a>'+h+othersHtml()+privHtml();
+  return '<div><button class="btn sm" data-act="tab" data-v="train">← Trening</button></div>'+importPanelC()+othersHtml()
+    +'<section class="panel share"><details class="priv"><summary>Wyślij wyniki inną drogą</summary><p>Na co dzień wystarczy przycisk „Wyślij wyniki trenerowi” pod treningiem. Tu wyślesz je wiadomością albo skopiujesz kod, na przykład żeby przenieść wpisy na nowy telefon.</p>'
+    +sendBtns()+'<textarea id="shareCode" readonly aria-label="Kod wyników">'+esc(encRes())+'</textarea><div class="row"><button class="btn" data-act="copycode">Kopiuj kod</button></div></details></section>'+privHtml();
 }
 
 /* ---------- widok: wyniki podopiecznych ---------- */
@@ -1788,6 +1821,7 @@ function updProg(){
   hero.innerHTML=heroHtml(day,w);
   var rn=document.querySelectorAll('.weeks.rw .rn'),i;for(i=0;i<rn.length;i++)rn[i].firstChild.outerHTML=ring(weekProg(i+1));
   var c=document.querySelectorAll('.card[data-w]');for(i=0;i<c.length;i++){var it=findItem(c[i].dataset.id||c[i].dataset.pid);if(it)c[i].style.setProperty('--p',itemFrac(it,+c[i].dataset.w));}
+  document.querySelectorAll('[data-ssr]').forEach(function(x){x.innerHTML=ssRow(x.dataset.ssr.split(' ').map(findItem).filter(Boolean),+x.dataset.sw);});
 }
 /* ---------- render główny ---------- */
 var confirmKey=null;
@@ -2058,6 +2092,7 @@ document.addEventListener('input',function(e){
 document.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='libfile'&&t.files&&t.files.length){uploadFiles(t.files);t.value='';}});
 document.addEventListener('input',updProg);
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-act="rfill"]'))updProg();});
+if(S.ui.tab==='send')S.ui.tab='train';
 render();
 clientStart();
 })();

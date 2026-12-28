@@ -483,6 +483,9 @@ button.lnk{border:0;display:inline-block;padding:8px 14px 8px 0;min-height:40px}
 .card[data-w]:not(.plyo,.rehab,.cardio):not(:has(.tag:not(.ss))){--c:#8a4a35}
 @supports (background:color-mix(in srgb,red 10%,blue)){.card[data-w]:not(.tmf){background:color-mix(in srgb,var(--c) 9%,#fff);border-color:color-mix(in srgb,var(--c) 42%,#fff)}.card[data-w]::after{background:linear-gradient(var(--c),var(--c)) 0 0/calc(var(--p,0)*100%) 100% no-repeat,color-mix(in srgb,var(--c) 22%,#fff)}}
 .card[data-w].card[data-w]::before{opacity:.13}.card[data-w] .tag:not(.ss){background:#fff}
+.estl{list-style:none;margin:0;padding:0}.estl li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}.estl div{min-width:0;display:flex;flex-direction:column;gap:2px}.estl div b{font-weight:600;line-height:1.3;overflow-wrap:anywhere}.estl small{font-size:13px;color:var(--muted)}.estl .lo{color:var(--warn)}
+.estv{flex:none;display:flex;flex-direction:column;align-items:flex-end}.estv b{font:700 21px/1.2 var(--font-head);white-space:nowrap;color:var(--accent)}
+.more summary{font-size:15px;font-weight:600;min-height:44px;display:flex;align-items:center}.more summary::before{content:"▸";margin-right:8px}.more[open] summary::before{content:"▾"}
 </style>
 
 <div class="top"><div class="wrap">
@@ -1076,8 +1079,43 @@ function maxRow(m){
   +(CLIENT?'':'<button class="btn sm danger" data-act="delmax" data-id="'+esc(m.id)+'">'+(confirmKey==='delmax'+m.id?'Na pewno?':'Usuń')+'</button>')+'</div>';
 }
 function maxAddHtml(){return '';}
+/* najlepszy szacowany 1RM z każdego zrobionego ćwiczenia siłowego; liczy się tak samo jak w liftStats (Epley, RIR tylko w ostatniej serii) */
+function bestSet(it){
+  var b=null;
+  for(var w=1;w<=S.plan.weeks;w++){
+    var x=S.logs[w+'|'+it.id];if(!x)continue;
+    var rp=Array.isArray(x.reps)?x.reps:[x.reps],rir=num(x.rir),last=-1;
+    rp.forEach(function(v,i){if(num(v)>0)last=i;});
+    rp.forEach(function(v,i){
+      var n=num(v),k=num(Array.isArray(x.kg)?x.kg[i]:x.kg);if(!(k>0&&n>0))return;
+      var z=i===last&&rir>0?rir:0,rm=est1rm(k,n+z);
+      if(!b||rm>b.rm)b={rm:rm,k:k,n:n,z:z,w:w,at:validAt(x.at)};
+    });
+  }
+  return b;
+}
+function estHtml(){
+  var seen={},l=[];
+  planItems(S.plan).forEach(function(it){
+    if(it.type!=='lift')return;var b=bestSet(it);if(!b)return;
+    var k=it.n.trim().toLowerCase(),o=seen[k];
+    if(!o){seen[k]=o={n:it.n,main:it.main,b:b};l.push(o);}else{o.main=o.main||it.main;if(b.rm>o.b.rm)o.b=b;}
+  });
+  l=l.filter(function(o){return o.main;}).concat(l.filter(function(o){return !o.main;}));
+  var h='<section class="panel" id="est"><h2>Szacowany 1RM z treningów</h2><p class="muted">To liczby <b>szacunkowe</b>, a nie sprawdzone maksy. 1RM to największy ciężar, jaki prawdopodobnie podniesiesz jeden raz. Nie próbuj go bez zgody trenera.</p>';
+  if(!l.length)return h+'<p>Tu pojawi się wynik po pierwszym treningu. Wpisz w zakładce Trening ciężar, powtórzenia i RIR.</p></section>';
+  function row(o){
+    var b=o.b,e=b.n+b.z;
+    return '<li><div><b>'+esc(o.n)+'</b><small>Z serii '+fmt(b.k)+' kg × '+fmt(b.n)+(b.z?', RIR '+fmt(b.z):'')+' · tydzień '+b.w+(b.at?', '+dShort(b.at):'')+'</small>'+(e>12?'<small class="lo">Dużo powtórzeń, więc wynik jest mniej dokładny.</small>':'')+'</div><span class="estv"><b>≈ '+kgTxt(b.rm)+'</b><small>szacunek</small></span></li>';
+  }
+  function ul(a){return '<ul class="estl">'+a.map(row).join('')+'</ul>';}
+  var mn=l.filter(function(o){return o.main;}),ot=l.slice(mn.length);
+  h+=mn.length&&ot.length>4?ul(mn)+'<details class="cm more"><summary>Pozostałe ćwiczenia ('+ot.length+')</summary>'+ul(ot)+'</details>':ul(l);
+  h+='<details class="cm"><summary>Jak to liczymy</summary><p class="note">Bierzemy Twoją najlepszą serię: ciężar × (1 + powtórzenia ÷ 30). W ostatniej serii do powtórzeń dodajemy RIR, czyli te, które zostały w zapasie. Przykład: 70 kg × 6 z RIR 2 liczy się jak 8 powtórzeń, czyli około 88,7 kg. Przy pompkach i innych ćwiczeniach z dołożonym ciężarem liczy się tylko to, co dołożysz, bez masy ciała.</p></details></section>';
+  return h;
+}
 function viewMax(){
-  var h='<section class="panel"><h2>'+(ctxEntry()?'Maksy: '+esc(S.plan.name):'Twoje maksy')+'</h2><p class="muted">Wpisz najlepszy ciężar i liczbę powtórzeń, tak jak przy ławce (70 kg × 2). Przy 1 powtórzeniu to prawdziwy 1RM, przy większej liczbie strona szacuje go wzorem Epleya: ciężar × (1 + powt./30). '+(CLIENT?'Na tej podstawie liczą się ciężary startowe w Twoim planie. Po zmianie maksów wyślij trenerowi wyniki przyciskiem pod treningiem.':'Maks przypiszesz do dowolnego ćwiczenia w zakładce Edycja.')+'</p><div class="mxlist">';
+  var h=(CLIENT?estHtml():'')+'<section class="panel"><h2>'+(ctxEntry()?'Maksy: '+esc(S.plan.name):'Maksy wpisane ręcznie')+'</h2><p class="muted">Wpisz najlepszy ciężar i liczbę powtórzeń, tak jak przy ławce (70 kg × 2). Przy 1 powtórzeniu to prawdziwy 1RM, przy większej liczbie strona szacuje go wzorem Epleya: ciężar × (1 + powt./30). '+(CLIENT?'Na tej podstawie liczą się ciężary startowe w Twoim planie. Po zmianie maksów wyślij trenerowi wyniki przyciskiem pod treningiem.':'Maks przypiszesz do dowolnego ćwiczenia w zakładce Edycja.')+'</p><div class="mxlist">';
   S.maxes.forEach(function(m){h+=maxRow(m);});
   h+='</div>'+(CLIENT?'':maxAddHtml())+'</section>';
   h+='<section class="panel"><h2>Ciężary startowe</h2><div class="tablewrap"><table><thead><tr><th>Ćwiczenie</th><th>Maks</th><th>Ciężar serii 1</th></tr></thead><tbody id="startBody">'+startRowsHtml()+'</tbody></table></div>'
@@ -1597,6 +1635,7 @@ var TOUR=[
   ['train','.tgrid .cm','Komentarz','Coś bolało albo poszło wyjątkowo dobrze? Dopisz to tutaj. Trener przeczyta to razem z wynikami.'],
   ['train','.snd .btn','Wyślij wyniki trenerowi','Naciśnij na koniec treningu, gdy wszystko jest wpisane. Wyniki od razu trafią do trenera, bez kopiowania i pisania wiadomości.',0,'n'],
   ['prog','#prog','Postępy','Tu zobaczysz, jak rosną Twoje ciężary, i sprawdzisz, które treningi są zrobione. Wykresy pojawiają się po wpisaniu ciężaru i powtórzeń.'],
+  ['max','#est','Szacowany 1RM','Po każdym treningu strona sama szacuje, ile podniesiesz na jedno powtórzenie. Liczy to z ciężaru, powtórzeń i RIR. To tylko szacunek.',0,'n'],
   ['max','.mxlist','Maksy','Wpisz swój najlepszy ciężar i liczbę powtórzeń. Z tego liczą się ciężary startowe. Nie znasz ich? Zostaw puste pola.'],
   ['train','#keepst .lnk','Wczytaj plan lub wpisy','Na dole każdej strony wkleisz link lub kod od trenera. Możesz tam też odzyskać swoje wpisy na nowym telefonie i sprawdzić, co dzieje się z Twoimi danymi.'],
   ['','.mzt','Umów na masaż','Otwiera stronę z wolnymi terminami. Wybierasz rodzaj masażu i godzinę.',0,'n'],
@@ -1610,13 +1649,13 @@ var TOUR0=[
 var NEWS0=['','','Co nowego','Pokażę Ci tylko to, czego wcześniej tu nie było. To pokaz: nic się nie zapisze ani nie zmieni w Twoich wynikach.'];
 var tour=null;
 /* „Co nowego”: raz na urządzeniu dla osób, które widziały już pytanie o oprowadzenie */
-var NEWSK='plan-silowy-nowosci',NEWSV=3,newsOk=false;try{newsOk=+localStorage.getItem(NEWSK)>=NEWSV;}catch(e){}
+var NEWSK='plan-silowy-nowosci',NEWSV=4,newsOk=false;try{newsOk=+localStorage.getItem(NEWSK)>=NEWSV;}catch(e){}
 function newsDone(){newsOk=true;try{localStorage.setItem(NEWSK,String(NEWSV));}catch(e){}}
 /* pytanie „Pokazać Ci stronę?”: raz na urządzeniu, aż do odpowiedzi albo do pierwszego użycia „Pomoc” */
 var ASKK='plan-silowy-pomoc',asked=false;try{asked=localStorage.getItem(ASKK)==='1';}catch(e){}
 function askDone(){newsDone();asked=true;try{localStorage.setItem(ASKK,'1');}catch(e){}}
 function askHtml(){
-  if(asked)return newsOk||!tourSteps(true).length?'':'<section class="panel ask" aria-labelledby="askt"><div><h2 id="askt">Nowości na stronie</h2><p>Wyniki wysyłasz przyciskiem pod treningiem, więc zakładka Wyślij zniknęła. Masaż umówisz przyciskiem na górze.</p></div><div class="row"><button class="btn primary" data-act="tournew">Pokaż</button><button class="btn" data-act="asknot">Nie teraz</button></div></section>';
+  if(asked)return newsOk||!tourSteps(true).length?'':'<section class="panel ask" aria-labelledby="askt"><div><h2 id="askt">Nowości na stronie</h2><p>Wyniki wysyłasz przyciskiem pod treningiem, więc zakładka Wyślij zniknęła. Masaż umówisz przyciskiem na górze, a w zakładce Maksy jest szacowany 1RM z Twoich treningów.</p></div><div class="row"><button class="btn primary" data-act="tournew">Pokaż</button><button class="btn" data-act="asknot">Nie teraz</button></div></section>';
   return '<section class="panel ask" aria-labelledby="askt"><div><h2 id="askt">Pokazać Ci stronę?</h2><p>Krótko pokażę, co gdzie jest i jak wpisywać trening.</p></div><div class="row"><button class="btn primary" data-act="tour">Pokaż</button><button class="btn" data-act="asknot">Nie teraz</button></div></section>';
 }
 function tourDay(){
@@ -1645,7 +1684,7 @@ function tourHas(t,di){
   function any(f){return it.some(f);}
   if(q==='.tgrid .sshead')return any(function(i){return ssMem(it,i).length>1;});
   if(q===TME)return any(function(i){return !!tmRow(i,w);});
-  if(q==='.mxlist')return planItems(S.plan).some(function(i){return i.type==='lift';});
+  if(q==='#est'||q==='.mxlist')return planItems(S.plan).some(function(i){return i.type==='lift';});
   if(q===TMS)return any(function(i){return i.type!=='plyo'&&!!tmRow(i,w);});
   if(q==='.card.cardio .ivl')return any(isIvl);
   if(q==='.card.rehab .hds')return any(function(i){return i.type==='rehab'&&cfg(i,w).u==='s';});

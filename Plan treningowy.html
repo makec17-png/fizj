@@ -86,6 +86,7 @@ input{font-variant-numeric:tabular-nums}
 .dsets{display:flex;flex-direction:column;gap:8px}
 .dset{display:grid;grid-template-columns:34px 78px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
 .dset.cap{font-size:12px;color:var(--muted)}
+.dset .rir{grid-column:4;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}.dset .rir input{flex:1 1 0}
 .dset .sn{font-family:var(--font-head);font-size:20px;font-weight:600}
 .dset .goal{font-size:13px;color:var(--muted)}
 .pill{display:inline-block;font-weight:600;font-size:13px;padding:3px 10px;border-radius:999px}
@@ -850,6 +851,10 @@ document.addEventListener('click',function(e){if(!tm)return;tmAudio();if(tm.fin&
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&tm){tmAudio();if(!tm.fin)tmWake(true);tmTick();}});
 try{tm=JSON.parse(localStorage.getItem(TMK));if(!tm||!Array.isArray(tm.ph)||!tm.ph[tm.p]||!(tm.pz||tm.end>Date.now()-6e5)||!(tm.dur>0))tm=null;else{tm.fin=0;tm.next=String(tm.next||'');}}catch(e){tm=null;}
 setTimeout(function(){if(tm){tmDraw();tmTick();}},0);setInterval(tmTick,200);
+/* RIR: lg.rir to zawsze ostatnia seria, lg.rs[i] to wcześniejsze serie (w progresji tylko S1, w malejących każda) */
+function rirAt(x,i,n){var v=i===n-1?x.rir:(Array.isArray(x.rs)?x.rs[i]:null);return num(v);}
+function rirPack(x){return hasv(x.rs)?[x.rir==null?'':x.rir].concat(Array.from(x.rs,function(v){return v==null?'':v;})):x.rir;}
+function rirInp(lg,i,n,t,lab,f){var v=i===n-1?lg.rir:(Array.isArray(lg.rs)?lg.rs[i]:null);return '<label class="'+(f?'f ':'')+'rir"><span>'+lab+'</span><input data-f="rir" data-i="'+i+'" data-n="'+n+'" inputmode="decimal" autocomplete="off" aria-label="RIR serii '+(i+1)+'" value="'+esc(v==null?'':v)+'" placeholder="'+t+'"></label>';}
 function liftCard(it,w,sst,rl){
   var c=calc(it,w),lg=c.lg,rpe=10-c.t,h='';
   var tgt=c.sc
@@ -863,13 +868,13 @@ function liftCard(it,w,sst,rl){
     h+='<div class="fields"><label class="f kg"><span>Ciężar, kg</span><input data-f="kg" inputmode="decimal" autocomplete="off" value="'+esc(Array.isArray(lg.kg)?(lg.kg[0]||''):(lg.kg==null?'':lg.kg))+'" placeholder="'+esc(fmt(c.start))+'"></label>';
     h+='<div class="setsrow">';
     for(var i=0;i<c.n;i++)h+='<label class="f sm"><span>S'+(i+1)+'</span><input data-f="reps" data-i="'+i+'" inputmode="numeric" autocomplete="off" value="'+esc(lg.reps&&lg.reps[i]!=null?lg.reps[i]:'')+'" placeholder="'+c.hi+'"></label>';
-    h+='</div><label class="f rir"><span>RIR ost. serii</span><input data-f="rir" inputmode="numeric" autocomplete="off" value="'+esc(lg.rir==null?'':lg.rir)+'" placeholder="'+c.t+'"></label></div>';
+    h+='</div>'+(c.n>1?rirInp(lg,0,c.n,c.t,'RIR S1',1):'')+rirInp(lg,c.n-1,c.n,c.t,c.n>1?'RIR ost. serii':'RIR',1)+'</div>';
   }else{
     h+='<div class="dsets"><div class="dset cap"><span></span><span>cel</span><span>ciężar, kg</span><span>wykonane</span></div>';
     for(var j=0;j<c.n;j++)h+='<div class="dset"><span class="sn">S'+(j+1)+'</span><span class="goal">'+c.sc[j]+' powt.</span>'
       +'<input data-f="kg" data-i="'+j+'" inputmode="decimal" autocomplete="off" aria-label="Ciężar serii '+(j+1)+'" value="'+esc(Array.isArray(lg.kg)?(lg.kg[j]==null?'':lg.kg[j]):(j===0&&lg.kg!=null?lg.kg:''))+'" placeholder="'+esc(fmt(c.ph[j]))+'">'
-      +'<input data-f="reps" data-i="'+j+'" inputmode="numeric" autocomplete="off" aria-label="Powtórzenia serii '+(j+1)+'" value="'+esc(lg.reps&&lg.reps[j]!=null?lg.reps[j]:'')+'" placeholder="'+c.sc[j]+'"></div>';
-    h+='</div><div class="fields"><label class="f rir"><span>RIR ost. serii</span><input data-f="rir" inputmode="numeric" autocomplete="off" value="'+esc(lg.rir==null?'':lg.rir)+'" placeholder="'+c.t+'"></label></div>';
+      +'<input data-f="reps" data-i="'+j+'" inputmode="numeric" autocomplete="off" aria-label="Powtórzenia serii '+(j+1)+'" value="'+esc(lg.reps&&lg.reps[j]!=null?lg.reps[j]:'')+'" placeholder="'+c.sc[j]+'">'+rirInp(lg,j,c.n,c.t,'RIR')+'</div>';
+    h+='</div>';
   }
   h+=cmHtml(it,w)+'</article>';
   return h;
@@ -942,7 +947,7 @@ function viewTrain(){
   S.plan.days.forEach(function(d,i){h+='<button data-act="day" data-v="'+i+'" aria-pressed="'+(i===di)+'">'+esc(d.name)+'</button>';});
   h+='</div>';
   h+='<section class="panel hero" id="dayhero">'+heroHtml(day,w)+'</section>';
-  if(kind)h+='<details class="cm"><summary>Jak prowadzić ten tydzień</summary><p class="method">'+(kind==='malejące'?'':'<b>Progresja.</b> Ten sam ciężar we wszystkich seriach, powtórzenia w podanym zakresie.')+(kind==='mieszany'?'<br>':'')+(kind==='progresja'?'':'<b>Malejące powtórzenia.</b> W każdej kolejnej serii mniej powtórzeń i więcej kilogramów.')+' Wpisz ciężar, powtórzenia i RIR ostatniej serii. Ciężar na kolejny tydzień ustala trener po Twoich wynikach.</p></details>';
+  if(kind)h+='<details class="cm"><summary>Jak prowadzić ten tydzień</summary><p class="method">'+(kind==='malejące'?'':'<b>Progresja.</b> Ten sam ciężar we wszystkich seriach, powtórzenia w podanym zakresie.')+(kind==='mieszany'?'<br>':'')+(kind==='progresja'?'':'<b>Malejące powtórzenia.</b> W każdej kolejnej serii mniej powtórzeń i więcej kilogramów.')+(kind==='progresja'?' Wpisz ciężar, powtórzenia oraz RIR pierwszej i ostatniej serii.':kind==='malejące'?' Wpisz ciężar, powtórzenia i RIR każdej serii.':' Wpisz ciężar, powtórzenia i RIR.')+' Ciężar na kolejny tydzień ustala trener po Twoich wynikach.</p></details>';
   h+='</div><div class="mainc">';
   var pt=plyoTotals(day,w);
   h+='<div class="dayhead"><h2>'+esc(day.name)+(day.sub?'<small>'+esc(day.sub)+'</small>':'')+'</h2>'+(pt?'<span class="plyosum">Plyometria dziś: '+esc(pt)+'</span>':'')+'</div>'+dateRow(day,di,w);
@@ -976,7 +981,7 @@ function atNum(s){s=validAt(s);return s?Math.round(Date.parse(s+'T00:00:00Z')/86
 function atStr(n){n=num(n);return n>0&&n<29000?validAt(new Date((n+18262)*864e5).toISOString().slice(0,10)):'';}
 function dShort(s){return s?+s.slice(8)+'.'+s.slice(5,7):'';}
 function dLong(s){return s?dShort(s)+'.'+s.slice(0,4):'bez daty';}
-function hasEntry(w,it){var k=w+'|'+it.id,l=S.logs[k]||{};return !!S.done[k]||[l.kg,l.reps,l.rir,l.rpe,l.pain,l.com].some(hasv);}
+function hasEntry(w,it){var k=w+'|'+it.id,l=S.logs[k]||{};return !!S.done[k]||[l.kg,l.reps,l.rir,l.rs,l.rpe,l.pain,l.com].some(hasv);}
 function dayDate(day,w){for(var i=0;i<day.items.length;i++){var a=validAt((S.logs[w+'|'+day.items[i].id]||{}).at);if(a)return a;}return '';}
 function setDayDate(day,w,v){day.items.forEach(function(it){var k=w+'|'+it.id;if(v)(S.logs[k]=S.logs[k]||{}).at=v;else if(S.logs[k])delete S.logs[k].at;});}
 /* pierwszy wpis dnia dostaje dzisiejszą datę; dzień z dawnymi wpisami bez daty zostaje bez niej, dopóki ktoś jej nie poda */
@@ -998,13 +1003,13 @@ function progRows(){
     return it&&!(x.t==='p'&&x.done===false)?{it:it,x:x,w:x.w,at:validAt(x.at)}:null;
   }).filter(Boolean);
 }
-/* 1RM: najlepsza seria wzorem Epleya; w ostatniej serii do powtórzeń dochodzi RIR */
+/* 1RM: najlepsza seria wzorem Epleya; do powtórzeń dochodzi RIR tej serii, jeśli jest podany */
 function liftStats(x){
   var rp=Array.isArray(x.reps)?x.reps:[x.reps],rir=num(x.rir),last=-1,o={kg:null,rm:null,vol:null};
   rp.forEach(function(r,i){if(num(r)>0)last=i;});
   rp.forEach(function(r0,i){
     var r=num(r0),k=num(Array.isArray(x.kg)?x.kg[i]:x.kg);if(!(k>0&&r>0))return;
-    o.vol=(o.vol||0)+k*r;o.kg=Math.max(o.kg||0,k);o.rm=Math.max(o.rm||0,est1rm(k,r+(i===last&&rir>0?rir:0)));
+    o.vol=(o.vol||0)+k*r;o.kg=Math.max(o.kg||0,k);o.rm=Math.max(o.rm||0,est1rm(k,r+Math.max(0,(i===last?rir:rirAt(x,i,last+1))||0)));
   });
   return o.vol==null?null:o;
 }
@@ -1048,7 +1053,7 @@ function progBody(){
       var p=by[progSel].p;function m(k){return p.map(function(q){return {w:q.w,at:q.at,v:q.s[k]};});}
       h+='<div class="pgrid">'+progChart('Szacowany 1RM',m('rm'))+progChart('Najwyższy ciężar',m('kg'))+progChart('Objętość',m('vol'),true)+'</div>'
       +'<details class="cm"><summary>Pokaż liczby</summary><div class="tablewrap"><table><thead><tr><th>Tydzień</th><th>Data</th><th>1RM</th><th>Ciężar</th><th>Objętość</th></tr></thead><tbody>'+p.map(function(q){return '<tr><td>'+q.w+'</td><td>'+(q.at?dLong(q.at):'–')+'</td><td>'+kgTxt(q.s.rm)+'</td><td>'+kgTxt(q.s.kg)+'</td><td>'+kgTxt(q.s.vol)+'</td></tr>';}).join('')+'</tbody></table></div></details>'
-      +'<p class="note">1RM to szacunek z najlepszej serii (wzór Epleya, z RIR ostatniej serii). Przy ponad 10–12 powtórzeniach jest mniej dokładny. Objętość to suma: ciężar × powtórzenia, z serii, które mają obie wartości.</p>';
+      +'<p class="note">1RM to szacunek z najlepszej serii (wzór Epleya, z RIR serii, jeśli jest podany). Przy ponad 10–12 powtórzeniach jest mniej dokładny. Objętość to suma: ciężar × powtórzenia, z serii, które mają obie wartości.</p>';
     }
   }
   return h+regHtml(rows);
@@ -1093,7 +1098,7 @@ function maxRow(m){
   +(CLIENT?'':'<button class="btn sm danger" data-act="delmax" data-id="'+esc(m.id)+'">'+(confirmKey==='delmax'+m.id?'Na pewno?':'Usuń')+'</button>')+'</div>';
 }
 function maxAddHtml(){return '';}
-/* najlepszy szacowany 1RM z każdego zrobionego ćwiczenia siłowego; liczy się tak samo jak w liftStats (Epley, RIR tylko w ostatniej serii) */
+/* najlepszy szacowany 1RM z każdego zrobionego ćwiczenia siłowego; liczy się tak samo jak w liftStats (Epley, z RIR serii) */
 function bestSet(it){
   var b=null;
   for(var w=1;w<=S.plan.weeks;w++){
@@ -1102,7 +1107,7 @@ function bestSet(it){
     rp.forEach(function(v,i){if(num(v)>0)last=i;});
     rp.forEach(function(v,i){
       var n=num(v),k=num(Array.isArray(x.kg)?x.kg[i]:x.kg);if(!(k>0&&n>0))return;
-      var z=i===last&&rir>0?rir:0,rm=est1rm(k,n+z);
+      var z=Math.max(0,(i===last?rir:rirAt(x,i,last+1))||0),rm=est1rm(k,n+z);
       if(!b||rm>b.rm)b={rm:rm,k:k,n:n,z:z,w:w,at:validAt(x.at)};
     });
   }
@@ -1125,7 +1130,7 @@ function estHtml(){
   function ul(a){return '<ul class="estl">'+a.map(row).join('')+'</ul>';}
   var mn=l.filter(function(o){return o.main;}),ot=l.slice(mn.length);
   h+=mn.length&&ot.length>4?ul(mn)+'<details class="cm more"><summary>Pozostałe ćwiczenia ('+ot.length+')</summary>'+ul(ot)+'</details>':ul(l);
-  h+='<details class="cm"><summary>Jak to liczymy</summary><p class="note">Bierzemy Twoją najlepszą serię: ciężar × (1 + powtórzenia ÷ 30). W ostatniej serii do powtórzeń dodajemy RIR, czyli te, które zostały w zapasie. Przykład: 70 kg × 6 z RIR 2 liczy się jak 8 powtórzeń, czyli około 88,7 kg. Przy pompkach i innych ćwiczeniach z dołożonym ciężarem liczy się tylko to, co dołożysz, bez masy ciała.</p></details></section>';
+  h+='<details class="cm"><summary>Jak to liczymy</summary><p class="note">Bierzemy Twoją najlepszą serię: ciężar × (1 + powtórzenia ÷ 30). Do powtórzeń dodajemy RIR tej serii, czyli te, które zostały w zapasie. Przykład: 70 kg × 6 z RIR 2 liczy się jak 8 powtórzeń, czyli około 88,7 kg. Przy pompkach i innych ćwiczeniach z dołożonym ciężarem liczy się tylko to, co dołożysz, bez masy ciała.</p></details></section>';
   return h;
 }
 function viewMax(){
@@ -1223,7 +1228,7 @@ function encRows(cl,name,maxes,rows){
   rows.forEach(function(r){
     if(!last||last.i!==r.i){last={i:r.i,a:[r.t==='p'?0:r.t==='h'?2:r.t==='c'?3:1,ip(r.i),r.d,r.n]};g.push(last.a);}
     var m=r.com||0,at=atNum(r.at);function s(v){return v==null||v===''?null:String(v);}
-    last.a.push(r.t==='p'?(m||at||r.done===false?trim0([r.w,r.done===false?0:1,m,at]):r.w):r.t==='c'?trim0([r.w,c(r.reps),r.done?1:0,m,at]):r.t==='h'?trim0([r.w,c(r.reps),s(r.rir),s(r.rpe),s(r.pain),m,at]):trim0([r.w,c(r.kg),c(r.reps),s(r.rir),m,at]));
+    last.a.push(r.t==='p'?(m||at||r.done===false?trim0([r.w,r.done===false?0:1,m,at]):r.w):r.t==='c'?trim0([r.w,c(r.reps),r.done?1:0,m,at]):r.t==='h'?trim0([r.w,c(r.reps),s(r.rir),s(r.rpe),s(r.pain),m,at]):trim0([r.w,c(r.kg),c(r.reps),hasv(r.rs)?c(rirPack(r)):s(r.rir),m,at]));
   });
   var pd=null;g.forEach(function(a){var d=a[2];if(d===pd)a[2]=0;pd=d;});
   return zenc([cl||0,name,Math.round(Date.now()/1000),maxPack(maxes),g],'WYN2:');
@@ -1233,7 +1238,7 @@ function decRes(code){
   var a=zdec(code,'WYN2:'),ip=idUnpack(),rows=[],d='';
   function n(v){return typeof v==='number'?String(v):v;}
   function c(v){return Array.isArray(v)?v.map(n):v==null?undefined:n(v);}
-  a[4].forEach(function(x){var id=ip(x[1]);if(x[2]!==0)d=x[2];x.slice(4).forEach(function(r){rows.push(x[0]===3?{i:id,d:d,n:x[3],t:'c',w:r[0],reps:r[1]==null?undefined:c(r[1]),done:!!r[2],com:r[3]||'',at:atStr(r[4])}:x[0]===2?{i:id,d:d,n:x[3],t:'h',w:r[0],reps:c(r[1]),rir:r[2]==null?undefined:r[2],rpe:r[3]==null?undefined:r[3],pain:r[4]==null?undefined:r[4],com:r[5]||'',at:atStr(r[6])}:x[0]?{i:id,d:d,n:x[3],t:'l',w:r[0],kg:c(r[1]),reps:c(r[2]),rir:r[3]==null?undefined:r[3],com:r[4]||'',at:atStr(r[5])}:Array.isArray(r)?{i:id,d:d,n:x[3],t:'p',w:r[0],done:!!r[1],com:r[2]||'',at:atStr(r[3])}:{i:id,d:d,n:x[3],t:'p',w:r,done:true});});});
+  a[4].forEach(function(x){var id=ip(x[1]);if(x[2]!==0)d=x[2];x.slice(4).forEach(function(r){rows.push(x[0]===3?{i:id,d:d,n:x[3],t:'c',w:r[0],reps:r[1]==null?undefined:c(r[1]),done:!!r[2],com:r[3]||'',at:atStr(r[4])}:x[0]===2?{i:id,d:d,n:x[3],t:'h',w:r[0],reps:c(r[1]),rir:r[2]==null?undefined:r[2],rpe:r[3]==null?undefined:r[3],pain:r[4]==null?undefined:r[4],com:r[5]||'',at:atStr(r[6])}:x[0]?{i:id,d:d,n:x[3],t:'l',w:r[0],kg:c(r[1]),reps:c(r[2]),rir:Array.isArray(r[3])?n(r[3][0]):r[3]==null?undefined:r[3],rs:Array.isArray(r[3])?c(r[3].slice(1)):undefined,com:r[4]||'',at:atStr(r[5])}:Array.isArray(r)?{i:id,d:d,n:x[3],t:'p',w:r[0],done:!!r[1],com:r[2]||'',at:atStr(r[3])}:{i:id,d:d,n:x[3],t:'p',w:r,done:true});});});
   return {cl:a[0]||'',p:a[1],at:new Date(a[2]*1000).toISOString(),maxes:maxUnpack(a[3]),rows:rows};
 }
 function b64enc(obj,pre){var bytes=new TextEncoder().encode(JSON.stringify(obj)),bin='';bytes.forEach(function(b){bin+=String.fromCharCode(b);});return (pre||'PLAN1:')+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
@@ -1498,7 +1503,7 @@ function restoreRes(code){
     if(r.t==='p'){if(r.done!==false&&!S.done[k]){S.done[k]=true;n++;}}
     else if(it.type==='cardio'){if(r.t==='c'&&!S.done[k]&&!(S.logs[k]&&hasv(S.logs[k].reps))){if(r.done)S.done[k]=true;if(hasv(r.reps))S.logs[k]={reps:c(r.reps)};n++;}}
     else if(it.type==='rehab'){var gh=S.logs[k];if(!(gh&&(hasv(gh.reps)||hasv(gh.rir)||hasv(gh.rpe)||hasv(gh.pain)))){S.logs[k]={reps:Array.isArray(r.reps)?c(r.reps):[],rir:c(r.rir),rpe:c(r.rpe),pain:c(r.pain)};n++;}}
-    else{var g=S.logs[k];if(!(g&&(hasv(g.kg)||hasv(g.reps)||hasv(g.rir)))){S.logs[k]={kg:c(r.kg),reps:Array.isArray(r.reps)?c(r.reps):[],rir:c(r.rir)};n++;}}
+    else{var g=S.logs[k];if(!(g&&(hasv(g.kg)||hasv(g.reps)||hasv(g.rir)))){S.logs[k]={kg:c(r.kg),reps:Array.isArray(r.reps)?c(r.reps):[],rir:c(r.rir)};if(Array.isArray(r.rs)&&hasv(r.rs))S.logs[k].rs=c(r.rs);n++;}}
     var at0=validAt(r.at);if(at0&&!(S.logs[k]||{}).at)(S.logs[k]=S.logs[k]||{}).at=at0;
     if(had||cm0)(S.logs[k]=S.logs[k]||{}).com=had||cm0;
   });
@@ -1643,7 +1648,7 @@ var TOUR=[
   ['train','.card.rehab .fields','Rehabilitacja i rozciąganie','Jeśli są pola serii, wpisz, ile powtórzeń udało się zrobić. Potem oceń, jak bardzo było to wymagające. Jeśli jest pole „Ból podczas ćwiczenia”, zaznacz ból od 0 do 10.'],
   ['train',LC+' :is(label.kg,.dsets)','Ciężar','Wpisz, ile kilogramów było na sztandze, hantlu lub maszynie. Szara liczba w polu to podpowiedź, a nie Twój wpis.',.6],
   ['train',LC+' :is(.setsrow,.dsets)','Powtórzenia','Wpisz, ile powtórzeń udało się zrobić w każdej serii. S1 to pierwsza seria, S2 druga i tak dalej.',.9],
-  ['train',LC+' label.rir','RIR, czyli zapas','Ile powtórzeń dałoby się jeszcze zrobić na końcu ostatniej serii? 0 to żadnego, 2 to jeszcze dwa. Na tej podstawie trener dobiera kolejny ciężar.'],
+  ['train',LC+' label.rir','RIR, czyli zapas','Ile powtórzeń dałoby się jeszcze zrobić na końcu tej serii? 0 to żadnego, 2 to jeszcze dwa. Możesz wpisać połówkę, np. 1,5. Na tej podstawie trener dobiera kolejny ciężar.'],
   ['train',TMS,'Minutnik przerwy','Naciśnij po każdej zrobionej serii. Na dole ekranu ruszy odliczanie. Przyciskami −15 i +15 skrócisz lub wydłużysz przerwę, a ✕ ją zatrzyma.',0],
   ['train',TME,'Koniec odliczania','Gdy czas minie, kafelek zmienia kolory, tak jak teraz, razem z paskiem na dole, i słychać sygnał. Naciśnij „OK” albo dotknij kafelka. Nie blokuj telefonu w trakcie przerwy, bo sygnał może się nie odezwać.',0,'f'],
   ['train','.tgrid .cm','Komentarz','Coś bolało albo poszło wyjątkowo dobrze? Dopisz to tutaj. Trener przeczyta to razem z wynikami.'],
@@ -1809,7 +1814,7 @@ function resRows(){
     if(it.type==='plyo'){if(S.done[k]||com)rows.push({i:it.id,d:d.name,n:it.n,t:'p',w:w,done:!!S.done[k],com:com});}
     else if(it.type==='cardio'){var lc=S.logs[k],cr=lc&&hasv(lc.reps)&&cfg(it,w).u!=='c'?lc.reps:null;if(S.done[k]||cr||com)rows.push({i:it.id,d:d.name,n:it.n,t:'c',w:w,reps:cr,done:!!S.done[k],com:com});}
     else if(it.type==='rehab'){var lh=S.logs[k];if(lh&&(hasv(lh.reps)||hasv(lh.rir)||hasv(lh.rpe)||hasv(lh.pain)||com))rows.push({i:it.id,d:d.name,n:it.n,t:'h',w:w,reps:lh.reps,rir:lh.rir,rpe:lh.rpe,pain:lh.pain,com:com});}
-    else{var lg=S.logs[k];if(lg&&(hasv(lg.kg)||hasv(lg.reps)||hasv(lg.rir)||com))rows.push({i:it.id,d:d.name,n:it.n,t:'l',w:w,kg:lg.kg,reps:lg.reps,rir:lg.rir,com:com});}
+    else{var lg=S.logs[k];if(lg&&(hasv(lg.kg)||hasv(lg.reps)||hasv(lg.rir)||hasv(lg.rs)||com))rows.push({i:it.id,d:d.name,n:it.n,t:'l',w:w,kg:lg.kg,reps:lg.reps,rir:lg.rir,rs:lg.rs,com:com});}
   }});});
   rows.forEach(function(r){r.at=validAt((S.logs[r.w+'|'+r.i]||{}).at);});
   return rows;
@@ -2120,6 +2125,7 @@ document.addEventListener('input',function(e){
     if(f==='kg'){if(desc){if(!Array.isArray(lg.kg))lg.kg=lg.kg?[lg.kg]:[];lg.kg[i]=t.value;}else lg.kg=t.value;}
     else if(f==='reps'){lg.reps=lg.reps||[];lg.reps[i]=t.value;}
     else if(f==='rpe'||f==='pain')lg[f]=t.value;
+    else if(t.dataset.n&&i<+t.dataset.n-1){if(!Array.isArray(lg.rs))lg.rs=[];lg.rs[i]=t.value;}
     else lg.rir=t.value;
     save();refreshCard(card);return;
   }

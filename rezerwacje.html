@@ -36,6 +36,8 @@ input,textarea{width:100%;min-height:48px;padding:11px 13px;border-radius:12px;b
 .sec{align-self:flex-start;min-height:44px;border:1.5px solid var(--fg);border-radius:22px;background:#fff;padding:0 18px;font-weight:500}
 .sum{padding:14px 16px;border-radius:16px;background:var(--soft);font-weight:600}.err{color:var(--bad);font-weight:500}
 .demo{padding:12px 16px;border:1px dashed var(--accent);border-radius:16px;font-size:14px}
+/* chętni na prowadzenie */
+.coach{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding-top:24px;border-top:1.5px solid var(--fg)}.coach h2{margin:0}a.go{display:inline-flex;align-items:center;text-decoration:none}
 .hp{position:absolute;left:-9999px}
 </style>
 </head>
@@ -60,6 +62,7 @@ input,textarea{width:100%;min-height:48px;padding:11px 13px;border-radius:12px;b
     </form>
   </section>
   <section id="done" hidden tabindex="-1"><h2>Termin zarezerwowany</h2><p class="sum" id="dsum"></p><p class="muted" style="margin-top:12px">Zapisz sobie ten termin, strona nie wysyła potwierdzenia. Jeśli nie możesz przyjść, daj znać Maciejowi.</p></section>
+  <section class="coach" aria-labelledby="coach"><h2 id="coach">Prowadzenie treningowe</h2><p>Chcesz trenować z planem ułożonym pod Ciebie? Wypełnij ankietę o swoim celu, stażu i czasie na trening. Na jej podstawie Maciej ustali, od czego zacząć współpracę.</p><a class="go" href="https://forms.gle/UeXcuXmzwxy2wsoeA" target="_blank" rel="noopener">Wypełnij ankietę</a><p class="small muted">Ankieta otworzy się w Formularzach Google.</p></section>
 </main>
 <script>
 (function(){
